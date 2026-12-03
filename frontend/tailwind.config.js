@@ -1,0 +1,68 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: "class",
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Noto Sans Devanagari"', "Inter", "system-ui", "sans-serif"],
+        display: ['"Noto Sans Devanagari"', "Inter", "system-ui", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
+      colors: {
+        canvas: "rgb(var(--canvas) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        "surface-2": "rgb(var(--surface-2) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        brand: {
+          50: "#eef7f0",
+          100: "#d8eedf",
+          200: "#b4dec3",
+          300: "#83c49e",
+          400: "#4fa576",
+          500: "#2f855a",
+          600: "#226b47",
+          700: "#1b563a",
+          800: "#174630",
+          900: "#123a28",
+          950: "#092116",
+        },
+        earth: {
+          50: "#faf5ef",
+          100: "#f2e6d8",
+          200: "#e4cbb2",
+          300: "#d2aa83",
+          400: "#bd8557",
+          500: "#a9683d",
+          600: "#8a5030",
+          700: "#6e3e28",
+          800: "#5b3525",
+          900: "#4c2d21",
+        },
+        harvest: {
+          50: "#fdf9e9",
+          100: "#fbf0c6",
+          200: "#f6df8b",
+          300: "#efc84f",
+          400: "#e6b02a",
+          500: "#c9911c",
+          600: "#a86f16",
+          700: "#855115",
+          800: "#6e4118",
+          900: "#5e3719",
+        },
+      },
+      boxShadow: {
+        soft: "0 1px 2px rgb(16 24 20 / 0.04), 0 10px 30px -18px rgb(16 24 20 / 0.22)",
+        lift: "0 18px 45px -24px rgb(16 24 20 / 0.35)",
+      },
+      borderRadius: {
+        "2xl": "1.15rem",
+        "3xl": "1.5rem",
+      },
+    },
+  },
+  plugins: [],
+};

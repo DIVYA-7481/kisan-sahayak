@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --canvas: 246 243 234;
+    --surface: 255 253 248;
+    --surface-2: 240 237 226;
+    --ink: 25 39 31;
+    --muted: 96 112 102;
+    --line: 220 223 210;
+  }
+
+  .dark {
+    --canvas: 11 19 15;
+    --surface: 18 30 23;
+    --surface-2: 25 39 30;
+    --ink: 231 239 232;
+    --muted: 156 173 161;
+    --line: 45 62 51;
+  }
+
+  * {
+    @apply border-line;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    background-image:
+      radial-gradient(circle at 12% -10%, rgb(47 133 90 / 0.08), transparent 32rem),
+      radial-gradient(circle at 90% 0%, rgb(230 176 42 / 0.06), transparent 28rem);
+    background-attachment: fixed;
+  }
+
+  /* Devanagari needs generous vertical room; keep Latin UI labels compact. */
+  p, li, textarea, pre, td, label, input, select, button {
+    line-height: 1.7;
+  }
+
+  h1, h2, h3, h4 {
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-canvas;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-line;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-2xl border border-line bg-surface shadow-soft;
+  }
+
+  .muted-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-muted;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink;
+  }
+
+  .input-base {
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-muted/70 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+  }
+
+  .btn-base {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn-base bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+  }
+
+  .btn-secondary {
+    @apply btn-base border border-line bg-surface text-ink hover:border-brand-300 hover:bg-brand-50/60 dark:hover:bg-brand-950/30;
+  }
+
+  .btn-ghost {
+    @apply btn-base text-muted hover:bg-surface-2 hover:text-ink;
+  }
+
+  .table-head {
+    @apply bg-surface-2/70 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted;
+  }
+
+  .recharts-cartesian-axis-tick-value {
+    font-size: 11px;
+    fill: rgb(var(--muted));
+  }
+
+  .recharts-legend-item-text {
+    color: rgb(var(--muted)) !important;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

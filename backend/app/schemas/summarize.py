@@ -1,0 +1,41 @@
+from typing import Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import LongText
+
+SummaryMethod = Literal["extractive", "abstractive"]
+
+
+class SummarizeRequest(BaseModel):
+    text: LongText
+    max_sentences: int = Field(3, ge=1, le=10)
+    method: SummaryMethod = "extractive"
+
+    model_config = ConfigDict(json_schema_extra={
+        "examples": [{
+            "text": "गेहूं की फसल में पीला रतुआ रोग होने पर पत्तियों पर पीली धारियां दिखाई देती हैं। "
+                    "ठंडा और नम मौसम रोग के फैलाव के लिए अनुकूल होता है। "
+                    "रोग दिखते ही प्रोपिकोनाज़ोल 25 ईसी की 1 मि.ली. मात्रा प्रति लीटर पानी में घोलकर छिड़काव करें।",
+            "max_sentences": 2,
+            "method": "extractive",
+        }]
+    })
+
+
+class SentenceScore(BaseModel):
+    index: int
+    text: str
+    score: float
+    selected: bool
+
+
+class SummarizeResponse(BaseModel):
+    summary: str
+    method: SummaryMethod
+    sentences: list[SentenceScore]
+    num_sentences_in: int
+    num_sentences_out: int
+    compression_ratio: float
+    note: Optional[str] = None
+    mock: bool = False
