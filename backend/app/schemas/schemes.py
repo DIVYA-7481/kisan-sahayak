@@ -4,7 +4,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import QueryText
 
-SchemeCategory = Literal["income_support", "insurance", "credit", "energy", "soil", "irrigation"]
+SchemeCategory = Literal[
+    "income_support", "insurance", "credit", "energy", "soil", "irrigation",
+    "machinery", "organic", "pension",
+]
 
 
 class SchemesSearchRequest(BaseModel):

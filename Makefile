@@ -3,7 +3,7 @@ PY  ?= python3
 VENV = backend/.venv
 BIN  = $(VENV)/bin
 
-.PHONY: setup setup-backend setup-frontend setup-ml backend frontend dev test corpus embeddings dirs
+.PHONY: setup setup-backend setup-frontend setup-ml backend frontend dev test corpus embeddings lm ner-silver ner intent retrieval dirs
 
 setup: setup-backend setup-frontend
 
@@ -35,6 +35,21 @@ corpus:
 
 embeddings:
 > $(PY) -m scripts.embeddings
+
+lm:
+> $(PY) -m scripts.lm
+
+ner-silver:
+> $(PY) -m scripts.ner silver
+
+ner:
+> $(PY) -m scripts.ner train
+
+intent:
+> $(PY) -m scripts.intent
+
+retrieval:
+> $(PY) -m scripts.retrieval
 
 dirs:
 > mkdir -p data/raw data/cleaned data/annotated models

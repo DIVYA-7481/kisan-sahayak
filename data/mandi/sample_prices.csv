@@ -1,0 +1,1621 @@
+state,district,market,commodity,variety,arrival_date,min_price,max_price,modal_price
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-02,2541,2723,2622
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-03,2429,2707,2615
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-04,2470,2773,2618
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-05,2445,2803,2624
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-06,2516,2737,2613
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-07,2472,2809,2618
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-08,2449,2777,2618
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-09,2442,2721,2619
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-10,2430,2725,2617
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-11,2432,2808,2618
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-12,2538,2710,2626
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-13,2506,2821,2632
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-14,2438,2805,2638
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-15,2491,2796,2632
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-16,2429,2750,2622
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-17,2536,2746,2624
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-18,2484,2804,2636
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-19,2530,2762,2633
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-20,2493,2772,2633
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-21,2508,2801,2637
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-22,2447,2775,2632
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-23,2496,2840,2635
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-24,2539,2731,2645
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-25,2492,2741,2642
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-26,2487,2844,2641
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-27,2487,2833,2632
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-28,2519,2803,2635
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-29,2528,2730,2630
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-11-30,2516,2704,2625
+NCT of Delhi,Delhi,Azadpur,Wheat,Other,2026-12-01,2459,2819,2631
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-02,2325,2591,2411
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-03,2232,2529,2407
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-04,2223,2491,2409
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-05,2287,2554,2412
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-06,2324,2545,2407
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-07,2309,2524,2416
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-08,2266,2563,2414
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-09,2347,2530,2421
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-10,2256,2580,2418
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-11,2296,2543,2417
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-12,2246,2512,2413
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-13,2326,2614,2421
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-14,2304,2534,2420
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-15,2323,2508,2423
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-16,2298,2609,2424
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-17,2299,2618,2425
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-18,2255,2516,2422
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-19,2254,2593,2430
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-20,2347,2599,2420
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-21,2342,2550,2417
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-22,2221,2557,2410
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-23,2284,2589,2405
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-24,2267,2550,2405
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-25,2241,2496,2408
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-26,2286,2577,2415
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-27,2286,2556,2406
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-28,2324,2495,2405
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-29,2301,2559,2400
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-11-30,2275,2478,2391
+NCT of Delhi,Delhi,Azadpur,Paddy(Dhan)(Common),Other,2026-12-01,2230,2570,2399
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-02,2164,2382,2309
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-03,2199,2470,2306
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-04,2193,2458,2314
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-05,2172,2450,2326
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-06,2189,2498,2335
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-07,2182,2455,2346
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-08,2179,2436,2354
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-09,2264,2453,2351
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-10,2214,2519,2342
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-11,2195,2484,2347
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-12,2200,2450,2347
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-13,2157,2472,2334
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-14,2199,2416,2339
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-15,2264,2474,2346
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-16,2177,2427,2341
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-17,2186,2433,2341
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-18,2253,2510,2354
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-19,2185,2479,2346
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-20,2247,2515,2358
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-21,2215,2498,2366
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-22,2207,2462,2380
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-23,2215,2478,2393
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-24,2252,2573,2383
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-25,2233,2517,2378
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-26,2281,2520,2391
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-27,2264,2553,2388
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-28,2304,2458,2385
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-29,2217,2499,2386
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-11-30,2249,2559,2382
+NCT of Delhi,Delhi,Azadpur,Maize,Other,2026-12-01,2242,2472,2387
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-02,5768,6512,6092
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-03,5781,6381,6060
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-04,5863,6379,6064
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-05,5866,6465,6050
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-06,5737,6321,6031
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-07,5595,6287,6029
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-08,5637,6338,5997
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-09,5709,6282,5985
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-10,5624,6378,5998
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-11,5614,6255,6000
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-12,5624,6413,6015
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-13,5571,6215,5997
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-14,5646,6445,6031
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-15,5764,6412,6056
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-16,5601,6353,6043
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-17,5740,6316,6072
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-18,5725,6385,6051
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-19,5837,6388,6043
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-20,5766,6259,6040
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-21,5864,6361,6065
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-22,5701,6421,6031
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-23,5758,6248,6018
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-24,5537,6287,6000
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-25,5674,6348,6008
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-26,5696,6529,6048
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-27,5718,6489,6044
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-28,5780,6518,6082
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-29,5837,6310,6047
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-11-30,5829,6384,6070
+NCT of Delhi,Delhi,Azadpur,Bengal Gram(Gram)(Whole),Other,2026-12-01,5854,6328,6056
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-02,5855,6675,6308
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-03,5929,6796,6310
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-04,5988,6536,6307
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-05,5914,6609,6293
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-06,5873,6775,6275
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-07,5775,6591,6271
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-08,5883,6494,6262
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-09,5861,6491,6280
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-10,5934,6736,6305
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-11,6044,6698,6318
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-12,5915,6773,6333
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-13,6129,6709,6330
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-14,6111,6802,6353
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-15,5863,6562,6333
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-16,5885,6504,6304
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-17,6133,6798,6326
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-18,6040,6506,6295
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-19,5873,6533,6296
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-20,6126,6530,6320
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-21,5890,6783,6298
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-22,5947,6717,6276
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-23,5913,6557,6259
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-24,6017,6464,6235
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-25,5990,6541,6211
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-26,5966,6644,6235
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-27,6021,6492,6232
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-28,5861,6522,6201
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-29,5974,6718,6228
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-11-30,6016,6656,6203
+NCT of Delhi,Delhi,Azadpur,Mustard,Other,2026-12-01,5853,6624,6225
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-02,7253,7815,7577
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-03,7295,7886,7571
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-04,7091,7930,7604
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-05,7213,7870,7607
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-06,7356,8077,7644
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-07,7363,7889,7643
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-08,7236,7972,7648
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-09,7380,8024,7635
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-10,7381,8127,7627
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-11,7175,8052,7635
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-12,7178,7984,7607
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-13,7175,8027,7647
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-14,7338,8128,7666
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-15,7418,8078,7693
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-16,7092,7978,7660
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-17,7287,7978,7638
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-18,7084,8183,7641
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-19,7282,8212,7611
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-20,7125,7994,7611
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-21,7354,7976,7622
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-22,7010,8140,7609
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-23,7083,7937,7648
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-24,7327,8071,7646
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-25,7272,8146,7631
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-26,7194,8012,7653
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-27,7065,7948,7670
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-28,7198,7983,7697
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-29,7277,8200,7728
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-11-30,7490,8177,7725
+NCT of Delhi,Delhi,Azadpur,Cotton,Other,2026-12-01,7214,8103,7746
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-02,2240,2466,2338
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-03,2200,2469,2322
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-04,2130,2423,2273
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-05,2165,2406,2299
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-06,2134,2338,2239
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-07,2156,2386,2240
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-08,2174,2441,2269
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-09,2143,2412,2256
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-10,2192,2373,2293
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-11,2123,2326,2250
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-12,2116,2366,2233
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-13,2026,2358,2192
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-14,2150,2379,2238
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-15,2137,2480,2310
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-16,2173,2482,2338
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-17,2181,2516,2336
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-18,2196,2450,2337
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-19,2194,2492,2367
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-20,2231,2560,2393
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-21,2311,2561,2437
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-22,2313,2526,2388
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-23,2260,2501,2423
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-24,2234,2439,2352
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-25,2339,2587,2423
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-26,2320,2471,2395
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-27,2333,2520,2418
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-28,2233,2536,2356
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-29,2192,2439,2366
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-11-30,2288,2561,2380
+NCT of Delhi,Delhi,Azadpur,Tomato,Other,2026-12-01,2202,2407,2318
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-02,1513,1674,1573
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-03,1478,1686,1573
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-04,1491,1682,1579
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-05,1544,1665,1595
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-06,1495,1648,1577
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-07,1462,1638,1566
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-08,1487,1681,1558
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-09,1438,1618,1563
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-10,1457,1645,1569
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-11,1452,1648,1568
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-12,1506,1698,1575
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-13,1513,1657,1563
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-14,1448,1681,1562
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-15,1479,1635,1580
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-16,1500,1658,1574
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-17,1459,1649,1581
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-18,1548,1723,1598
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-19,1523,1686,1616
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-20,1500,1739,1613
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-21,1513,1724,1619
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-22,1543,1733,1630
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-23,1537,1721,1629
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-24,1534,1763,1645
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-25,1566,1753,1663
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-26,1584,1776,1658
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-27,1607,1792,1676
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-28,1544,1767,1671
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-29,1542,1731,1675
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-11-30,1568,1809,1679
+NCT of Delhi,Delhi,Azadpur,Potato,Other,2026-12-01,1583,1769,1683
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-02,1985,2196,2102
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-03,2039,2269,2124
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-04,2062,2282,2155
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-05,2083,2249,2157
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-06,2111,2359,2187
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-07,2134,2308,2215
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-08,2123,2398,2223
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-09,2120,2281,2206
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-10,2131,2394,2241
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-11,2080,2297,2210
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-12,2066,2322,2214
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-13,2069,2354,2187
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-14,2078,2239,2156
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-15,2050,2291,2124
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-16,1974,2183,2102
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-17,1915,2185,2074
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-18,1928,2168,2052
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-19,1971,2115,2053
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-20,1975,2221,2058
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-21,1901,2173,2034
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-22,1922,2167,2052
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-23,1921,2168,2040
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-24,1930,2208,2073
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-25,1898,2178,2062
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-26,1911,2160,2036
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-27,1929,2221,2064
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-28,1913,2138,2034
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-29,1893,2200,2047
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-11-30,1977,2191,2075
+NCT of Delhi,Delhi,Azadpur,Onion,Other,2026-12-01,1955,2175,2047
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-02,2343,2583,2449
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-03,2317,2550,2458
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-04,2290,2557,2466
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-05,2359,2598,2457
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-06,2377,2580,2459
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-07,2282,2610,2462
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-08,2340,2550,2465
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-09,2348,2637,2457
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-10,2274,2585,2464
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-11,2287,2542,2467
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-12,2349,2664,2476
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-13,2398,2658,2480
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-14,2359,2638,2472
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-15,2363,2608,2462
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-16,2268,2579,2458
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-17,2316,2583,2469
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-18,2277,2613,2463
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-19,2326,2594,2461
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-20,2348,2629,2460
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-21,2371,2584,2462
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-22,2309,2600,2467
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-23,2342,2608,2474
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-24,2360,2550,2469
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-25,2396,2592,2478
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-26,2288,2630,2477
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-27,2346,2655,2477
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-28,2310,2586,2487
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-29,2325,2613,2484
+Haryana,Karnal,Karnal,Wheat,Other,2026-11-30,2282,2647,2476
+Haryana,Karnal,Karnal,Wheat,Other,2026-12-01,2295,2682,2484
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-02,2176,2421,2255
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-03,2140,2334,2263
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-04,2185,2354,2264
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-05,2102,2357,2258
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-06,2126,2425,2258
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-07,2118,2390,2266
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-08,2101,2432,2271
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-09,2105,2433,2275
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-10,2184,2354,2281
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-11,2111,2439,2277
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-12,2181,2420,2269
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-13,2125,2444,2266
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-14,2093,2417,2264
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-15,2097,2392,2256
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-16,2150,2429,2252
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-17,2173,2330,2255
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-18,2117,2324,2253
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-19,2163,2334,2255
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-20,2157,2330,2248
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-21,2158,2392,2243
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-22,2094,2365,2240
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-23,2163,2314,2238
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-24,2100,2336,2233
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-25,2146,2384,2229
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-26,2147,2375,2226
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-27,2079,2385,2222
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-28,2131,2325,2224
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-29,2134,2392,2219
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-11-30,2087,2345,2219
+Haryana,Karnal,Karnal,Paddy(Dhan)(Common),Other,2026-12-01,2135,2343,2214
+Haryana,Karnal,Karnal,Maize,Other,2026-11-02,2010,2288,2150
+Haryana,Karnal,Karnal,Maize,Other,2026-11-03,1988,2279,2148
+Haryana,Karnal,Karnal,Maize,Other,2026-11-04,2009,2274,2147
+Haryana,Karnal,Karnal,Maize,Other,2026-11-05,2055,2311,2143
+Haryana,Karnal,Karnal,Maize,Other,2026-11-06,1993,2273,2131
+Haryana,Karnal,Karnal,Maize,Other,2026-11-07,2032,2254,2124
+Haryana,Karnal,Karnal,Maize,Other,2026-11-08,1978,2198,2127
+Haryana,Karnal,Karnal,Maize,Other,2026-11-09,2026,2265,2133
+Haryana,Karnal,Karnal,Maize,Other,2026-11-10,1989,2279,2142
+Haryana,Karnal,Karnal,Maize,Other,2026-11-11,2066,2293,2154
+Haryana,Karnal,Karnal,Maize,Other,2026-11-12,2064,2291,2149
+Haryana,Karnal,Karnal,Maize,Other,2026-11-13,2054,2266,2157
+Haryana,Karnal,Karnal,Maize,Other,2026-11-14,2073,2230,2162
+Haryana,Karnal,Karnal,Maize,Other,2026-11-15,2044,2245,2163
+Haryana,Karnal,Karnal,Maize,Other,2026-11-16,2078,2304,2156
+Haryana,Karnal,Karnal,Maize,Other,2026-11-17,2080,2285,2163
+Haryana,Karnal,Karnal,Maize,Other,2026-11-18,2061,2252,2154
+Haryana,Karnal,Karnal,Maize,Other,2026-11-19,2064,2230,2158
+Haryana,Karnal,Karnal,Maize,Other,2026-11-20,2057,2293,2158
+Haryana,Karnal,Karnal,Maize,Other,2026-11-21,2058,2267,2157
+Haryana,Karnal,Karnal,Maize,Other,2026-11-22,2007,2293,2150
+Haryana,Karnal,Karnal,Maize,Other,2026-11-23,2094,2261,2159
+Haryana,Karnal,Karnal,Maize,Other,2026-11-24,2090,2273,2168
+Haryana,Karnal,Karnal,Maize,Other,2026-11-25,2086,2285,2180
+Haryana,Karnal,Karnal,Maize,Other,2026-11-26,2078,2341,2170
+Haryana,Karnal,Karnal,Maize,Other,2026-11-27,2048,2231,2158
+Haryana,Karnal,Karnal,Maize,Other,2026-11-28,2016,2283,2146
+Haryana,Karnal,Karnal,Maize,Other,2026-11-29,2046,2313,2152
+Haryana,Karnal,Karnal,Maize,Other,2026-11-30,2022,2221,2145
+Haryana,Karnal,Karnal,Maize,Other,2026-12-01,2083,2315,2148
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-02,5393,6080,5669
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-03,5428,5904,5651
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-04,5321,6073,5666
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-05,5407,5994,5639
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-06,5362,5922,5674
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-07,5459,6086,5690
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-08,5308,6090,5701
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-09,5382,6001,5671
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-10,5261,5936,5658
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-11,5335,5909,5659
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-12,5288,5845,5644
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-13,5349,6024,5639
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-14,5380,5812,5632
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-15,5408,5971,5647
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-16,5279,5896,5634
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-17,5267,5915,5657
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-18,5227,5905,5666
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-19,5423,5857,5653
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-20,5358,5903,5637
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-21,5491,5915,5661
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-22,5197,5899,5638
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-23,5368,6089,5673
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-24,5250,5907,5653
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-25,5229,5973,5684
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-26,5256,5840,5659
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-27,5339,6077,5680
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-28,5353,6063,5654
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-29,5290,5832,5643
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-11-30,5222,6058,5673
+Haryana,Karnal,Karnal,Bengal Gram(Gram)(Whole),Other,2026-12-01,5503,6126,5702
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-02,5462,6100,5894
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-03,5447,6167,5880
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-04,5676,6256,5885
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-05,5526,6257,5869
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-06,5375,6080,5841
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-07,5378,6222,5828
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-08,5423,6123,5851
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-09,5485,6080,5853
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-10,5415,6097,5826
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-11,5464,6278,5834
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-12,5570,6309,5852
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-13,5559,6183,5880
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-14,5681,6138,5894
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-15,5640,6106,5897
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-16,5522,6302,5902
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-17,5641,6252,5899
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-18,5553,6113,5911
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-19,5558,6328,5935
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-20,5502,6199,5929
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-21,5741,6349,5958
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-22,5541,6408,5954
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-23,5782,6407,5978
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-24,5484,6428,5960
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-25,5511,6420,5952
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-26,5535,6342,5934
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-27,5709,6197,5953
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-28,5735,6350,5979
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-29,5801,6219,5994
+Haryana,Karnal,Karnal,Mustard,Other,2026-11-30,5560,6397,5999
+Haryana,Karnal,Karnal,Mustard,Other,2026-12-01,5776,6334,6026
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-02,6757,7441,7087
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-03,6490,7267,7052
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-04,6821,7598,7049
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-05,6517,7539,7062
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-06,6688,7418,7099
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-07,6894,7476,7129
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-08,6639,7656,7131
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-09,6691,7525,7126
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-10,6716,7457,7097
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-11,6621,7659,7100
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-12,6867,7346,7082
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-13,6813,7361,7091
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-14,6701,7551,7091
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-15,6552,7472,7103
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-16,6823,7301,7081
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-17,6708,7649,7117
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-18,6851,7633,7126
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-19,6733,7568,7102
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-20,6539,7487,7082
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-21,6814,7556,7049
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-22,6660,7396,7017
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-23,6439,7529,6982
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-24,6721,7373,7017
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-25,6608,7459,7052
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-26,6712,7318,7075
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-27,6887,7608,7111
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-28,6864,7594,7116
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-29,6704,7439,7141
+Haryana,Karnal,Karnal,Cotton,Other,2026-11-30,6919,7483,7164
+Haryana,Karnal,Karnal,Cotton,Other,2026-12-01,6807,7638,7178
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-02,1992,2183,2095
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-03,1993,2213,2117
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-04,1986,2182,2063
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-05,1952,2157,2094
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-06,1993,2177,2096
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-07,1968,2165,2071
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-08,1949,2185,2118
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-09,1993,2181,2057
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-10,1914,2225,2065
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-11,2011,2168,2093
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-12,2008,2147,2083
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-13,1917,2169,2066
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-14,1923,2202,2041
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-15,1951,2131,2012
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-16,1933,2157,2019
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-17,1891,2144,2032
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-18,1866,2075,2006
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-19,1943,2086,2006
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-20,1825,2034,1960
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-21,1870,2021,1948
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-22,1849,2087,1976
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-23,1886,2092,1971
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-24,1875,2129,2023
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-25,1928,2133,2054
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-26,1886,2158,2026
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-27,1852,2091,1990
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-28,1827,2097,1977
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-29,1849,2037,1919
+Haryana,Karnal,Karnal,Tomato,Other,2026-11-30,1739,2021,1877
+Haryana,Karnal,Karnal,Tomato,Other,2026-12-01,1722,1946,1826
+Haryana,Karnal,Karnal,Potato,Other,2026-11-02,1376,1560,1488
+Haryana,Karnal,Karnal,Potato,Other,2026-11-03,1412,1583,1489
+Haryana,Karnal,Karnal,Potato,Other,2026-11-04,1420,1609,1495
+Haryana,Karnal,Karnal,Potato,Other,2026-11-05,1422,1570,1515
+Haryana,Karnal,Karnal,Potato,Other,2026-11-06,1406,1635,1518
+Haryana,Karnal,Karnal,Potato,Other,2026-11-07,1415,1600,1510
+Haryana,Karnal,Karnal,Potato,Other,2026-11-08,1423,1621,1526
+Haryana,Karnal,Karnal,Potato,Other,2026-11-09,1398,1574,1516
+Haryana,Karnal,Karnal,Potato,Other,2026-11-10,1410,1584,1532
+Haryana,Karnal,Karnal,Potato,Other,2026-11-11,1484,1614,1547
+Haryana,Karnal,Karnal,Potato,Other,2026-11-12,1443,1618,1561
+Haryana,Karnal,Karnal,Potato,Other,2026-11-13,1483,1673,1560
+Haryana,Karnal,Karnal,Potato,Other,2026-11-14,1459,1676,1576
+Haryana,Karnal,Karnal,Potato,Other,2026-11-15,1531,1688,1586
+Haryana,Karnal,Karnal,Potato,Other,2026-11-16,1533,1639,1587
+Haryana,Karnal,Karnal,Potato,Other,2026-11-17,1486,1680,1574
+Haryana,Karnal,Karnal,Potato,Other,2026-11-18,1470,1616,1566
+Haryana,Karnal,Karnal,Potato,Other,2026-11-19,1483,1636,1550
+Haryana,Karnal,Karnal,Potato,Other,2026-11-20,1430,1647,1532
+Haryana,Karnal,Karnal,Potato,Other,2026-11-21,1468,1665,1542
+Haryana,Karnal,Karnal,Potato,Other,2026-11-22,1451,1611,1555
+Haryana,Karnal,Karnal,Potato,Other,2026-11-23,1507,1670,1574
+Haryana,Karnal,Karnal,Potato,Other,2026-11-24,1501,1622,1561
+Haryana,Karnal,Karnal,Potato,Other,2026-11-25,1473,1609,1544
+Haryana,Karnal,Karnal,Potato,Other,2026-11-26,1496,1619,1550
+Haryana,Karnal,Karnal,Potato,Other,2026-11-27,1456,1654,1555
+Haryana,Karnal,Karnal,Potato,Other,2026-11-28,1443,1626,1549
+Haryana,Karnal,Karnal,Potato,Other,2026-11-29,1462,1673,1550
+Haryana,Karnal,Karnal,Potato,Other,2026-11-30,1501,1616,1560
+Haryana,Karnal,Karnal,Potato,Other,2026-12-01,1448,1618,1568
+Haryana,Karnal,Karnal,Onion,Other,2026-11-02,1833,2046,1967
+Haryana,Karnal,Karnal,Onion,Other,2026-11-03,1927,2151,1993
+Haryana,Karnal,Karnal,Onion,Other,2026-11-04,1917,2069,2005
+Haryana,Karnal,Karnal,Onion,Other,2026-11-05,1953,2117,2015
+Haryana,Karnal,Karnal,Onion,Other,2026-11-06,1886,2084,1994
+Haryana,Karnal,Karnal,Onion,Other,2026-11-07,1905,2156,2003
+Haryana,Karnal,Karnal,Onion,Other,2026-11-08,1921,2067,1997
+Haryana,Karnal,Karnal,Onion,Other,2026-11-09,1910,2107,2025
+Haryana,Karnal,Karnal,Onion,Other,2026-11-10,1865,2160,2008
+Haryana,Karnal,Karnal,Onion,Other,2026-11-11,1864,2121,1985
+Haryana,Karnal,Karnal,Onion,Other,2026-11-12,1922,2133,2008
+Haryana,Karnal,Karnal,Onion,Other,2026-11-13,1934,2097,2035
+Haryana,Karnal,Karnal,Onion,Other,2026-11-14,1943,2100,2037
+Haryana,Karnal,Karnal,Onion,Other,2026-11-15,1957,2111,2046
+Haryana,Karnal,Karnal,Onion,Other,2026-11-16,1930,2186,2059
+Haryana,Karnal,Karnal,Onion,Other,2026-11-17,1967,2130,2057
+Haryana,Karnal,Karnal,Onion,Other,2026-11-18,1987,2182,2054
+Haryana,Karnal,Karnal,Onion,Other,2026-11-19,1961,2161,2025
+Haryana,Karnal,Karnal,Onion,Other,2026-11-20,1907,2110,2030
+Haryana,Karnal,Karnal,Onion,Other,2026-11-21,1940,2104,2020
+Haryana,Karnal,Karnal,Onion,Other,2026-11-22,1958,2112,2038
+Haryana,Karnal,Karnal,Onion,Other,2026-11-23,1921,2200,2063
+Haryana,Karnal,Karnal,Onion,Other,2026-11-24,1915,2104,2032
+Haryana,Karnal,Karnal,Onion,Other,2026-11-25,1876,2119,2004
+Haryana,Karnal,Karnal,Onion,Other,2026-11-26,1971,2199,2037
+Haryana,Karnal,Karnal,Onion,Other,2026-11-27,1963,2158,2046
+Haryana,Karnal,Karnal,Onion,Other,2026-11-28,1913,2165,2040
+Haryana,Karnal,Karnal,Onion,Other,2026-11-29,1940,2153,2046
+Haryana,Karnal,Karnal,Onion,Other,2026-11-30,1865,2157,2021
+Haryana,Karnal,Karnal,Onion,Other,2026-12-01,1933,2124,2028
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-02,2293,2617,2485
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-03,2326,2677,2496
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-04,2300,2642,2487
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-05,2419,2694,2498
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-06,2403,2628,2498
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-07,2313,2690,2505
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-08,2356,2644,2503
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-09,2435,2645,2512
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-10,2357,2685,2517
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-11,2379,2711,2513
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-12,2388,2640,2508
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-13,2410,2613,2501
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-14,2392,2688,2502
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-15,2294,2662,2493
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-16,2313,2649,2502
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-17,2426,2629,2510
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-18,2415,2612,2504
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-19,2325,2666,2496
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-20,2420,2685,2500
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-21,2363,2659,2498
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-22,2306,2611,2494
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-23,2402,2617,2488
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-24,2398,2637,2483
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-25,2375,2628,2478
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-26,2297,2599,2472
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-27,2366,2560,2477
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-28,2319,2637,2480
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-29,2327,2613,2474
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-11-30,2338,2608,2479
+Punjab,Ludhiana,Ludhiana,Wheat,Other,2026-12-01,2353,2620,2473
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-02,2157,2377,2272
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-03,2193,2411,2281
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-04,2185,2370,2283
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-05,2210,2403,2288
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-06,2177,2462,2281
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-07,2168,2416,2283
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-08,2111,2382,2280
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-09,2206,2416,2281
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-10,2132,2398,2282
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-11,2144,2407,2285
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-12,2162,2463,2286
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-13,2153,2435,2292
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-14,2118,2392,2302
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-15,2177,2454,2299
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-16,2203,2394,2302
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-17,2151,2383,2299
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-18,2220,2393,2297
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-19,2148,2422,2302
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-20,2153,2492,2311
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-21,2143,2405,2321
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-22,2215,2446,2330
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-23,2228,2482,2335
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-24,2248,2455,2340
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-25,2228,2445,2343
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-26,2252,2530,2348
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-27,2234,2508,2346
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-28,2181,2471,2355
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-29,2176,2453,2355
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-11-30,2213,2511,2346
+Punjab,Ludhiana,Ludhiana,Paddy(Dhan)(Common),Other,2026-12-01,2165,2440,2348
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-02,2089,2251,2179
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-03,2018,2325,2181
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-04,2040,2321,2192
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-05,2112,2299,2193
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-06,2098,2248,2181
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-07,2038,2237,2170
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-08,2076,2304,2178
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-09,2042,2265,2189
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-10,2086,2324,2200
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-11,2130,2370,2207
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-12,2066,2312,2213
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-13,2078,2328,2206
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-14,2110,2384,2219
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-15,2063,2360,2232
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-16,2060,2305,2232
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-17,2095,2317,2227
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-18,2062,2355,2229
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-19,2159,2313,2234
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-20,2126,2391,2235
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-21,2135,2353,2239
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-22,2145,2403,2244
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-23,2091,2374,2238
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-24,2093,2408,2242
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-25,2113,2346,2250
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-26,2076,2391,2251
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-27,2088,2382,2264
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-28,2170,2352,2251
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-29,2115,2376,2241
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-11-30,2103,2380,2235
+Punjab,Ludhiana,Ludhiana,Maize,Other,2026-12-01,2103,2350,2226
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-02,5399,6016,5746
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-03,5442,6095,5772
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-04,5569,6208,5802
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-05,5626,5998,5813
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-06,5599,6124,5792
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-07,5577,6099,5773
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-08,5431,6241,5801
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-09,5594,6092,5791
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-10,5362,6153,5826
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-11,5401,6174,5838
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-12,5630,6235,5864
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-13,5619,6130,5895
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-14,5684,6288,5881
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-15,5455,6254,5880
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-16,5646,6276,5892
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-17,5417,6071,5877
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-18,5487,6104,5873
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-19,5499,6218,5864
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-20,5474,6117,5846
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-21,5486,6237,5826
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-22,5507,6253,5816
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-23,5454,6207,5802
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-24,5631,6019,5826
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-25,5423,6005,5826
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-26,5462,6005,5824
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-27,5361,6127,5806
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-28,5392,6260,5832
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-29,5492,6185,5800
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-11-30,5437,6123,5820
+Punjab,Ludhiana,Ludhiana,Bengal Gram(Gram)(Whole),Other,2026-12-01,5411,6007,5791
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-02,5696,6144,5958
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-03,5537,6182,5978
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-04,5767,6253,5994
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-05,5569,6431,6018
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-06,5645,6306,6035
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-07,5618,6448,6019
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-08,5667,6212,5993
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-09,5705,6351,6016
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-10,5589,6221,6010
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-11,5640,6272,6023
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-12,5671,6414,6048
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-13,5704,6273,6051
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-14,5726,6297,6053
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-15,5677,6408,6038
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-16,5672,6237,6032
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-17,5734,6397,6020
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-18,5584,6311,6049
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-19,5810,6360,6052
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-20,5681,6495,6023
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-21,5659,6318,6045
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-22,5766,6430,6057
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-23,5696,6505,6082
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-24,5704,6331,6052
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-25,5715,6472,6068
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-26,5643,6470,6042
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-27,5637,6510,6059
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-28,5637,6451,6087
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-29,5804,6537,6094
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-11-30,5902,6417,6092
+Punjab,Ludhiana,Ludhiana,Mustard,Other,2026-12-01,5619,6449,6107
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-02,6691,7338,7111
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-03,6680,7679,7120
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-04,6717,7318,7098
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-05,6704,7321,7081
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-06,6626,7388,7063
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-07,6556,7448,7073
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-08,6774,7479,7067
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-09,6836,7322,7069
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-10,6722,7283,7059
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-11,6518,7337,7037
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-12,6562,7273,7045
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-13,6587,7389,7056
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-14,6657,7631,7077
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-15,6729,7594,7107
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-16,6598,7524,7129
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-17,6625,7374,7103
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-18,6860,7595,7090
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-19,6623,7417,7078
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-20,6586,7452,7100
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-21,6867,7515,7121
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-22,6685,7607,7098
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-23,6709,7427,7084
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-24,6721,7409,7055
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-25,6651,7329,7059
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-26,6600,7267,7044
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-27,6459,7512,7010
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-28,6571,7447,7006
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-29,6713,7412,6994
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-11-30,6483,7278,7008
+Punjab,Ludhiana,Ludhiana,Cotton,Other,2026-12-01,6781,7374,6994
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-02,1966,2265,2126
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-03,2039,2184,2119
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-04,2028,2296,2184
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-05,2051,2267,2164
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-06,2030,2312,2206
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-07,2130,2347,2269
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-08,2181,2483,2341
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-09,2199,2464,2372
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-10,2359,2557,2449
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-11,2291,2484,2399
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-12,2284,2535,2382
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-13,2342,2555,2443
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-14,2314,2611,2428
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-15,2365,2612,2486
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-16,2402,2597,2504
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-17,2427,2628,2505
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-18,2352,2632,2518
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-19,2340,2689,2516
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-20,2378,2591,2488
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-21,2361,2679,2502
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-22,2408,2665,2570
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-23,2520,2842,2633
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-24,2469,2840,2670
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-25,2564,2895,2707
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-26,2528,2772,2627
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-27,2494,2803,2646
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-28,2587,2808,2674
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-29,2587,2830,2677
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-11-30,2521,2855,2676
+Punjab,Ludhiana,Ludhiana,Tomato,Other,2026-12-01,2490,2751,2670
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-02,1434,1567,1498
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-03,1423,1531,1486
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-04,1384,1530,1479
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-05,1430,1594,1476
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-06,1405,1554,1459
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-07,1381,1536,1476
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-08,1441,1607,1492
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-09,1428,1560,1484
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-10,1421,1600,1482
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-11,1416,1587,1481
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-12,1444,1562,1500
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-13,1394,1572,1507
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-14,1373,1599,1491
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-15,1393,1563,1508
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-16,1423,1568,1504
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-17,1400,1541,1489
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-18,1412,1588,1481
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-19,1421,1609,1491
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-20,1417,1534,1474
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-21,1424,1561,1490
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-22,1391,1586,1480
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-23,1410,1554,1487
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-24,1363,1569,1480
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-25,1383,1585,1492
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-26,1406,1569,1504
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-27,1433,1610,1516
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-28,1479,1624,1525
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-29,1417,1599,1536
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-11-30,1459,1627,1537
+Punjab,Ludhiana,Ludhiana,Potato,Other,2026-12-01,1456,1646,1540
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-02,1815,2023,1963
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-03,1831,2017,1946
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-04,1847,2009,1949
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-05,1892,2093,1962
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-06,1893,2066,1962
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-07,1871,2058,1944
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-08,1825,2026,1950
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-09,1829,2077,1965
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-10,1842,2036,1958
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-11,1861,2079,1937
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-12,1886,2021,1960
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-13,1821,2115,1961
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-14,1854,2042,1947
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-15,1904,2056,1964
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-16,1896,2136,1978
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-17,1891,2163,2007
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-18,1868,2142,2000
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-19,1844,2111,1987
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-20,1866,2101,1964
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-21,1879,2067,1937
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-22,1901,2025,1963
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-23,1826,2058,1945
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-24,1814,2051,1926
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-25,1872,2026,1936
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-26,1874,2028,1935
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-27,1897,2090,1962
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-28,1827,2024,1938
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-29,1793,2063,1912
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-11-30,1807,1986,1895
+Punjab,Ludhiana,Ludhiana,Onion,Other,2026-12-01,1794,1975,1896
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-02,2324,2675,2495
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-03,2405,2650,2492
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-04,2312,2612,2501
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-05,2404,2614,2511
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-06,2419,2640,2507
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-07,2409,2660,2514
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-08,2354,2662,2510
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-09,2426,2714,2514
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-10,2349,2715,2519
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-11,2428,2662,2517
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-12,2388,2614,2513
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-13,2381,2697,2511
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-14,2355,2599,2504
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-15,2381,2647,2513
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-16,2329,2664,2519
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-17,2401,2665,2527
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-18,2442,2606,2519
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-19,2411,2688,2527
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-20,2354,2714,2523
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-21,2351,2703,2521
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-22,2420,2638,2518
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-23,2346,2657,2510
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-24,2420,2715,2517
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-25,2333,2608,2508
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-26,2400,2694,2501
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-27,2338,2577,2499
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-28,2409,2635,2507
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-29,2407,2625,2513
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-11-30,2340,2635,2518
+Uttar Pradesh,Lucknow,Lucknow,Wheat,Other,2026-12-01,2422,2657,2511
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-02,2184,2411,2309
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-03,2174,2463,2301
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-04,2120,2403,2294
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-05,2147,2456,2298
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-06,2122,2481,2304
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-07,2168,2411,2310
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-08,2165,2436,2305
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-09,2135,2472,2296
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-10,2190,2373,2304
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-11,2197,2436,2304
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-12,2137,2482,2310
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-13,2139,2399,2313
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-14,2204,2421,2309
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-15,2198,2419,2316
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-16,2152,2415,2316
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-17,2200,2410,2317
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-18,2222,2425,2318
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-19,2133,2479,2314
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-20,2241,2413,2314
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-21,2214,2484,2314
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-22,2227,2468,2316
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-23,2138,2458,2321
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-24,2222,2468,2317
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-25,2143,2484,2311
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-26,2224,2464,2312
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-27,2210,2406,2320
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-28,2215,2449,2312
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-29,2187,2469,2314
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-11-30,2195,2451,2314
+Uttar Pradesh,Lucknow,Lucknow,Paddy(Dhan)(Common),Other,2026-12-01,2140,2467,2320
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-02,2018,2358,2193
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-03,2112,2349,2196
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-04,2092,2293,2195
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-05,2070,2289,2192
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-06,2036,2347,2195
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-07,2066,2371,2207
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-08,2067,2377,2221
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-09,2054,2302,2227
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-10,2083,2316,2225
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-11,2066,2384,2233
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-12,2097,2399,2247
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-13,2145,2328,2242
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-14,2155,2326,2233
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-15,2099,2405,2241
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-16,2079,2348,2245
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-17,2076,2344,2252
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-18,2154,2342,2251
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-19,2063,2377,2242
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-20,2096,2339,2240
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-21,2104,2358,2227
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-22,2061,2385,2237
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-23,2156,2389,2238
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-24,2064,2336,2232
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-25,2067,2324,2227
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-26,2109,2358,2232
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-27,2120,2333,2222
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-28,2050,2319,2216
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-29,2079,2325,2228
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-11-30,2056,2332,2227
+Uttar Pradesh,Lucknow,Lucknow,Maize,Other,2026-12-01,2085,2370,2228
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-02,5511,6226,5829
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-03,5566,5999,5813
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-04,5377,6246,5839
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-05,5520,6150,5807
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-06,5547,6266,5832
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-07,5649,6218,5863
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-08,5639,6148,5835
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-09,5521,6028,5801
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-10,5369,6248,5810
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-11,5386,6205,5847
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-12,5449,6134,5844
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-13,5664,6275,5857
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-14,5635,6089,5858
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-15,5469,6233,5874
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-16,5593,6052,5839
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-17,5507,6216,5825
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-18,5666,6284,5849
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-19,5544,6149,5861
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-20,5624,6137,5894
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-21,5659,6355,5919
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-22,5549,6178,5945
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-23,5649,6245,5962
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-24,5647,6261,5941
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-25,5670,6308,5951
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-26,5499,6415,5954
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-27,5584,6207,5926
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-28,5739,6347,5950
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-29,5480,6145,5934
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-11-30,5760,6256,5949
+Uttar Pradesh,Lucknow,Lucknow,Bengal Gram(Gram)(Whole),Other,2026-12-01,5617,6186,5926
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-02,5549,6326,5976
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-03,5695,6392,5952
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-04,5507,6181,5966
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-05,5753,6273,5943
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-06,5654,6169,5939
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-07,5558,6206,5937
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-08,5495,6210,5910
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-09,5547,6159,5913
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-10,5550,6327,5932
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-11,5622,6377,5945
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-12,5580,6327,5951
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-13,5747,6271,5975
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-14,5689,6228,5985
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-15,5773,6428,5972
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-16,5675,6229,5998
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-17,5635,6404,5976
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-18,5561,6375,5982
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-19,5708,6193,5970
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-20,5652,6454,5988
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-21,5630,6283,5977
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-22,5551,6169,5956
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-23,5506,6376,5973
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-24,5614,6371,5978
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-25,5540,6226,6006
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-26,5667,6325,6028
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-27,5761,6304,6017
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-28,5568,6366,6034
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-29,5797,6484,6067
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-11-30,5845,6280,6068
+Uttar Pradesh,Lucknow,Lucknow,Mustard,Other,2026-12-01,5863,6543,6077
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-02,6947,7642,7214
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-03,6893,7622,7224
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-04,6982,7546,7208
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-05,6966,7515,7218
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-06,6942,7772,7198
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-07,6950,7502,7200
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-08,6678,7563,7166
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-09,6669,7729,7182
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-10,6829,7614,7203
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-11,6927,7598,7199
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-12,6850,7418,7166
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-13,6691,7421,7179
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-14,6639,7556,7170
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-15,6839,7498,7138
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-16,6775,7505,7108
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-17,6530,7386,7091
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-18,6683,7606,7128
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-19,6860,7644,7129
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-20,6577,7698,7134
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-21,6946,7675,7161
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-22,6611,7535,7162
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-23,6672,7536,7158
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-24,6626,7700,7174
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-25,6882,7469,7156
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-26,6701,7531,7192
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-27,6722,7468,7209
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-28,6763,7605,7244
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-29,6734,7466,7213
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-11-30,6972,7578,7210
+Uttar Pradesh,Lucknow,Lucknow,Cotton,Other,2026-12-01,6789,7435,7180
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-02,2102,2346,2237
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-03,2135,2476,2305
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-04,2184,2379,2309
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-05,2230,2513,2348
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-06,2201,2460,2309
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-07,2155,2372,2248
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-08,2077,2335,2182
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-09,2140,2345,2241
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-10,2111,2298,2215
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-11,2132,2378,2211
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-12,2028,2262,2189
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-13,2025,2327,2192
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-14,2104,2328,2233
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-15,2109,2407,2236
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-16,2159,2414,2284
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-17,2165,2426,2274
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-18,2080,2350,2234
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-19,2035,2322,2210
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-20,2183,2438,2278
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-21,2160,2315,2241
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-22,2035,2259,2182
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-23,2022,2326,2195
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-24,2032,2337,2169
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-25,2148,2374,2225
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-26,2174,2365,2252
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-27,2236,2424,2312
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-28,2232,2512,2337
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-29,2262,2499,2335
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-11-30,2179,2420,2347
+Uttar Pradesh,Lucknow,Lucknow,Tomato,Other,2026-12-01,2234,2470,2320
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-02,1410,1608,1500
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-03,1417,1563,1500
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-04,1401,1556,1506
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-05,1463,1605,1509
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-06,1432,1631,1520
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-07,1434,1584,1531
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-08,1418,1633,1531
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-09,1430,1572,1515
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-10,1439,1636,1518
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-11,1428,1632,1532
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-12,1402,1634,1519
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-13,1457,1563,1511
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-14,1414,1593,1498
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-15,1415,1593,1482
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-16,1378,1576,1476
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-17,1408,1607,1492
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-18,1426,1581,1500
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-19,1420,1585,1505
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-20,1389,1578,1508
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-21,1439,1608,1509
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-22,1457,1594,1526
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-23,1444,1629,1538
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-24,1463,1595,1547
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-25,1502,1669,1559
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-26,1435,1651,1546
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-27,1434,1655,1539
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-28,1448,1663,1551
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-29,1480,1647,1568
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-11-30,1491,1633,1558
+Uttar Pradesh,Lucknow,Lucknow,Potato,Other,2026-12-01,1471,1650,1542
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-02,1880,2104,1992
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-03,1824,2075,1969
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-04,1822,2073,1953
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-05,1894,2041,1962
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-06,1859,2123,1974
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-07,1899,2100,1998
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-08,1908,2097,2002
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-09,1950,2146,2021
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-10,1864,2136,2018
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-11,1935,2131,2008
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-12,1851,2104,2008
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-13,1916,2063,1994
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-14,1864,2097,2017
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-15,1926,2200,2051
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-16,1992,2199,2056
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-17,1913,2151,2033
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-18,1899,2104,2039
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-19,1944,2143,2052
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-20,1996,2206,2065
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-21,1917,2224,2066
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-22,1936,2153,2064
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-23,2005,2229,2072
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-24,1940,2175,2051
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-25,1947,2200,2064
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-26,1969,2217,2064
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-27,1947,2206,2079
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-28,1988,2180,2088
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-29,1951,2137,2064
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-11-30,1943,2196,2036
+Uttar Pradesh,Lucknow,Lucknow,Onion,Other,2026-12-01,1942,2168,2022
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-02,2334,2508,2426
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-03,2277,2536,2427
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-04,2320,2521,2433
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-05,2335,2609,2428
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-06,2339,2538,2430
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-07,2288,2531,2421
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-08,2337,2522,2421
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-09,2290,2518,2425
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-10,2320,2600,2423
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-11,2283,2572,2430
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-12,2262,2543,2433
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-13,2283,2573,2429
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-14,2295,2559,2426
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-15,2313,2554,2435
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-16,2265,2531,2426
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-17,2311,2528,2428
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-18,2251,2527,2435
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-19,2287,2629,2446
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-20,2262,2584,2452
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-21,2267,2568,2462
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-22,2289,2575,2470
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-23,2306,2562,2464
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-24,2392,2558,2473
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-25,2377,2654,2474
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-26,2383,2603,2476
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-27,2343,2663,2484
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-28,2373,2690,2494
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-29,2367,2577,2490
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-11-30,2392,2695,2497
+Madhya Pradesh,Indore,Indore,Wheat,Other,2026-12-01,2408,2671,2507
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-02,2167,2389,2235
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-03,2131,2374,2232
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-04,2047,2322,2223
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-05,2044,2309,2220
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-06,2159,2402,2227
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-07,2160,2345,2231
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-08,2081,2368,2232
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-09,2065,2387,2236
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-10,2090,2326,2246
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-11,2102,2400,2239
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-12,2070,2395,2236
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-13,2160,2379,2229
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-14,2088,2307,2221
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-15,2059,2310,2226
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-16,2070,2406,2235
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-17,2124,2382,2238
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-18,2169,2419,2244
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-19,2159,2363,2253
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-20,2184,2437,2258
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-21,2120,2318,2250
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-22,2156,2348,2255
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-23,2080,2426,2246
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-24,2117,2357,2242
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-25,2093,2369,2235
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-26,2087,2387,2245
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-27,2138,2315,2247
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-28,2129,2411,2247
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-29,2088,2420,2245
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-11-30,2149,2328,2247
+Madhya Pradesh,Indore,Indore,Paddy(Dhan)(Common),Other,2026-12-01,2094,2354,2242
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-02,2000,2228,2141
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-03,2045,2215,2134
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-04,2022,2232,2142
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-05,2033,2218,2147
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-06,2045,2302,2142
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-07,2003,2281,2132
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-08,2033,2200,2134
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-09,2053,2250,2140
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-10,2052,2214,2148
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-11,2038,2261,2160
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-12,2024,2266,2151
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-13,2055,2231,2141
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-14,2052,2247,2129
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-15,1990,2215,2130
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-16,1991,2188,2118
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-17,2003,2178,2108
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-18,1988,2250,2103
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-19,1950,2193,2098
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-20,2023,2268,2104
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-21,2028,2209,2113
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-22,1999,2237,2102
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-23,2011,2219,2109
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-24,2020,2211,2112
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-25,1952,2267,2120
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-26,2029,2265,2108
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-27,1954,2196,2100
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-28,1948,2266,2113
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-29,2038,2188,2107
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-11-30,1944,2240,2099
+Madhya Pradesh,Indore,Indore,Maize,Other,2026-12-01,1941,2199,2096
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-02,5328,6036,5616
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-03,5421,5844,5631
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-04,5437,5828,5629
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-05,5250,5833,5635
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-06,5280,5875,5659
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-07,5234,6001,5668
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-08,5273,5968,5650
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-09,5319,6092,5685
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-10,5306,6126,5701
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-11,5497,6005,5678
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-12,5484,5993,5695
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-13,5443,6085,5667
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-14,5391,6030,5692
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-15,5329,6144,5693
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-16,5432,6028,5726
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-17,5546,5917,5732
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-18,5301,6208,5750
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-19,5509,6145,5719
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-20,5379,6128,5684
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-21,5287,5862,5691
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-22,5402,5912,5712
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-23,5282,5897,5721
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-24,5317,6141,5702
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-25,5283,5932,5709
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-26,5309,5927,5695
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-27,5307,6102,5728
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-28,5491,5999,5703
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-29,5422,5958,5712
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-11-30,5496,6074,5731
+Madhya Pradesh,Indore,Indore,Bengal Gram(Gram)(Whole),Other,2026-12-01,5461,5920,5722
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-02,5407,6226,5815
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-03,5422,6162,5812
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-04,5628,6213,5834
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-05,5456,6199,5855
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-06,5519,6175,5841
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-07,5455,6304,5850
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-08,5428,6127,5823
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-09,5444,6146,5847
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-10,5446,6291,5875
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-11,5464,6157,5885
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-12,5492,6286,5900
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-13,5706,6172,5928
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-14,5686,6297,5920
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-15,5689,6293,5948
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-16,5493,6183,5956
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-17,5632,6293,5968
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-18,5633,6354,5940
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-19,5540,6354,5913
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-20,5690,6201,5909
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-21,5481,6267,5917
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-22,5734,6161,5936
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-23,5753,6157,5938
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-24,5565,6296,5966
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-25,5499,6146,5966
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-26,5644,6277,5969
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-27,5588,6150,5967
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-28,5597,6198,5979
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-29,5649,6299,5991
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-11-30,5539,6211,5990
+Madhya Pradesh,Indore,Indore,Mustard,Other,2026-12-01,5724,6447,6012
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-02,6577,7250,6956
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-03,6686,7413,6984
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-04,6428,7459,6977
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-05,6657,7278,6978
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-06,6557,7550,6996
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-07,6516,7244,7022
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-08,6633,7558,7039
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-09,6779,7441,7041
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-10,6706,7586,7046
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-11,6736,7575,7054
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-12,6788,7384,7064
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-13,6530,7524,7079
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-14,6560,7551,7076
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-15,6667,7322,7060
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-16,6542,7298,7030
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-17,6685,7353,7003
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-18,6655,7455,7018
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-19,6623,7458,7014
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-20,6510,7473,7047
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-21,6642,7425,7052
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-22,6810,7431,7063
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-23,6529,7304,7065
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-24,6630,7350,7097
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-25,6610,7615,7081
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-26,6800,7404,7084
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-27,6548,7297,7060
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-28,6768,7282,7032
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-29,6641,7435,7023
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-11-30,6572,7266,7006
+Madhya Pradesh,Indore,Indore,Cotton,Other,2026-12-01,6677,7459,6988
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-02,1923,2218,2075
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-03,2065,2308,2143
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-04,2062,2307,2210
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-05,2130,2346,2248
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-06,2097,2299,2231
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-07,2055,2310,2194
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-08,2173,2348,2244
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-09,2141,2366,2244
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-10,2103,2296,2212
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-11,2175,2411,2279
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-12,2219,2428,2307
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-13,2220,2472,2303
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-14,2209,2460,2311
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-15,2210,2440,2301
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-16,2085,2417,2263
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-17,2140,2397,2294
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-18,2190,2519,2339
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-19,2171,2463,2309
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-20,2268,2439,2358
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-21,2171,2519,2336
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-22,2161,2486,2311
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-23,2187,2475,2315
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-24,2095,2353,2251
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-25,2160,2391,2272
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-26,2120,2446,2290
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-27,2184,2393,2300
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-28,2183,2510,2367
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-29,2266,2500,2413
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-11-30,2284,2552,2437
+Madhya Pradesh,Indore,Indore,Tomato,Other,2026-12-01,2410,2593,2504
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-02,1394,1576,1461
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-03,1430,1551,1480
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-04,1426,1533,1480
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-05,1390,1585,1471
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-06,1360,1512,1454
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-07,1349,1571,1457
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-08,1347,1546,1455
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-09,1344,1547,1450
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-10,1331,1536,1441
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-11,1329,1511,1425
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-12,1376,1536,1429
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-13,1353,1549,1437
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-14,1367,1505,1445
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-15,1341,1533,1457
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-16,1393,1567,1472
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-17,1377,1542,1468
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-18,1396,1553,1482
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-19,1434,1600,1489
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-20,1406,1535,1483
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-21,1413,1618,1499
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-22,1421,1588,1514
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-23,1448,1608,1510
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-24,1409,1577,1514
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-25,1410,1631,1523
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-26,1404,1555,1506
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-27,1423,1564,1489
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-28,1409,1546,1475
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-29,1428,1528,1477
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-11-30,1399,1525,1466
+Madhya Pradesh,Indore,Indore,Potato,Other,2026-12-01,1392,1557,1455
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-02,1771,2030,1922
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-03,1831,2011,1902
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-04,1795,2059,1918
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-05,1833,2023,1935
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-06,1894,2061,1959
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-07,1867,2099,1977
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-08,1912,2041,1977
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-09,1817,2057,1958
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-10,1882,2016,1943
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-11,1850,2067,1954
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-12,1840,2029,1947
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-13,1834,2034,1932
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-14,1820,2037,1914
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-15,1784,2020,1886
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-16,1760,2049,1902
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-17,1771,2009,1922
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-18,1797,2059,1941
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-19,1781,2002,1914
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-20,1855,2007,1933
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-21,1827,2072,1931
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-22,1811,2054,1924
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-23,1801,2009,1902
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-24,1762,1967,1886
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-25,1837,2007,1916
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-26,1809,2062,1923
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-27,1858,2026,1929
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-28,1775,2068,1925
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-29,1818,2016,1921
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-11-30,1809,1997,1898
+Madhya Pradesh,Indore,Indore,Onion,Other,2026-12-01,1784,2018,1900
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-02,2365,2647,2541
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-03,2375,2654,2543
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-04,2372,2730,2543
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-05,2423,2626,2540
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-06,2413,2650,2539
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-07,2432,2668,2550
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-08,2420,2691,2557
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-09,2438,2742,2554
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-10,2463,2636,2545
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-11,2348,2639,2541
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-12,2445,2655,2541
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-13,2429,2715,2542
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-14,2362,2643,2547
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-15,2418,2698,2547
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-16,2451,2696,2557
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-17,2405,2709,2547
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-18,2447,2645,2541
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-19,2417,2685,2549
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-20,2454,2674,2551
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-21,2461,2664,2544
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-22,2352,2726,2548
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-23,2406,2651,2549
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-24,2454,2671,2551
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-25,2454,2682,2545
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-26,2455,2648,2552
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-27,2374,2651,2544
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-28,2457,2749,2546
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-29,2443,2630,2550
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-11-30,2360,2733,2557
+Maharashtra,Nashik,Nashik,Wheat,Other,2026-12-01,2474,2709,2568
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-02,2217,2463,2338
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-03,2189,2477,2332
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-04,2194,2418,2336
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-05,2224,2493,2338
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-06,2211,2456,2341
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-07,2162,2492,2343
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-08,2236,2494,2350
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-09,2265,2539,2353
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-10,2231,2493,2350
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-11,2220,2494,2351
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-12,2258,2418,2343
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-13,2192,2474,2347
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-14,2235,2510,2348
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-15,2215,2502,2344
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-16,2171,2482,2344
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-17,2234,2483,2352
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-18,2280,2522,2360
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-19,2217,2534,2365
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-20,2281,2522,2375
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-21,2201,2491,2369
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-22,2186,2522,2365
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-23,2188,2489,2359
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-24,2271,2441,2368
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-25,2230,2455,2361
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-26,2234,2545,2364
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-27,2264,2469,2357
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-28,2217,2455,2362
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-29,2237,2446,2362
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-11-30,2280,2527,2372
+Maharashtra,Nashik,Nashik,Paddy(Dhan)(Common),Other,2026-12-01,2264,2490,2363
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-02,2158,2408,2249
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-03,2161,2430,2251
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-04,2163,2413,2254
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-05,2090,2397,2263
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-06,2076,2336,2253
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-07,2166,2401,2248
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-08,2146,2374,2238
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-09,2087,2295,2227
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-10,2080,2351,2225
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-11,2128,2351,2213
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-12,2064,2307,2219
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-13,2130,2340,2213
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-14,2089,2367,2217
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-15,2107,2377,2228
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-16,2149,2317,2234
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-17,2100,2346,2228
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-18,2084,2330,2230
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-19,2162,2376,2238
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-20,2082,2329,2250
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-21,2125,2344,2253
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-22,2096,2352,2257
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-23,2103,2352,2256
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-24,2177,2394,2249
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-25,2139,2333,2248
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-26,2145,2402,2242
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-27,2108,2366,2247
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-28,2172,2388,2246
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-29,2104,2373,2250
+Maharashtra,Nashik,Nashik,Maize,Other,2026-11-30,2170,2398,2248
+Maharashtra,Nashik,Nashik,Maize,Other,2026-12-01,2098,2393,2249
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-02,5645,6244,5904
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-03,5544,6321,5917
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-04,5627,6198,5922
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-05,5672,6168,5950
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-06,5611,6117,5917
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-07,5655,6354,5919
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-08,5704,6318,5900
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-09,5617,6259,5883
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-10,5456,6265,5857
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-11,5497,6252,5870
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-12,5488,6271,5882
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-13,5590,6162,5896
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-14,5507,6088,5893
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-15,5433,6233,5863
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-16,5669,6322,5893
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-17,5561,6185,5899
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-18,5484,6194,5865
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-19,5529,6209,5880
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-20,5398,6061,5865
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-21,5444,6104,5867
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-22,5393,6189,5841
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-23,5641,6190,5853
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-24,5525,6247,5889
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-25,5636,6299,5883
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-26,5635,6107,5908
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-27,5705,6334,5934
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-28,5577,6137,5918
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-29,5678,6238,5921
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-11-30,5722,6186,5939
+Maharashtra,Nashik,Nashik,Bengal Gram(Gram)(Whole),Other,2026-12-01,5766,6160,5958
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-02,5833,6569,6116
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-03,5684,6422,6091
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-04,5699,6358,6074
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-05,5881,6375,6077
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-06,5827,6335,6105
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-07,5867,6426,6099
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-08,5777,6440,6103
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-09,5844,6342,6110
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-10,5753,6362,6126
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-11,5818,6309,6095
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-12,5711,6550,6115
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-13,5834,6463,6118
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-14,5775,6487,6142
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-15,5758,6616,6156
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-16,5771,6557,6156
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-17,5690,6604,6127
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-18,5696,6549,6154
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-19,5937,6593,6166
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-20,5824,6467,6177
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-21,5759,6509,6182
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-22,5669,6530,6160
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-23,5719,6651,6177
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-24,5821,6640,6166
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-25,5991,6431,6178
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-26,5742,6479,6164
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-27,5912,6657,6196
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-28,5850,6501,6224
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-29,5772,6617,6255
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-11-30,5738,6630,6235
+Maharashtra,Nashik,Nashik,Mustard,Other,2026-12-01,5924,6438,6246
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-02,6956,7724,7370
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-03,7119,7944,7383
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-04,7031,7810,7389
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-05,6902,7913,7363
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-06,6862,7699,7369
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-07,6833,7645,7333
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-08,7073,7781,7314
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-09,7067,7821,7336
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-10,6852,7659,7371
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-11,6773,7759,7337
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-12,6782,7653,7352
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-13,6812,7863,7359
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-14,6930,7622,7346
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-15,7139,7662,7369
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-16,7150,7675,7398
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-17,6967,7915,7370
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-18,6936,7811,7342
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-19,6943,7851,7351
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-20,7100,7626,7390
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-21,6837,7931,7381
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-22,7006,7855,7360
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-23,7129,7686,7388
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-24,7135,7813,7358
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-25,6759,7805,7343
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-26,7115,7840,7364
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-27,6902,7758,7392
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-28,6792,7882,7367
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-29,6779,7754,7361
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-11-30,7062,7770,7395
+Maharashtra,Nashik,Nashik,Cotton,Other,2026-12-01,7117,7717,7398
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-02,2032,2287,2177
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-03,2082,2324,2157
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-04,1956,2235,2098
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-05,1990,2208,2074
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-06,2007,2276,2126
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-07,2023,2340,2168
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-08,1977,2263,2136
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-09,2041,2194,2129
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-10,1935,2191,2069
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-11,1941,2174,2100
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-12,2006,2251,2152
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-13,2035,2236,2164
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-14,2014,2225,2132
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-15,2057,2326,2162
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-16,2039,2216,2147
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-17,2023,2277,2143
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-18,2026,2284,2182
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-19,2133,2410,2242
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-20,2147,2336,2237
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-21,2129,2409,2264
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-22,2043,2310,2203
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-23,2146,2367,2237
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-24,2144,2304,2233
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-25,2081,2393,2247
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-26,2115,2325,2216
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-27,2104,2373,2201
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-28,1980,2262,2136
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-29,2019,2325,2171
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-11-30,2076,2275,2158
+Maharashtra,Nashik,Nashik,Tomato,Other,2026-12-01,2047,2360,2216
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-02,1396,1620,1512
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-03,1466,1586,1521
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-04,1437,1612,1531
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-05,1436,1563,1515
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-06,1424,1544,1498
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-07,1424,1606,1517
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-08,1398,1596,1512
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-09,1407,1615,1515
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-10,1409,1590,1511
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-11,1398,1593,1516
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-12,1441,1575,1514
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-13,1393,1587,1500
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-14,1424,1616,1516
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-15,1397,1613,1501
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-16,1415,1617,1517
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-17,1412,1641,1521
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-18,1455,1561,1512
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-19,1392,1624,1506
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-20,1411,1576,1501
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-21,1382,1592,1495
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-22,1445,1564,1509
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-23,1396,1603,1512
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-24,1434,1587,1525
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-25,1464,1596,1514
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-26,1388,1576,1499
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-27,1441,1539,1488
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-28,1393,1592,1493
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-29,1401,1536,1482
+Maharashtra,Nashik,Nashik,Potato,Other,2026-11-30,1446,1549,1491
+Maharashtra,Nashik,Nashik,Potato,Other,2026-12-01,1403,1587,1498
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-02,1975,2165,2072
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-03,1963,2242,2079
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-04,1924,2201,2070
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-05,1980,2207,2080
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-06,1953,2122,2053
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-07,1988,2206,2062
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-08,1954,2196,2043
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-09,1946,2217,2067
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-10,1942,2200,2093
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-11,1980,2236,2090
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-12,2049,2265,2118
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-13,2025,2254,2120
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-14,2007,2247,2155
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-15,2045,2277,2152
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-16,1987,2306,2146
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-17,2084,2285,2171
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-18,2077,2295,2180
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-19,2011,2235,2167
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-20,2113,2316,2186
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-21,2021,2296,2180
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-22,2070,2338,2203
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-23,2069,2261,2171
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-24,2088,2311,2162
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-25,2016,2323,2175
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-26,2011,2331,2184
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-27,2066,2383,2213
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-28,2089,2255,2189
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-29,2034,2301,2179
+Maharashtra,Nashik,Nashik,Onion,Other,2026-11-30,2038,2295,2201
+Maharashtra,Nashik,Nashik,Onion,Other,2026-12-01,2022,2350,2192

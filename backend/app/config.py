@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     data_dir: Path = ROOT_DIR / "data"
     model_dir: Path = ROOT_DIR / "models"
 
+    # Mandi prices. Without a key the mandi module serves cached or sample CSV data instead.
+    data_gov_api_key: Optional[str] = None
+    mandi_resource_id: str = "9ef84268-d588-465a-a308-a864a43d0070"
+    mandi_timeout_s: float = 8.0
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

@@ -27,6 +27,8 @@ import Button from "../components/Button.jsx";
 import Badge from "../components/Badge.jsx";
 import { ExampleChips, Field, SegmentedControl, Textarea } from "../components/controls.jsx";
 import ChartTooltip from "../components/ChartTooltip.jsx";
+import IntentMetrics from "./intent/IntentMetrics.jsx";
+import { INTENT_LABELS } from "./intent/labels.js";
 
 const PAGE = getPage("intent");
 
@@ -42,28 +44,23 @@ const COPY = {
     examples: "उदाहरण",
     predicted: "अनुमानित इरादा",
     confidence: "विश्वास",
-    matched: "मेल खाते शब्द",
-    noMatched: "कोई स्पष्ट कीवर्ड नहीं; सामान्य वर्ग का प्रभाव।",
+    matched: "निर्णायक शब्द",
+    noMatched: "कोई स्पष्ट शब्द नहीं; सामान्य वर्ग का प्रभाव।",
+    noKeywordsMuril: "MuRIL पूरे वाक्य का एक प्रतिनिधित्व बनाता है, इसलिए शब्द-स्तर के संकेत नहीं मिलते।",
     distribution: "सभी वर्गों के स्कोर",
-    distributionDesc: "Softmax संभावनाएँ; सबसे ऊँचा स्कोर अनुमानित इरादा है।",
+    distributionDesc: "सभी पाँच वर्गों की संभावनाएँ (योग 100%); सबसे ऊँची अनुमानित इरादा है।",
     table: "स्कोर तालिका",
     intent: "इरादा",
     score: "स्कोर",
     rank: "रैंक",
     modelLabel: "मॉडल",
-    note: "यह TF-IDF + Logistic Regression जैसा नमूना वर्गीकरण है; वास्तविक मॉडल का मूल्यांकन Evaluation पेज पर है।",
+    note: "मॉडल की सटीकता, confusion matrix और गलत उदाहरण नीचे ‘मॉडल मूल्यांकन’ में हैं।",
     loading: "इरादा पहचाना जा रहा है…",
     error: "इरादा परिणाम नहीं मिला",
     topAlternative: "दूसरा सबसे संभावित",
     margin: "अंतर",
     multiIntent: "बहु-इरादा प्रश्न अभी समर्थित नहीं",
-    labels: {
-      disease: "रोग",
-      price: "मंडी भाव",
-      scheme: "योजना",
-      weather: "मौसम",
-      general: "सामान्य",
-    },
+    labels: INTENT_LABELS.hi,
   },
   en: {
     title: "Intent classifier",
@@ -76,28 +73,23 @@ const COPY = {
     examples: "Examples",
     predicted: "Predicted intent",
     confidence: "Confidence",
-    matched: "Matched keywords",
-    noMatched: "No strong keywords; the general class dominates.",
+    matched: "Deciding terms",
+    noMatched: "No strong terms; the general class dominates.",
+    noKeywordsMuril: "MuRIL encodes the whole query as one vector, so it has no word-level evidence to show.",
     distribution: "Scores across classes",
-    distributionDesc: "Softmax probabilities; the highest score is the predicted intent.",
+    distributionDesc: "Probabilities over all five classes (they sum to 100%); the highest is the predicted intent.",
     table: "Score table",
     intent: "Intent",
     score: "Score",
     rank: "Rank",
     modelLabel: "Model",
-    note: "This is a sample TF-IDF + Logistic Regression style classifier; real model evaluation lives on the Evaluation page.",
+    note: "Accuracy, the confusion matrix and misclassified examples are under “Model evaluation” below.",
     loading: "Detecting intent…",
     error: "Could not detect intent",
     topAlternative: "Runner-up",
     margin: "Margin",
     multiIntent: "Multi-intent queries are not supported yet",
-    labels: {
-      disease: "Disease",
-      price: "Mandi price",
-      scheme: "Scheme",
-      weather: "Weather",
-      general: "General",
-    },
+    labels: INTENT_LABELS.en,
   },
 };
 
@@ -112,6 +104,9 @@ const EXAMPLES = [
   "पीएम-किसान योजना के लिए कैसे आवेदन करें?",
   "अगले तीन दिन में बारिश होगी या नहीं?",
   "नमस्ते, आप कैसे मदद कर सकते हैं?",
+  "kal baarish hogi ya nahi",
+  "tomato का आज का rate क्या है",
+  "PM Kisan की next installment कब आएगी",
 ];
 
 const INITIAL_TEXT = EXAMPLES[0];
@@ -159,6 +154,7 @@ export default function IntentClassifier() {
         page={PAGE}
         title={c.title}
         subtitle={c.subtitle}
+        mock={data ? data.mock : true}
         actions={
           <Button variant="secondary" size="sm" icon={RefreshCw} onClick={() => run()} disabled={loading}>
             {t("common.refresh")}
@@ -209,7 +205,7 @@ export default function IntentClassifier() {
                 <Badge tone="brand" dot>
                   {formatPercent(data.confidence, 1, lang)} {c.confidence}
                 </Badge>
-                <Badge tone="neutral">{data.model === "muril" ? "MuRIL" : "TF-IDF + LR"}</Badge>
+                <Badge tone="neutral">{data.model_name ?? (data.model === "muril" ? "MuRIL" : "TF-IDF + LR")}</Badge>
               </div>
             </div>
 
@@ -231,7 +227,7 @@ export default function IntentClassifier() {
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-muted">{c.noMatched}</span>
+                    <span className="text-xs text-muted">{data.model === "muril" && !data.mock ? c.noKeywordsMuril : c.noMatched}</span>
                   )}
                 </div>
               </div>
@@ -330,6 +326,8 @@ export default function IntentClassifier() {
       ) : (
         <Loader label={c.loading} />
       )}
+
+      <IntentMetrics lang={lang} />
     </>
   );
 }

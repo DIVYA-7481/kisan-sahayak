@@ -22,14 +22,17 @@ def summarize(req: SummarizeRequest) -> SummarizeResponse:
     k = min(req.max_sentences, len(sentences))
     chosen = set(sorted(range(len(sentences)), key=lambda i: (-scores[i], i))[:k])
     summary = " ".join(sentences[i] for i in sorted(chosen))
+    original_words, summary_words = len(text.split()), len(summary.split())
 
     return SummarizeResponse(
         summary=summary, method=req.method,
         sentences=[SentenceScore(index=i, text=s, score=round(scores[i], 4), selected=i in chosen)
                    for i, s in enumerate(sentences)],
         num_sentences_in=len(sentences), num_sentences_out=len(chosen),
-        compression_ratio=round(len(summary) / max(len(text), 1), 3),
-        note=("Abstractive model is not available in mock mode; showing the extractive result."
-              if req.method == "abstractive" else None),
+        original_chars=len(text), summary_chars=len(summary),
+        original_words=original_words, summary_words=summary_words,
+        compression_ratio=round(summary_words / max(original_words, 1), 3),
+        note=("The mock has no sentence-encoder path; showing frequency-scored sentences."
+              if req.method == "embedding" else None),
         mock=True,
     )

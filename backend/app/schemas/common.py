@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 IntentLabel = Literal["disease", "price", "scheme", "weather", "general"]
 EntityLabel = Literal[
-    "CROP", "DISEASE", "SYMPTOM", "PLANT_PART", "PESTICIDE", "FERTILIZER", "LOCATION"
+    "CROP", "DISEASE", "SYMPTOM", "PLANT_PART", "PESTICIDE", "FERTILIZER", "LOCATION", "DOSAGE"
 ]
 
 QueryText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]

@@ -3,7 +3,7 @@ from typing import Optional
 
 from app.errors import ResourceNotFound
 from app.nlp.hindi_text import normalize
-from app.schemas.chat import ChatRequest, ChatResponse, TraceStep
+from app.schemas.chat import ChatRequest, ChatResponse, FollowUp, TraceStep
 from app.schemas.common import Entity, Hit, SourceRef
 from app.schemas.intent import IntentRequest
 from app.schemas.mandi import MandiPriceRequest
@@ -89,11 +89,16 @@ def reply(req: ChatRequest) -> ChatResponse:
         text, sources = _doc_reply(query, hits, crop)
 
     shown_crop = crop or "फसल"
+    fallback = label in ("disease", "weather") and not hits
+    route = ("fallback" if fallback else "mandi" if label == "price" else "schemes" if label == "scheme"
+             else "greeting" if label == "general" else "retrieval")
     return ChatResponse(
         session_id=req.session_id or uuid.uuid4().hex[:12],
-        reply=text, intent=label, intent_confidence=intent.confidence,
-        entities=ner.entities, sources=sources, retrieved=hits,
-        follow_ups=[f.format(crop=shown_crop) for f in FOLLOW_UPS[label]],
+        reply_hi=f"{text}\n\n{DISCLAIMER_HI}", intent=label, intent_confidence=intent.confidence,
+        confidence=0.2 if fallback else intent.confidence, fallback=fallback, route=route,
+        entities=ner.entities, sources=sources,
+        retrieved=[m_retrieval._as_retrieval_hit(h, []) for h in hits],
+        follow_ups=[FollowUp(text=f.format(crop=shown_crop)) for f in FOLLOW_UPS[label]],
         disclaimer=DISCLAIMER_HI,
         trace=[
             TraceStep(step="normalize", summary="NFC, zero-width removed, digits mapped", latency_ms=0.4),

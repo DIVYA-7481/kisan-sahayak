@@ -50,8 +50,9 @@ def price(req: MandiPriceRequest) -> MandiPriceResponse:
     trend = "up" if change > 1.5 else "down" if change < -1.5 else "stable"
     return MandiPriceResponse(
         crop=MANDI_CROPS[crop]["en"], crop_hi=crop, market=market, state=state,
+        district=normalize(req.district) if req.district else None,
         latest=series[-1], series=series, trend=trend, change_pct=change,
         advisory_hi=_ADVISORY[trend],
         source=SourceRef(name="Agmarknet (नमूना डेटा)", url="https://agmarknet.gov.in/"),
-        mock=True,
+        data_mode="mock", markets=[market], mock=True,
     )

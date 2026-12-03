@@ -6,10 +6,11 @@ export type EntityLabel =
   | "PLANT_PART"
   | "PESTICIDE"
   | "FERTILIZER"
-  | "LOCATION";
+  | "LOCATION"
+  | "DOSAGE";
 export type EmbeddingModel = "word2vec" | "fasttext";
-export type LmName = "unigram" | "bigram" | "trigram" | "muril" | "indicbert";
-export type NerModel = "crf" | "muril";
+export type LmName = "unigram" | "bigram" | "trigram" | "fourgram" | "lstm";
+export type NerModel = "crf" | "transformer";
 export type IntentModel = "tfidf_lr" | "muril";
 export type RetrievalMethod = "tfidf" | "embedding" | "transformer";
 export type SchemeCategory =
@@ -18,8 +19,11 @@ export type SchemeCategory =
   | "credit"
   | "energy"
   | "soil"
-  | "irrigation";
-export type SummaryMethod = "extractive" | "abstractive";
+  | "irrigation"
+  | "machinery"
+  | "organic"
+  | "pension";
+export type SummaryMethod = "extractive" | "embedding";
 
 export interface SourceRef {
   name: string;
@@ -255,27 +259,106 @@ export interface CompareResponse {
 }
 
 export interface PerplexityRequest {
-  text: string;
+  text?: string | null;
   models?: LmName[];
 }
 
 export interface TokenScore {
   token: string;
   log_prob: number;
+  oov: boolean;
+  boundary: boolean;
 }
 
 export interface LMResult {
   model: LmName;
-  metric: "perplexity" | "pseudo_perplexity";
+  metric: "perplexity";
   perplexity: number;
   avg_log_prob: number;
   num_tokens: number;
   token_scores: TokenScore[];
 }
 
+export interface ModelEvaluation {
+  model: LmName;
+  kind: "ngram" | "neural";
+  order?: number | null;
+  smoothing: string;
+  train_perplexity: number;
+  val_perplexity: number;
+  test_perplexity: number;
+  num_ngrams?: number | null;
+  num_params?: number | null;
+}
+
+export interface LossPoint {
+  epoch: number;
+  train_loss: number;
+  val_loss: number;
+  val_perplexity: number;
+}
+
+export interface LMCorpusInfo {
+  num_sentences: number;
+  train_sentences: number;
+  val_sentences: number;
+  test_sentences: number;
+  train_tokens: number;
+  vocab_size: number;
+  test_oov_rate: number;
+  small_corpus: boolean;
+  warning?: string | null;
+  trained_at?: string | null;
+}
+
 export interface PerplexityResponse {
-  text: string;
+  text?: string | null;
   results: LMResult[];
+  evaluation: ModelEvaluation[];
+  loss_curve: LossPoint[];
+  best_epoch?: number | null;
+  corpus?: LMCorpusInfo | null;
+  notes: string[];
+  mock: boolean;
+}
+
+export interface GenerateRequest {
+  text: string;
+  model?: LmName;
+  top_k?: number;
+  num_words?: number;
+}
+
+export interface Candidate {
+  token: string;
+  prob: number;
+  log_prob: number;
+}
+
+export interface GenerateResponse {
+  seed: string;
+  model: LmName;
+  context: string[];
+  candidates: Candidate[];
+  continuation: { token: string; prob: number }[];
+  generated_text: string;
+  mock: boolean;
+}
+
+export interface ScoreRequest {
+  text: string;
+  model?: LmName;
+}
+
+export interface ScoreResponse {
+  text: string;
+  model: LmName;
+  tokens: TokenScore[];
+  perplexity: number;
+  total_log_prob: number;
+  avg_log_prob: number;
+  num_tokens: number;
+  num_oov: number;
   mock: boolean;
 }
 
@@ -287,10 +370,121 @@ export interface NerRequest {
 export interface NerResponse {
   text: string;
   model: NerModel;
+  model_name?: string | null;
   tokens: string[];
   tags: string[];
   entities: Entity[];
   mock: boolean;
+}
+
+export interface NerModelOutput {
+  model: NerModel;
+  model_name?: string | null;
+  available: boolean;
+  tags: string[];
+  entities: Entity[];
+  error?: string | null;
+}
+
+export interface NerCompareResponse {
+  text: string;
+  tokens: string[];
+  outputs: NerModelOutput[];
+  agreement?: number | null;
+  mock: boolean;
+}
+
+export interface EntityMetric {
+  label: EntityLabel;
+  precision: number;
+  recall: number;
+  f1: number;
+  support: number;
+}
+
+export interface NerModelMetrics {
+  model: NerModel;
+  model_name: string;
+  micro: { precision: number; recall: number; f1: number };
+  macro_f1: number;
+  token_accuracy: number;
+  per_label: EntityMetric[];
+  confusion: ConfusionMatrix;
+}
+
+export interface NerMetricsResponse {
+  trained_at?: string | null;
+  silver: boolean;
+  dataset: {
+    num_sentences: number;
+    train_sentences: number;
+    test_sentences: number;
+    num_entities: number;
+    label_counts: Record<string, number>;
+    test_label_counts: Record<string, number>;
+  };
+  models: NerModelMetrics[];
+  transformer_error?: string | null;
+  warning?: string | null;
+  mock: boolean;
+}
+
+export interface AnnotationSpan {
+  start: number;
+  end: number;
+  label: EntityLabel;
+}
+
+export interface SentenceAnnotation {
+  id: string;
+  text: string;
+  doc_id?: string | null;
+  spans: AnnotationSpan[];
+  updated_at?: string | null;
+}
+
+export interface CorpusSentence {
+  id: string;
+  doc_id: string;
+  source?: string | null;
+  category?: string | null;
+  text: string;
+  tokens: { text: string; start: number; end: number }[];
+  suggestions: AnnotationSpan[];
+  annotation?: SentenceAnnotation | null;
+}
+
+export interface SentencesRequest {
+  offset?: number;
+  limit?: number;
+  only_unannotated?: boolean;
+}
+
+export interface SentencesResponse {
+  total: number;
+  annotated: number;
+  target_min: number;
+  target_max: number;
+  offset: number;
+  sentences: CorpusSentence[];
+}
+
+export interface AnnotationsResponse {
+  total: number;
+  annotations: SentenceAnnotation[];
+  label_counts: Record<string, number>;
+}
+
+export interface SaveAnnotationsRequest {
+  annotations: SentenceAnnotation[];
+  replace?: boolean;
+}
+
+export interface SaveAnnotationsResponse {
+  saved: number;
+  total: number;
+  label_counts: Record<string, number>;
+  files: Record<string, string>;
 }
 
 export interface IntentRequest {
@@ -301,10 +495,66 @@ export interface IntentRequest {
 export interface IntentResponse {
   text: string;
   model: IntentModel;
+  model_name?: string | null;
   intent: Intent;
   confidence: number;
   scores: Record<string, number>;
   matched_keywords: string[];
+  mock: boolean;
+}
+
+export type IntentStyle = "dev" | "hin" | "mix";
+
+export interface IntentClassMetric {
+  label: Intent;
+  precision: number;
+  recall: number;
+  f1: number;
+  support: number;
+}
+
+export interface MisclassifiedExample {
+  text: string;
+  expected: Intent;
+  predicted: Intent;
+  confidence: number;
+  style: IntentStyle;
+}
+
+export interface CrossValidation {
+  folds: number;
+  accuracy_mean: number;
+  accuracy_std: number;
+  macro_f1_mean: number;
+}
+
+export interface IntentModelMetrics {
+  model: IntentModel;
+  model_name: string;
+  accuracy: number;
+  macro_f1: number;
+  per_class: IntentClassMetric[];
+  confusion: ConfusionMatrix;
+  misclassified: MisclassifiedExample[];
+  accuracy_by_style: Record<string, number>;
+  cross_validation?: CrossValidation | null;
+}
+
+export interface IntentDatasetInfo {
+  num_examples: number;
+  train_examples: number;
+  test_examples: number;
+  label_counts: Record<string, number>;
+  style_counts: Record<string, number>;
+  test_label_counts: Record<string, number>;
+}
+
+export interface IntentMetricsResponse {
+  trained_at?: string | null;
+  dataset: IntentDatasetInfo;
+  models: IntentModelMetrics[];
+  transformer_error?: string | null;
+  warning?: string | null;
   mock: boolean;
 }
 
@@ -315,12 +565,81 @@ export interface RetrievalRequest {
   category?: Intent | null;
 }
 
+export interface HighlightSpan {
+  field: "question" | "answer";
+  start: number;
+  end: number;
+}
+
+export interface RetrievalHit extends Hit {
+  question: string;
+  answer: string;
+  crop?: string | null;
+  origin?: "advisory" | "kcc" | "seed" | null;
+  matched_terms: string[];
+  highlights: HighlightSpan[];
+}
+
 export interface RetrievalResponse {
   query: string;
   normalized_query: string;
   method: RetrievalMethod;
-  results: Hit[];
+  results: RetrievalHit[];
   latency_ms: number;
+  score_kind: string;
+  mock: boolean;
+}
+
+export interface RetrievalAggregate {
+  n: number;
+  recall_at_1: number;
+  recall_at_3: number;
+  recall_at_5: number;
+  mrr: number;
+}
+
+export interface RetrievalMethodMetrics extends RetrievalAggregate {
+  method: RetrievalMethod;
+  label: string;
+  description: string;
+  latency: { mean_ms: number; p50_ms: number; p95_ms: number };
+  by_type: Record<string, RetrievalAggregate>;
+}
+
+export interface RetrievalOutcome {
+  method: RetrievalMethod;
+  rank: number | null;
+  top: { id: string; question: string; score: number; is_gold: boolean }[];
+}
+
+export interface RetrievalFailure {
+  id: string;
+  query: string;
+  type: string;
+  gold: { id: string; question: string; answer: string }[];
+  outcomes: RetrievalOutcome[];
+}
+
+export interface RetrievalMetricsResponse {
+  built_at?: string | null;
+  kb: {
+    num_entries: number;
+    by_origin: Record<string, number>;
+    by_category: Record<string, number>;
+    eval_questions: number;
+    eval_by_type: Record<string, number>;
+  };
+  models: {
+    encoder?: string | null;
+    reranker?: string | null;
+    embedding_dim?: number | null;
+    index?: string | null;
+    rerank_depth: number;
+  };
+  methods: RetrievalMethodMetrics[];
+  failures: RetrievalFailure[];
+  method_errors: Record<string, string>;
+  warning?: string | null;
   mock: boolean;
 }
 
@@ -341,15 +660,27 @@ export interface TraceStep {
   latency_ms: number;
 }
 
+export type FollowUpAction = "ask" | "open_mandi" | "open_schemes" | "open_summarizer";
+export type ChatRoute = "retrieval" | "mandi" | "schemes" | "greeting" | "clarify" | "fallback";
+
+export interface FollowUp {
+  text: string;
+  action: FollowUpAction;
+  params: Record<string, string>;
+}
+
 export interface ChatResponse {
   session_id: string;
-  reply: string;
+  reply_hi: string;
   intent: Intent;
   intent_confidence: number;
+  confidence: number;
+  fallback: boolean;
+  route: ChatRoute;
   entities: Entity[];
   sources: SourceRef[];
-  retrieved: Hit[];
-  follow_ups: string[];
+  retrieved: RetrievalHit[];
+  follow_ups: FollowUp[];
   disclaimer: string;
   trace: TraceStep[];
   mock: boolean;
@@ -359,7 +690,21 @@ export interface MandiPriceRequest {
   crop: string;
   market?: string | null;
   state?: string | null;
+  district?: string | null;
   days?: number;
+}
+
+export type MandiDataMode = "live" | "cache" | "sample" | "mock";
+
+export interface MandiOption {
+  hi: string;
+  en: string;
+}
+
+export interface MandiOptionsResponse {
+  crops: MandiOption[];
+  states: MandiOption[];
+  live_enabled: boolean;
 }
 
 export interface PricePoint {
@@ -374,6 +719,7 @@ export interface MandiPriceResponse {
   crop_hi: string;
   market: string;
   state: string;
+  district?: string | null;
   unit: string;
   latest: PricePoint;
   series: PricePoint[];
@@ -381,6 +727,9 @@ export interface MandiPriceResponse {
   change_pct: number;
   advisory_hi: string;
   source: SourceRef;
+  data_mode: MandiDataMode;
+  markets: string[];
+  note?: string | null;
   mock: boolean;
 }
 
@@ -429,6 +778,10 @@ export interface SummarizeResponse {
   sentences: SentenceScore[];
   num_sentences_in: number;
   num_sentences_out: number;
+  original_chars: number;
+  summary_chars: number;
+  original_words: number;
+  summary_words: number;
   compression_ratio: number;
   note?: string | null;
   mock: boolean;

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -6,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   Landmark,
+  MessageSquare,
   Minus,
   RefreshCw,
   Sparkles,
@@ -21,7 +23,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { mandiPrice, schemesSearch, summarizeText } from "../api/client";
+import { mandiOptions, mandiPrice, schemesSearch, summarizeText } from "../api/client";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
 import { chartTheme } from "../lib/chartTheme.js";
@@ -61,13 +63,30 @@ const COPY = {
     },
     mandi: {
       formTitle: "मंडी भाव देखें",
-      formDesc: "Agmarknet-शैली का नमूना भाव; दिनों की संख्या बढ़ाकर रुझान देखें।",
+      formDesc: "data.gov.in (Agmarknet) से भाव। API कुंजी न हो या कॉल विफल हो तो सहेजा हुआ या नमूना CSV डेटा दिखता है।",
       crop: "फसल",
       market: "मंडी (वैकल्पिक)",
-      marketPlaceholder: "जैसे: अजमेर मंडी",
-      state: "राज्य (वैकल्पिक)",
-      statePlaceholder: "जैसे: राजस्थान",
+      marketPlaceholder: "जैसे: Karnal",
+      state: "राज्य",
+      allStates: "सभी राज्य",
+      district: "ज़िला (वैकल्पिक)",
+      districtPlaceholder: "अंग्रेज़ी वर्तनी, जैसे: Karnal",
       days: "दिन",
+      markets: "शामिल मंडियाँ",
+      askChat: "चैटबॉट से पूछें",
+      modes: {
+        live: "लाइव (data.gov.in)",
+        cache: "सहेजा हुआ डेटा",
+        sample: "नमूना डेटा",
+        mock: "mock डेटा",
+      },
+      modeNotes: {
+        live: "ये आज के ताज़ा भाव हैं। रुझान तभी दिखता है जब कई दिनों के भाव सहेजे जा चुके हों।",
+        cache: "ये पहले सहेजे गए लाइव भाव हैं; आज का भाव अलग हो सकता है।",
+        sample: "ये उदाहरण के लिए बनाए गए भाव हैं, असली मंडी भाव नहीं। असली भाव के लिए .env में DATA_GOV_API_KEY डालें।",
+        mock: "ये mock भाव हैं, केवल UI प्रदर्शन के लिए।",
+      },
+      noteLabel: "विवरण",
       run: "भाव देखें",
       modal: "मॉडल भाव",
       min: "न्यूनतम",
@@ -85,7 +104,6 @@ const COPY = {
       trendStable: "स्थिर है",
       loading: "मंडी भाव लोड हो रहे हैं…",
       error: "मंडी भाव नहीं मिले",
-      note: "नमूना भाव केवल UI प्रदर्शन के लिए हैं; वास्तविक Agmarknet डेटा बाद में इसी contract से आएगा।",
     },
     schemes: {
       formTitle: "योजना खोजें",
@@ -97,7 +115,9 @@ const COPY = {
       topK: "परिणाम",
       run: "योजनाएँ खोजें",
       results: "मिली योजनाएँ",
-      resultsDesc: "स्कोर के अनुसार क्रमबद्ध; यह नमूना योजना सूची है।",
+      resultsDesc: "TF-IDF रिट्रीवर के स्कोर के अनुसार क्रमबद्ध।",
+      askChat: "चैटबॉट से पूछें",
+      askChatText: "के लिए कौन से दस्तावेज़ चाहिए?",
       benefit: "लाभ",
       eligibility: "पात्रता",
       documents: "आवश्यक दस्तावेज़",
@@ -105,10 +125,11 @@ const COPY = {
       ministry: "मंत्रालय",
       score: "मेल स्कोर",
       noResults: "कोई योजना नहीं मिली",
-      noResultsDesc: "कीवर्ड बदलें या श्रेणी हटाएँ। नमूना सूची में छह योजनाएँ हैं।",
+      noResultsDesc: "कीवर्ड बदलें (जैसे: फसल बीमा, किसान क्रेडिट कार्ड, सोलर पंप) या श्रेणी हटाएँ।",
       loading: "योजनाएँ खोजी जा रही हैं…",
       error: "योजना परिणाम नहीं मिले",
-      note: "योजना विवरण नमूना है; आवेदन से पहले आधिकारिक पोर्टल पर पुष्टि करें।",
+      note: "यह जानकारी सामान्य सारांश है; राशि और शर्तें बदलती रहती हैं। आवेदन से पहले आधिकारिक पोर्टल या अपने KVK पर पुष्टि करें।",
+      noLink: "इस योजना का एक अलग आधिकारिक पेज नहीं जोड़ा गया है; बैंक या कृषि कार्यालय से पूछें।",
       categories: {
         income_support: "आय सहायता",
         insurance: "बीमा",
@@ -116,17 +137,29 @@ const COPY = {
         energy: "ऊर्जा",
         soil: "मृदा",
         irrigation: "सिंचाई",
+        machinery: "कृषि यंत्र",
+        organic: "जैविक खेती",
+        pension: "पेंशन",
       },
     },
     summarize: {
       formTitle: "पाठ का सारांश",
-      formDesc: "हिन्दी कृषि पाठ चिपकाएँ; extractive सारांश महत्वपूर्ण वाक्य चुनता है।",
+      formDesc: "हिन्दी कृषि पाठ चिपकाएँ। TextRank वाक्यों का ग्राफ बनाकर सबसे केंद्रीय वाक्य चुनता है; नया वाक्य कभी नहीं लिखता।",
       text: "पाठ",
       sample: "नमूना पाठ",
       maxSentences: "वाक्य",
       method: "विधि",
-      extractive: "Extractive",
-      abstractive: "Abstractive",
+      extractive: "TextRank (TF-IDF)",
+      embedding: "TextRank (transformer)",
+      methodHint: "transformer विधि के लिए रिट्रीवल इंडेक्स बना होना चाहिए।",
+      lengths: "मूल पाठ बनाम सारांश की लंबाई",
+      lengthsDesc: "शब्दों और अक्षरों में तुलना।",
+      original: "मूल पाठ",
+      summaryShort: "सारांश",
+      words: "शब्द",
+      chars: "अक्षर",
+      shorter: "छोटा",
+      fromChat: "यह पाठ चैटबॉट के उत्तर से आया है।",
       run: "सारांश बनाएँ",
       summary: "सारांश",
       summaryDesc: "चुने गए वाक्य मूल क्रम में दिखाए गए हैं।",
@@ -140,7 +173,7 @@ const COPY = {
       score: "स्कोर",
       selected: "चुना गया",
       notSelected: "छोड़ा गया",
-      note: "Abstractive विकल्प अभी extractive परिणाम लौटाता है; नोट में यह स्पष्ट किया जाता है।",
+      note: "Extractive सारांश मूल वाक्य ही दोहराता है, इसलिए उसमें गलत तथ्य जुड़ने का जोखिम नहीं; पर वह वाक्य सरल भी नहीं करता।",
       loading: "सारांश बन रहा है…",
       error: "सारांश नहीं बन सका",
       methodLabel: "विधि",
@@ -157,13 +190,30 @@ const COPY = {
     },
     mandi: {
       formTitle: "Check mandi prices",
-      formDesc: "Agmarknet-style sample prices; increase the day range to see the trend.",
+      formDesc: "Prices from data.gov.in (Agmarknet). Without an API key, or if the call fails, saved or sample CSV data is shown.",
       crop: "Crop",
       market: "Market (optional)",
-      marketPlaceholder: "e.g. Ajmer mandi",
-      state: "State (optional)",
-      statePlaceholder: "e.g. Rajasthan",
+      marketPlaceholder: "e.g. Karnal",
+      state: "State",
+      allStates: "All states",
+      district: "District (optional)",
+      districtPlaceholder: "English spelling, e.g. Karnal",
       days: "Days",
+      markets: "Markets included",
+      askChat: "Ask the chatbot",
+      modes: {
+        live: "Live (data.gov.in)",
+        cache: "Saved data",
+        sample: "Sample data",
+        mock: "Mock data",
+      },
+      modeNotes: {
+        live: "These are today's prices. A trend appears only once several days of prices have been saved.",
+        cache: "These are live prices saved earlier; today's price may differ.",
+        sample: "These are illustrative numbers, not real mandi prices. Set DATA_GOV_API_KEY in .env for real prices.",
+        mock: "These are mock prices for UI demonstration only.",
+      },
+      noteLabel: "Detail",
       run: "Show prices",
       modal: "Modal price",
       min: "Minimum",
@@ -181,7 +231,6 @@ const COPY = {
       trendStable: "Stable",
       loading: "Loading mandi prices…",
       error: "Could not load mandi prices",
-      note: "Sample prices are for UI demonstration only; real Agmarknet data will arrive through the same contract.",
     },
     schemes: {
       formTitle: "Search schemes",
@@ -193,7 +242,9 @@ const COPY = {
       topK: "Results",
       run: "Search schemes",
       results: "Matching schemes",
-      resultsDesc: "Ordered by score; this is a sample scheme list.",
+      resultsDesc: "Ordered by the TF-IDF retriever's score.",
+      askChat: "Ask the chatbot",
+      askChatText: "के लिए कौन से दस्तावेज़ चाहिए?", // the chatbot is Hindi-only, so the question stays Hindi
       benefit: "Benefit",
       eligibility: "Eligibility",
       documents: "Documents required",
@@ -201,10 +252,11 @@ const COPY = {
       ministry: "Ministry",
       score: "Match score",
       noResults: "No schemes found",
-      noResultsDesc: "Change the keyword or clear the category. The sample list contains six schemes.",
+      noResultsDesc: "Change the keyword (e.g. crop insurance, Kisan Credit Card, solar pump) or clear the category.",
       loading: "Searching schemes…",
       error: "Could not load schemes",
-      note: "Scheme details are samples; verify on the official portal before applying.",
+      note: "This is a general summary; amounts and conditions change. Confirm on the official portal or at your KVK before applying.",
+      noLink: "No separate official page has been added for this scheme; ask your bank or agriculture office.",
       categories: {
         income_support: "Income support",
         insurance: "Insurance",
@@ -212,17 +264,29 @@ const COPY = {
         energy: "Energy",
         soil: "Soil",
         irrigation: "Irrigation",
+        machinery: "Farm machinery",
+        organic: "Organic farming",
+        pension: "Pension",
       },
     },
     summarize: {
       formTitle: "Summarise a passage",
-      formDesc: "Paste a Hindi agriculture passage; the extractive method picks the most important sentences.",
+      formDesc: "Paste a Hindi agriculture passage. TextRank builds a sentence graph and keeps the most central sentences; it never writes new ones.",
       text: "Passage",
       sample: "Load sample",
       maxSentences: "Sentences",
       method: "Method",
-      extractive: "Extractive",
-      abstractive: "Abstractive",
+      extractive: "TextRank (TF-IDF)",
+      embedding: "TextRank (transformer)",
+      methodHint: "The transformer method needs the retrieval index to be built.",
+      lengths: "Original vs summary length",
+      lengthsDesc: "Compared in words and characters.",
+      original: "Original",
+      summaryShort: "Summary",
+      words: "words",
+      chars: "characters",
+      shorter: "shorter",
+      fromChat: "This text came from a chatbot answer.",
       run: "Create summary",
       summary: "Summary",
       summaryDesc: "Selected sentences appear in their original order.",
@@ -236,7 +300,7 @@ const COPY = {
       score: "Score",
       selected: "Selected",
       notSelected: "Skipped",
-      note: "The abstractive option currently returns the extractive result and says so in its note.",
+      note: "An extractive summary repeats original sentences, so it cannot add false facts; it also does not simplify them.",
       loading: "Creating summary…",
       error: "Could not summarise",
       methodLabel: "Method",
@@ -251,17 +315,20 @@ const TABS = [
   { value: "summarize", icon: FileText },
 ];
 
-const CROPS = [
-  { value: "गेहूं", hi: "गेहूं", en: "Wheat" },
-  { value: "धान", hi: "धान", en: "Paddy" },
-  { value: "मक्का", hi: "मक्का", en: "Maize" },
-  { value: "चना", hi: "चना", en: "Chickpea" },
-  { value: "सरसों", hi: "सरसों", en: "Mustard" },
-  { value: "कपास", hi: "कपास", en: "Cotton" },
-  { value: "टमाटर", hi: "टमाटर", en: "Tomato" },
-  { value: "आलू", hi: "आलू", en: "Potato" },
-  { value: "प्याज", hi: "प्याज", en: "Onion" },
+// Used until /mandi/options answers (and if it never does), so the form is usable immediately.
+const FALLBACK_CROPS = [
+  { hi: "गेहूं", en: "wheat" },
+  { hi: "धान", en: "paddy" },
+  { hi: "मक्का", en: "maize" },
+  { hi: "चना", en: "chickpea" },
+  { hi: "सरसों", en: "mustard" },
+  { hi: "कपास", en: "cotton" },
+  { hi: "टमाटर", en: "tomato" },
+  { hi: "आलू", en: "potato" },
+  { hi: "प्याज", en: "onion" },
 ];
+
+const MODE_TONES = { live: "brand", cache: "sky", sample: "harvest", mock: "neutral" };
 
 const SCHEME_TONES = {
   income_support: "brand",
@@ -270,6 +337,9 @@ const SCHEME_TONES = {
   energy: "violet",
   soil: "earth",
   irrigation: "brand",
+  machinery: "earth",
+  organic: "brand",
+  pension: "violet",
 };
 
 const SAMPLE_SUMMARY =
@@ -278,13 +348,18 @@ const SAMPLE_SUMMARY =
   "किसान भाई समय पर फसल की जाँच करें और कृषि विशेषज्ञ की सलाह से उपयुक्त फफूंदनाशक का छिड़काव करें। " +
   "छिड़काव करते समय मास्क और दस्ताने पहनें तथा बच्चों और पशुओं को खेत से दूर रखें।";
 
-const INITIAL_MANDI = { crop: "गेहूं", market: "", state: "", days: 7 };
+const INITIAL_MANDI = { crop: "गेहूं", market: "", state: "", district: "", days: 7 };
 
 export default function ServicesHub() {
   const { lang, theme, t } = usePreferences();
   const c = COPY[lang];
   const colors = chartTheme(theme);
-  const [tab, setTab] = useState("mandi");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The tab lives in the URL so the chatbot's follow-up chips can deep-link to it (/services?tab=mandi).
+  const tab = TABS.some((item) => item.value === searchParams.get("tab")) ? searchParams.get("tab") : "mandi";
+  const setTab = (value) => setSearchParams({ tab: value }, { replace: true });
 
   const [mandiForm, setMandiForm] = useState(INITIAL_MANDI);
   const [schemeQuery, setSchemeQuery] = useState("फसल बीमा");
@@ -293,10 +368,16 @@ export default function ServicesHub() {
   const [summaryText, setSummaryText] = useState(SAMPLE_SUMMARY);
   const [maxSentences, setMaxSentences] = useState(2);
   const [summaryMethod, setSummaryMethod] = useState("extractive");
+  const [textFromChat, setTextFromChat] = useState(false);
+  const handoffDone = useRef(false);
+
+  const options = useRequest(mandiOptions, { immediate: true });
+  const crops = options.data?.crops ?? FALLBACK_CROPS;
+  const states = options.data?.states ?? [];
 
   const mandi = useRequest(mandiPrice, {
     immediate: true,
-    initialArgs: [{ crop: INITIAL_MANDI.crop, market: null, state: null, days: INITIAL_MANDI.days }],
+    initialArgs: [{ crop: INITIAL_MANDI.crop, market: null, state: null, district: null, days: INITIAL_MANDI.days }],
   });
   const schemes = useRequest(schemesSearch, {
     immediate: true,
@@ -307,14 +388,15 @@ export default function ServicesHub() {
     initialArgs: [{ text: SAMPLE_SUMMARY, max_sentences: 2, method: "extractive" }],
   });
 
-  const runMandi = (event) => {
+  const runMandi = (event, form = mandiForm) => {
     event?.preventDefault();
     mandi
       .execute({
-        crop: mandiForm.crop,
-        market: mandiForm.market.trim() || null,
-        state: mandiForm.state.trim() || null,
-        days: mandiForm.days,
+        crop: form.crop,
+        market: form.market.trim() || null,
+        state: form.state || null,
+        district: form.district.trim() || null,
+        days: form.days,
       })
       .catch(() => {});
   };
@@ -342,6 +424,33 @@ export default function ServicesHub() {
       })
       .catch(() => {});
   };
+
+  // The chatbot's follow-up chips arrive here with router state: { crop, state } | { query } | { text }.
+  useEffect(() => {
+    const handoff = location.state;
+    if (!handoff || handoffDone.current) return;
+    handoffDone.current = true;
+    if (handoff.crop) {
+      const form = { ...INITIAL_MANDI, crop: handoff.crop, state: handoff.state ?? "" };
+      setMandiForm(form);
+      runMandi(undefined, form);
+    }
+    if (handoff.query) {
+      setSchemeQuery(handoff.query);
+      schemes.execute({ query: handoff.query, category: null, top_k: schemeTopK }).catch(() => {});
+    }
+    if (handoff.text) {
+      setSummaryText(handoff.text);
+      setTextFromChat(true);
+      summary.execute({ text: handoff.text, max_sentences: 3, method: "extractive" }).catch(() => {});
+      setMaxSentences(3);
+    }
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    // runMandi/schemes/summary are re-created every render; the ref above makes this a once-only effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location]);
+
+  const askChat = (text) => navigate("/chat", { state: { ask: text } });
 
   const refresh = () => {
     if (tab === "mandi") runMandi();
@@ -428,16 +537,38 @@ export default function ServicesHub() {
         <div className="space-y-5">
           <Card title={c.mandi.formTitle} description={c.mandi.formDesc}>
             <form onSubmit={runMandi} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1.2fr_1.2fr_1.2fr_auto_auto] xl:items-end">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] xl:items-end">
                 <Field label={c.mandi.crop} htmlFor="mandi-crop">
                   <Select
                     id="mandi-crop"
                     value={mandiForm.crop}
                     onChange={(event) => setMandiForm((current) => ({ ...current, crop: event.target.value }))}
-                    options={CROPS.map((crop) => ({
-                      value: crop.value,
+                    options={crops.map((crop) => ({
+                      value: crop.hi,
                       label: lang === "hi" ? crop.hi : `${crop.en} · ${crop.hi}`,
                     }))}
+                  />
+                </Field>
+                <Field label={c.mandi.state} htmlFor="mandi-state">
+                  <Select
+                    id="mandi-state"
+                    value={mandiForm.state}
+                    onChange={(event) => setMandiForm((current) => ({ ...current, state: event.target.value }))}
+                    options={[
+                      { value: "", label: c.mandi.allStates },
+                      ...states.map((state) => ({
+                        value: state.hi,
+                        label: lang === "hi" ? state.hi : `${state.en} · ${state.hi}`,
+                      })),
+                    ]}
+                  />
+                </Field>
+                <Field label={c.mandi.district} htmlFor="mandi-district">
+                  <TextInput
+                    id="mandi-district"
+                    value={mandiForm.district}
+                    onChange={(event) => setMandiForm((current) => ({ ...current, district: event.target.value }))}
+                    placeholder={c.mandi.districtPlaceholder}
                   />
                 </Field>
                 <Field label={c.mandi.market} htmlFor="mandi-market">
@@ -448,20 +579,12 @@ export default function ServicesHub() {
                     placeholder={c.mandi.marketPlaceholder}
                   />
                 </Field>
-                <Field label={c.mandi.state} htmlFor="mandi-state">
-                  <TextInput
-                    id="mandi-state"
-                    value={mandiForm.state}
-                    onChange={(event) => setMandiForm((current) => ({ ...current, state: event.target.value }))}
-                    placeholder={c.mandi.statePlaceholder}
-                  />
-                </Field>
                 <Field label={c.mandi.days} htmlFor="mandi-days">
                   <Select
                     id="mandi-days"
                     value={String(mandiForm.days)}
                     onChange={(event) => setMandiForm((current) => ({ ...current, days: Number(event.target.value) }))}
-                    options={[7, 14, 30].map((value) => ({ value: String(value), label: String(value) }))}
+                    options={[7, 14, 30, 90].map((value) => ({ value: String(value), label: String(value) }))}
                   />
                 </Field>
                 <Button type="submit" icon={TrendingUp} disabled={mandi.loading}>
@@ -479,6 +602,27 @@ export default function ServicesHub() {
             <PageLoader label={c.mandi.loading} />
           ) : mandiData ? (
             <>
+              <div
+                className={cn(
+                  "flex flex-wrap items-start gap-3 rounded-xl border px-4 py-3 text-sm",
+                  mandiData.data_mode === "live"
+                    ? "border-brand-200 bg-brand-50/60 dark:border-brand-800/60 dark:bg-brand-950/30"
+                    : "border-harvest-200 bg-harvest-50/70 dark:border-harvest-800/60 dark:bg-harvest-950/30",
+                )}
+              >
+                <Badge tone={MODE_TONES[mandiData.data_mode] ?? "neutral"} dot>
+                  {c.mandi.modes[mandiData.data_mode] ?? mandiData.data_mode}
+                </Badge>
+                <p className="min-w-0 flex-1 text-ink">
+                  {c.mandi.modeNotes[mandiData.data_mode]}
+                  {mandiData.note && (
+                    <span className="mt-1 block text-xs text-muted">
+                      {c.mandi.noteLabel}: {mandiData.note}
+                    </span>
+                  )}
+                </p>
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatTile
                   label={c.mandi.modal}
@@ -531,7 +675,7 @@ export default function ServicesHub() {
                         name={c.mandi.modal}
                         stroke={colors.palette[0]}
                         strokeWidth={2.4}
-                        dot={false}
+                        dot={mandiSeries.length < 3}
                         isAnimationActive={false}
                       />
                       <Line
@@ -587,7 +731,26 @@ export default function ServicesHub() {
                       </dd>
                     </div>
                   </dl>
-                  <p className="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">{c.mandi.note}</p>
+                  {mandiData.markets?.length > 0 && (
+                    <p className="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
+                      {c.mandi.markets}: {mandiData.markets.slice(0, 8).join(", ")}
+                      {mandiData.markets.length > 8 && ` +${mandiData.markets.length - 8}`}
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3">
+                    <span className="w-full text-[10px] font-bold uppercase tracking-wide text-muted">{c.mandi.askChat}</span>
+                    {[`${mandiData.crop_hi} का मंडी भाव बताइए`, "फसल बीमा योजना की जानकारी दीजिए"].map((text) => (
+                      <button
+                        key={text}
+                        type="button"
+                        onClick={() => askChat(text)}
+                        className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-left text-[11px] text-muted transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 dark:hover:bg-brand-950/30 dark:hover:text-brand-200"
+                      >
+                        <MessageSquare size={11} />
+                        {text}
+                      </button>
+                    ))}
+                  </div>
                 </Card>
               </div>
             </>
@@ -709,17 +872,29 @@ export default function ServicesHub() {
                         <span className="text-xs text-muted">
                           {c.schemes.ministry}: {scheme.ministry_hi}
                         </span>
-                        {scheme.url && (
-                          <a
-                            href={scheme.url}
-                            target="_blank"
-                            rel="noreferrer"
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => askChat(`${scheme.name_hi} ${c.schemes.askChatText}`)}
                             className="btn-secondary px-2.5 py-1.5 text-xs"
                           >
-                            <ExternalLink size={13} />
-                            {t("common.open")}
-                          </a>
-                        )}
+                            <MessageSquare size={13} />
+                            {c.schemes.askChat}
+                          </button>
+                          {scheme.url ? (
+                            <a
+                              href={scheme.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn-secondary px-2.5 py-1.5 text-xs"
+                            >
+                              <ExternalLink size={13} />
+                              {t("common.open")}
+                            </a>
+                          ) : (
+                            <span className="max-w-xs text-[11px] text-muted">{c.schemes.noLink}</span>
+                          )}
+                        </div>
                       </div>
                     </Card>
                   ))}
@@ -745,9 +920,13 @@ export default function ServicesHub() {
                 <Textarea
                   id="summary-text"
                   value={summaryText}
-                  onChange={(event) => setSummaryText(event.target.value)}
+                  onChange={(event) => {
+                    setSummaryText(event.target.value);
+                    setTextFromChat(false);
+                  }}
                   className="min-h-36"
                 />
+                {textFromChat && <span className="mt-1 block text-[11px] text-muted">{c.summarize.fromChat}</span>}
               </Field>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="flex flex-wrap items-end gap-4">
@@ -758,9 +937,12 @@ export default function ServicesHub() {
                       onChange={setSummaryMethod}
                       options={[
                         { value: "extractive", label: c.summarize.extractive },
-                        { value: "abstractive", label: c.summarize.abstractive },
+                        { value: "embedding", label: c.summarize.embedding },
                       ]}
                     />
+                    {summaryMethod === "embedding" && (
+                      <span className="mt-1 block text-[11px] text-muted">{c.summarize.methodHint}</span>
+                    )}
                   </Field>
                   <Field label={c.summarize.maxSentences} htmlFor="summary-sentences">
                     <Select
@@ -772,7 +954,14 @@ export default function ServicesHub() {
                   </Field>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="ghost" size="sm" onClick={() => setSummaryText(SAMPLE_SUMMARY)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setSummaryText(SAMPLE_SUMMARY);
+                      setTextFromChat(false);
+                    }}
+                  >
                     {c.summarize.sample}
                   </Button>
                   <Button type="submit" icon={Sparkles} disabled={summary.loading || !summaryText.trim()}>
@@ -814,7 +1003,7 @@ export default function ServicesHub() {
                 />
                 <StatTile
                   label={c.summarize.methodLabel}
-                  value={summaryData.method === "abstractive" ? c.summarize.abstractive : c.summarize.extractive}
+                  value={c.summarize[summaryData.method] ?? summaryData.method}
                   hint={summaryData.note ?? c.summarize.note}
                   icon={Landmark}
                   tone="sky"
@@ -828,6 +1017,38 @@ export default function ServicesHub() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Badge tone="brand">{summaryData.method}</Badge>
                   {summaryData.note && <Badge tone="harvest">{summaryData.note}</Badge>}
+                </div>
+              </Card>
+
+              <Card title={c.summarize.lengths} description={c.summarize.lengthsDesc}>
+                <div className="space-y-4">
+                  {[
+                    { unit: c.summarize.words, original: summaryData.original_words, short: summaryData.summary_words },
+                    { unit: c.summarize.chars, original: summaryData.original_chars, short: summaryData.summary_chars },
+                  ].map((row) => (
+                    <div key={row.unit} className="space-y-1.5">
+                      {[
+                        { label: c.summarize.original, value: row.original, bar: "bg-earth-400/70" },
+                        { label: c.summarize.summaryShort, value: row.short, bar: "bg-brand-500" },
+                      ].map((bar) => (
+                        <div key={bar.label} className="flex items-center gap-3 text-xs">
+                          <span className="w-16 shrink-0 text-muted">{bar.label}</span>
+                          <span className="h-3 flex-1 overflow-hidden rounded-full bg-surface-2">
+                            <span
+                              className={cn("block h-full rounded-full", bar.bar)}
+                              style={{ width: `${Math.max(2, (bar.value / Math.max(row.original, 1)) * 100)}%` }}
+                            />
+                          </span>
+                          <span className="w-28 shrink-0 text-right font-mono tabular-nums text-ink">
+                            {formatNumber(bar.value, lang)} {row.unit}
+                          </span>
+                        </div>
+                      ))}
+                      <p className="pl-[76px] text-[11px] text-muted">
+                        {formatPercent(1 - row.short / Math.max(row.original, 1), 0, lang)} {c.summarize.shorter}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </Card>
 

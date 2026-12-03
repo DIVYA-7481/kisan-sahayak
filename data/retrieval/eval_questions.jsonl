@@ -1,0 +1,52 @@
+{"id": "q01", "query": "गेहूं की पत्तियों पर पीली धारियां दिखें तो क्या करें", "gold_ids": ["seed-001", "gehu-pila-ratua-35084b10#1", "gehu-pila-ratua-35084b10#4"], "type": "lexical"}
+{"id": "q02", "query": "पीएम किसान योजना में साल में कितने रुपये मिलते हैं", "gold_ids": ["seed-057", "pm-kisan-9c31c5cf#1"], "type": "lexical"}
+{"id": "q03", "query": "धान में झोंका रोग का इलाज", "gold_ids": ["seed-006"], "type": "lexical"}
+{"id": "q04", "query": "टमाटर में पछेती झुलसा रोग से कैसे बचें", "gold_ids": ["seed-013"], "type": "lexical"}
+{"id": "q05", "query": "किसान क्रेडिट कार्ड कैसे बनवाएं", "gold_ids": ["seed-061"], "type": "lexical"}
+{"id": "q06", "query": "फसल बीमा का दावा कैसे करें", "gold_ids": ["seed-064"], "type": "lexical"}
+{"id": "q07", "query": "e-NAM पर पंजीकरण कैसे करें", "gold_ids": ["seed-043"], "type": "lexical"}
+{"id": "q08", "query": "सरसों में माहू कीट की रोकथाम", "gold_ids": ["seed-010"], "type": "lexical"}
+{"id": "q09", "query": "आलू की पछेती झुलसा बीमारी में कौन सी दवा डालें", "gold_ids": ["seed-016"], "type": "lexical"}
+{"id": "q10", "query": "कपास में गुलाबी सुंडी का नियंत्रण", "gold_ids": ["seed-019"], "type": "lexical"}
+{"id": "q11", "query": "मंडी भाव कहां देखें", "gold_ids": ["seed-041"], "type": "lexical"}
+{"id": "q12", "query": "गेहूं का न्यूनतम भाव बताइए", "gold_ids": ["gehu-bhav-f2c444a9-0002"], "type": "lexical"}
+{"id": "q13", "query": "सरसों का मंडी भाव क्या है", "gold_ids": ["gehu-bhav-f2c444a9-0003", "seed-053"], "type": "lexical"}
+{"id": "q14", "query": "सॉयल हेल्थ कार्ड क्या होता है", "gold_ids": ["seed-066"], "type": "lexical"}
+{"id": "q15", "query": "मिट्टी की जांच के लिए नमूना कैसे लें", "gold_ids": ["seed-091"], "type": "lexical"}
+{"id": "q16", "query": "ओलावृष्टि के बाद फसल में क्या करना चाहिए", "gold_ids": ["seed-082"], "type": "lexical"}
+{"id": "q17", "query": "पाले से फसल कैसे बचाएं", "gold_ids": ["seed-080"], "type": "lexical"}
+{"id": "q18", "query": "प्रधानमंत्री फसल बीमा योजना में प्रीमियम कितना देना पड़ता है", "gold_ids": ["seed-063"], "type": "lexical"}
+{"id": "q19", "query": "धान में तना छेदक के लिए कार्बोफ्यूरान की मात्रा", "gold_ids": ["dhan-keet-604f8a52#4"], "type": "lexical"}
+{"id": "q20", "query": "सरसों में फूल आने से पहले यूरिया का घोल कितने प्रतिशत", "gold_ids": ["sarson-khad-c8591385#4"], "type": "lexical"}
+{"id": "q21", "query": "गेहूं के पौधों पर जंग जैसा पीला चूर्ण लग गया है", "gold_ids": ["seed-001", "gehu-pila-ratua-35084b10#1"], "type": "paraphrase"}
+{"id": "q22", "query": "चावल की फसल में पत्ते आंख जैसे दाग से सूख रहे हैं", "gold_ids": ["seed-006"], "type": "paraphrase"}
+{"id": "q23", "query": "आलू धूप लगने पर रंग क्यों बदल लेते हैं", "gold_ids": ["seed-018"], "type": "paraphrase"}
+{"id": "q24", "query": "कपास के पौधों पर सफेद उड़ने वाले कीड़े", "gold_ids": ["seed-020"], "type": "paraphrase"}
+{"id": "q25", "query": "खाते में सरकारी किसान सहायता की किस्त अटक गई", "gold_ids": ["seed-059"], "type": "paraphrase"}
+{"id": "q26", "query": "खेत में पानी भर गया है और जड़ें सड़ रही हैं", "gold_ids": ["seed-084", "mausam-salah-b8e72ed8#3"], "type": "paraphrase"}
+{"id": "q27", "query": "आंधी चल रही हो तब दवा स्प्रे करना सही है क्या", "gold_ids": ["seed-083", "mausam-salah-b8e72ed8#4"], "type": "paraphrase"}
+{"id": "q28", "query": "फसल कटने के बाद बचे अवशेष को खेत में जलाने के बजाय क्या करें", "gold_ids": ["seed-100"], "type": "paraphrase"}
+{"id": "q29", "query": "खेती के कर्ज पर सरकार ब्याज में छूट देती है क्या", "gold_ids": ["seed-062", "seed-060"], "type": "paraphrase"}
+{"id": "q30", "query": "बुढ़ापे में किसानों को हर महीने रकम कैसे मिलेगी", "gold_ids": ["seed-069"], "type": "paraphrase"}
+{"id": "q31", "query": "धूप की तपिश से सब्जियां झुलस रही हैं", "gold_ids": ["seed-081"], "type": "paraphrase"}
+{"id": "q32", "query": "गन्ने के भीतर का गूदा लाल पड़कर खट्टी बदबू देता है", "gold_ids": ["seed-022"], "type": "paraphrase"}
+{"id": "q33", "query": "चना अचानक मुरझाकर सूखने लगा", "gold_ids": ["seed-027"], "type": "paraphrase"}
+{"id": "q34", "query": "बारिश आने वाली है और फसल खेत में पड़ी है", "gold_ids": ["seed-079", "mausam-salah-b8e72ed8#2"], "type": "paraphrase"}
+{"id": "q35", "query": "बोरी में रखे प्याज सड़ जाते हैं, उन्हें कैसे रखें", "gold_ids": ["seed-103"], "type": "paraphrase"}
+{"id": "q36", "query": "सोलर पंप लगाने में सरकारी मदद", "gold_ids": ["seed-068"], "type": "paraphrase"}
+{"id": "q37", "query": "फसल को सही दाम मिलने तक गोदाम में रखकर कर्ज लेना", "gold_ids": ["seed-052"], "type": "paraphrase"}
+{"id": "q38", "query": "पीएम किसान के लिए कौन से कागज चाहिए", "gold_ids": ["pm-kisan-9c31c5cf#2", "seed-058"], "type": "paraphrase"}
+{"id": "q39", "query": "डीएपी विकल्प", "gold_ids": ["seed-105"], "type": "keyword"}
+{"id": "q40", "query": "एमएसपी क्या है", "gold_ids": ["seed-044"], "type": "keyword"}
+{"id": "q41", "query": "ट्राइकोडर्मा उपयोग", "gold_ids": ["seed-104"], "type": "keyword"}
+{"id": "q42", "query": "केवीके क्या करता है", "gold_ids": ["seed-097"], "type": "keyword"}
+{"id": "q43", "query": "पराली", "gold_ids": ["seed-100"], "type": "keyword"}
+{"id": "q44", "query": "थ्रिप्स कीट", "gold_ids": ["seed-030"], "type": "keyword"}
+{"id": "q45", "query": "gehu me peela ratua ka ilaaj", "gold_ids": ["seed-001", "gehu-pila-ratua-35084b10#4"], "type": "hinglish"}
+{"id": "q46", "query": "dhan me jhonka rog kaise roke", "gold_ids": ["seed-006"], "type": "hinglish"}
+{"id": "q47", "query": "PM Kisan ki kist kab aati hai", "gold_ids": ["seed-057", "seed-059"], "type": "hinglish"}
+{"id": "q48", "query": "mandi bhav kaise pata kare", "gold_ids": ["seed-041"], "type": "hinglish"}
+{"id": "q49", "query": "fasal bima claim kaise kare", "gold_ids": ["seed-064"], "type": "hinglish"}
+{"id": "q50", "query": "tamatar ke patte curl ho rahe hain", "gold_ids": ["seed-014"], "type": "hinglish"}
+{"id": "q51", "query": "KCC loan ka interest rate kitna hai", "gold_ids": ["seed-062"], "type": "hinglish"}
+{"id": "q52", "query": "सरसों में aphid कैसे control करें", "gold_ids": ["seed-010"], "type": "hinglish"}

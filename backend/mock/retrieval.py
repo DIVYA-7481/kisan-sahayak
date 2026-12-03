@@ -3,8 +3,15 @@ from collections import Counter
 from typing import Optional
 
 from app.nlp.hindi_text import content_tokens, normalize, split_sentences
+from app.nlp.retrieval import SCORE_KINDS, find_matches, query_terms
 from app.schemas.common import Hit, SourceRef
-from app.schemas.retrieval import RetrievalRequest, RetrievalResponse
+from app.schemas.retrieval import (
+    RetrievalHit,
+    RetrievalMetricsRequest,
+    RetrievalMetricsResponse,
+    RetrievalRequest,
+    RetrievalResponse,
+)
 from mock import embeddings as m_emb
 from mock import intent as m_intent
 from mock.data import DOCS
@@ -87,9 +94,63 @@ def search_docs(query: str, method: str, top_k: int = 5, category: Optional[str]
     return hits
 
 
+def _as_retrieval_hit(hit: Hit, terms: list[str]) -> RetrievalHit:
+    spans, matched = find_matches(terms, hit.snippet)
+    return RetrievalHit(
+        **hit.model_dump(), question=hit.title, answer=hit.snippet, origin="advisory",
+        matched_terms=[t for t in terms if t in matched],
+        highlights=[{"field": "answer", "start": s, "end": e} for s, e in spans],
+    )
+
+
 def search(req: RetrievalRequest) -> RetrievalResponse:
+    terms = query_terms(normalize(req.query))
+    hits = search_docs(req.query, req.method, req.top_k, req.category)
     return RetrievalResponse(
         query=req.query, normalized_query=normalize(req.query), method=req.method,
-        results=search_docs(req.query, req.method, req.top_k, req.category),
-        latency_ms=_LATENCY_MS[req.method], mock=True,
+        results=[_as_retrieval_hit(hit, terms) for hit in hits],
+        latency_ms=_LATENCY_MS[req.method], score_kind=SCORE_KINDS[req.method], mock=True,
+    )
+
+
+_AGG = {
+    "tfidf": (0.54, 0.73, 0.79, 0.65),
+    "embedding": (0.62, 0.81, 0.87, 0.72),
+    "transformer": (0.71, 0.85, 0.87, 0.78),
+}
+_LABELS = {
+    "tfidf": ("TF-IDF (word + char n-gram)", "Lexical: cosine over word and character n-gram TF-IDF vectors."),
+    "embedding": ("Embedding + FAISS", "Dense: multilingual sentence encoder with exact inner-product search."),
+    "transformer": ("Embedding + cross-encoder", "Embedding top-10 reordered by a cross-encoder."),
+}
+
+
+def metrics(req: RetrievalMetricsRequest) -> RetrievalMetricsResponse:
+    def aggregate(r1: float, r3: float, r5: float, mrr: float, n: int = 52) -> dict:
+        return {"n": n, "recall_at_1": r1, "recall_at_3": r3, "recall_at_5": r5, "mrr": mrr}
+
+    methods = [
+        {**aggregate(*_AGG[m]), "method": m, "label": _LABELS[m][0], "description": _LABELS[m][1],
+         "latency": {"mean_ms": _LATENCY_MS[m], "p50_ms": _LATENCY_MS[m], "p95_ms": round(_LATENCY_MS[m] * 1.6, 1)},
+         "by_type": {"lexical": aggregate(*_AGG[m], n=20), "paraphrase": aggregate(*_AGG[m], n=18)}}
+        for m in ("tfidf", "embedding", "transformer")
+    ]
+    failures = [{
+        "id": "q-mock", "query": "गेहूं पर जंग जैसा पीला चूर्ण", "type": "paraphrase",
+        "gold": [{"id": "gehu-pila-ratua-mock#1", "question": "गेहूं में पीला रतुआ रोग का प्रकोप",
+                  "answer": "गेहूं की पत्तियों पर पीली धारियां दिखाई देती हैं।"}],
+        "outcomes": [
+            {"method": m, "rank": rank, "top": [
+                {"id": "x", "question": "नमूना परिणाम", "score": 0.2, "is_gold": False}]}
+            for m, rank in (("tfidf", None), ("embedding", 2), ("transformer", 1))
+        ],
+    }]
+    return RetrievalMetricsResponse(
+        built_at=None,
+        kb={"num_entries": 142, "by_origin": {"advisory": 34, "kcc": 3, "seed": 105},
+            "by_category": {"disease": 53, "price": 19, "scheme": 26, "weather": 17, "general": 27},
+            "eval_questions": 52, "eval_by_type": {"lexical": 20, "paraphrase": 18, "keyword": 6, "hinglish": 8}},
+        models={"encoder": "mock", "reranker": "mock", "embedding_dim": 384, "index": "mock", "rerank_depth": 10},
+        methods=methods, failures=failures,
+        warning="नमूना मेट्रिक्स (mock): ये किसी वास्तविक मूल्यांकन के माप नहीं हैं।", mock=True,
     )

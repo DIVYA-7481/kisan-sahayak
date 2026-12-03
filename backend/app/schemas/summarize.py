@@ -4,7 +4,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import LongText
 
-SummaryMethod = Literal["extractive", "abstractive"]
+# extractive: TextRank over word TF-IDF. embedding: the same graph algorithm over multilingual
+# sentence-encoder vectors (the transformer path; still extractive, nothing is generated).
+SummaryMethod = Literal["extractive", "embedding"]
 
 
 class SummarizeRequest(BaseModel):
@@ -36,6 +38,10 @@ class SummarizeResponse(BaseModel):
     sentences: list[SentenceScore]
     num_sentences_in: int
     num_sentences_out: int
-    compression_ratio: float
+    original_chars: int
+    summary_chars: int
+    original_words: int
+    summary_words: int
+    compression_ratio: float = Field(..., description="summary_words / original_words")
     note: Optional[str] = None
     mock: bool = False

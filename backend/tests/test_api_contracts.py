@@ -20,10 +20,16 @@ CASES = [
     ("/embeddings/analogy", {"positive": ["गेहूं", "धान"], "negative": ["सिंचाई"], "top_k": 5}),
     ("/embeddings/project", {"model": "fasttext", "method": "pca", "top_n": 50}),
     ("/embeddings/compare", {"word": "टमाटर", "top_k": 5}),
-    ("/lm/perplexity", {"text": RUST, "models": ["trigram", "muril"]}),
+    ("/lm/perplexity", {"text": RUST, "models": ["trigram", "lstm"]}),
+    ("/lm/generate", {"text": "गेहूं की फसल में", "model": "trigram"}),
+    ("/lm/score", {"text": RUST, "model": "bigram"}),
     ("/ner/predict", {"text": RUST}),
+    ("/ner/compare", {"text": RUST}),
+    ("/ner/metrics", {}),
     ("/intent/predict", {"text": RUST}),
+    ("/intent/metrics", {}),
     ("/retrieval/search", {"query": RUST, "method": "tfidf"}),
+    ("/retrieval/metrics", {}),
     ("/chat", {"message": RUST}),
     ("/mandi/price", {"crop": "गेहूं", "days": 7}),
     ("/schemes/search", {"query": "फसल बीमा"}),
@@ -86,7 +92,7 @@ def test_chat_disease_and_price():
     d = client.post(f"{P}/chat", json={"message": RUST + ", क्या करें?"}).json()
     assert d["intent"] == "disease" and d["sources"] and d["follow_ups"] and d["disclaimer"]
     p = client.post(f"{P}/chat", json={"message": "आज गेहूं का मंडी भाव क्या है"}).json()
-    assert p["intent"] == "price" and "₹" in p["reply"]
+    assert p["intent"] == "price" and "₹" in p["reply_hi"] and p["disclaimer"] in p["reply_hi"]
 
 
 def test_mandi_unknown_crop_is_404():
@@ -112,6 +118,6 @@ def real_mode(monkeypatch):
 
 
 def test_501_when_mock_off_and_no_real_impl(real_mode):
-    r = client.post(f"{P}/ner/predict", json={"text": RUST})
+    r = client.post(f"{P}/evaluation/summary", json={"include_examples": True})
     assert r.status_code == 501
     assert r.json()["detail"]["code"] == "NOT_IMPLEMENTED"

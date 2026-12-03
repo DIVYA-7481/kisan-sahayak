@@ -1,0 +1,204 @@
+# Seed dataset for the intent classifier: intent<TAB>style<TAB>query
+# intent: disease | price | scheme | weather | general
+# style:  dev = Devanagari, hin = Hinglish (Hindi in Latin script), mix = Devanagari with English words
+# Hand-written for the project; real farmer queries (e.g. KCC logs) should replace or extend this file.
+disease	dev	गेहूं की पत्तियों पर पीली धारियां दिख रही हैं, क्या करें?
+disease	dev	टमाटर में पछेती झुलसा रोग का इलाज बताइए
+disease	dev	धान में तना छेदक कीट से कैसे बचाव करें
+disease	dev	आलू की फसल में झुलसा रोग लग गया है
+disease	dev	सरसों में माहू कीट का प्रकोप बहुत बढ़ गया है
+disease	dev	मेरे आम के पेड़ की पत्तियाँ सूख रही हैं
+disease	dev	कपास में गुलाबी सुंडी की दवा कौन सी है
+disease	dev	मक्का में फॉल आर्मीवर्म कीट से फसल बचाने का उपाय
+disease	dev	गेहूं में रतुआ रोग के लिए कौन सा फफूंदनाशक छिड़कें
+disease	dev	बैंगन के पौधे मुरझा रहे हैं, जड़ में कीड़े लगे हैं
+disease	dev	धान की पत्तियों पर भूरे धब्बे पड़ गए हैं
+disease	dev	चने में उकठा रोग से बचाव कैसे करें
+disease	dev	प्याज की पत्तियाँ पीली पड़कर सूख रही हैं
+disease	dev	मिर्च में पत्ती मरोड़ रोग का इलाज क्या है
+disease	dev	गन्ने की फसल में लाल सड़न रोग की रोकथाम बताएं
+disease	dev	अमरूद के फल पर काले धब्बे और सड़न है
+disease	dev	फसल में सफेद मक्खी लगने पर कौन सी दवा डालें
+disease	dev	गेहूं में दीमक लग गई है, क्या उपचार करें
+disease	dev	टमाटर के पत्तों पर सफेद चूर्ण जैसा दिख रहा है
+disease	dev	सोयाबीन में पीला मोज़ेक रोग कैसे रोकें
+disease	dev	आलू में कंद सड़ने की समस्या का समाधान बताइए
+disease	dev	पत्तियाँ खाने वाले इस कीट का नियंत्रण कैसे करें
+disease	hin	gehu mein peela ratua rog lag gaya hai kya karu
+disease	hin	tamatar ke patte mudh rahe hain kya dawai dalun
+disease	hin	dhan mein tana chedak keet ka ilaaj batao
+disease	hin	sarson mein mahu keet bahut aa gaya hai
+disease	hin	aloo ki fasal mein jhulsa rog ki dawa konsi hai
+disease	hin	kapas ke patte lal ho rahe hain aur sookh rahe hain
+disease	hin	fasal mein safed makkhi ka upay bataiye
+disease	hin	mirch ke paudhe murjha gaye hain kaise bachayein
+disease	hin	chane ki fasal mein keede lag gaye hain
+disease	mix	wheat में yellow rust की medicine बताओ
+disease	mix	tomato के leaves पर black spots आ गए हैं
+disease	mix	paddy में blast disease का treatment क्या है
+disease	mix	cotton की फसल में pink bollworm control कैसे करें
+disease	mix	मेरी potato crop में blight के लक्षण दिख रहे हैं
+disease	mix	fungicide कौन सा spray करें जब पत्तियों पर धब्बे हों
+disease	mix	maize में fall armyworm का pesticide dose बताइए
+disease	mix	आम में anthracnose रोग कैसे रोकें
+disease	mix	chilli के पौधे में leaf curl virus का इलाज
+price	dev	आज गेहूं का मंडी भाव क्या है
+price	dev	टमाटर का आज का रेट क्या चल रहा है
+price	dev	आलू के दाम इस हफ्ते कितने रहे
+price	dev	सोयाबीन का न्यूनतम समर्थन मूल्य कितना है
+price	dev	धान का भाव आज इंदौर मंडी में क्या है
+price	dev	प्याज की कीमत कब बढ़ेगी
+price	dev	सरसों का बाजार भाव पिछले सात दिनों का बताइए
+price	dev	कपास का एमएसपी इस साल कितना तय हुआ है
+price	dev	जयपुर मंडी में लहसुन का रेट बताओ
+price	dev	मक्का कितने रुपये क्विंटल बिक रहा है
+price	dev	अगले महीने गेहूं के दाम बढ़ेंगे या घटेंगे
+price	dev	चने की मंडी में आवक और भाव क्या है
+price	dev	आज हरी मिर्च किस भाव बिक रही है
+price	dev	अरहर की दाल का थोक भाव बताइए
+price	dev	मेरी फसल बेचने के लिए सबसे अच्छी मंडी कौन सी है
+price	dev	गन्ने का खरीद मूल्य उत्तर प्रदेश में कितना है
+price	dev	केले का भाव आज कितना है
+price	dev	बाजार में बैंगन का रेट गिर गया है क्या
+price	dev	पिछले साल के मुकाबले इस बार आलू का दाम कैसा है
+price	dev	कल की मंडी में सब्जियों के भाव बताओ
+price	dev	मूंगफली प्रति क्विंटल कितने में बिकी
+price	dev	सेब का मंडी रेट कितना चल रहा है
+price	hin	aaj gehu ka mandi bhav kya hai
+price	hin	tamatar ka rate aaj kitna chal raha hai
+price	hin	pyaz ke daam kab badhenge
+price	hin	soyabean ka msp kitna hai is saal
+price	hin	aloo ka bhav indore mandi mein batao
+price	hin	sarson kitne rupaye quintal bik rahi hai
+price	hin	kal mandi mein dhan ka rate kya tha
+price	hin	lehsun ke dam aaj kya hain
+price	hin	kapas ka bazar bhav bataiye
+price	mix	wheat का today का mandi rate क्या है
+price	mix	tomato price आज कितना चल रहा है
+price	mix	soybean का MSP कितना है इस बार
+price	mix	onion के rates अगले हफ्ते बढ़ेंगे क्या
+price	mix	Agmarknet पर आज आलू का भाव कहाँ देखें
+price	mix	paddy की procurement price कितनी है
+price	mix	मेरी mustard crop का best price किस mandi में मिलेगा
+price	mix	cotton का भाव per quintal कितना है
+price	mix	potato के wholesale rate बताओ
+scheme	dev	पीएम किसान सम्मान निधि की अगली किस्त कब आएगी
+scheme	dev	प्रधानमंत्री फसल बीमा योजना के लिए आवेदन कैसे करें
+scheme	dev	किसान क्रेडिट कार्ड कैसे बनवाएं
+scheme	dev	ट्रैक्टर खरीदने पर सब्सिडी कैसे मिलेगी
+scheme	dev	सोलर पंप योजना में आवेदन की अंतिम तारीख क्या है
+scheme	dev	मेरे खाते में पीएम किसान का पैसा नहीं आया
+scheme	dev	मृदा स्वास्थ्य कार्ड योजना का लाभ कैसे लें
+scheme	dev	ड्रिप सिंचाई के लिए सरकारी अनुदान कितना मिलता है
+scheme	dev	फसल खराब होने पर बीमा का क्लेम कैसे करें
+scheme	dev	किसान पेंशन योजना में कौन पात्र है
+scheme	dev	ई-केवाईसी कैसे कराएं ताकि किस्त मिल सके
+scheme	dev	कृषि यंत्रों पर अनुदान के लिए कहाँ पंजीकरण करें
+scheme	dev	खेत तालाब योजना की पात्रता क्या है
+scheme	dev	किसान सम्मान निधि की लाभार्थी सूची में नाम कैसे देखें
+scheme	dev	बागवानी मिशन के तहत कितनी सब्सिडी मिलती है
+scheme	dev	सरकारी योजना में लोन माफी कब होगी
+scheme	dev	पशुपालन के लिए किसान को कर्ज कैसे मिलेगा
+scheme	dev	प्रधानमंत्री कुसुम योजना के दस्तावेज़ कौन से लगते हैं
+scheme	dev	जैविक खेती के लिए सरकार क्या मदद देती है
+scheme	dev	बीज पर सब्सिडी का फॉर्म कहाँ से मिलेगा
+scheme	dev	आधार लिंक न होने से योजना का पैसा रुक गया है
+scheme	dev	राज्य सरकार की किसान योजनाओं की जानकारी दीजिए
+scheme	hin	pm kisan ki agli kist kab aayegi
+scheme	hin	fasal bima yojana mein apply kaise karun
+scheme	hin	kisan credit card banwane ke liye kya documents chahiye
+scheme	hin	tractor par subsidy kaise milegi
+scheme	hin	mere account mein pm kisan ka paisa nahi aaya
+scheme	hin	solar pump yojana ka form kahan milega
+scheme	hin	drip irrigation ke liye sarkari anudan kitna hai
+scheme	hin	kisan pension yojana ke liye kaun eligible hai
+scheme	hin	loan mafi ki list mein naam kaise dekhein
+scheme	mix	PM-KISAN की 16th installment कब आएगी
+scheme	mix	crop insurance का claim कैसे file करें
+scheme	mix	KCC के लिए online apply कैसे करें
+scheme	mix	e-KYC नहीं हुई तो PM Kisan का payment रुकेगा क्या
+scheme	mix	tractor subsidy scheme का eligibility criteria क्या है
+scheme	mix	Soil Health Card का लाभ कैसे मिलेगा
+scheme	mix	मुझे किसान pension scheme में registration करना है
+scheme	mix	government की drip irrigation subsidy कितनी है
+scheme	mix	beneficiary list में अपना name कैसे check करें
+weather	dev	अगले तीन दिन में बारिश होगी या नहीं
+weather	dev	कल मौसम कैसा रहेगा
+weather	dev	इस हफ्ते तापमान कितना रहेगा
+weather	dev	ओले गिरने की संभावना है क्या
+weather	dev	कोहरा और पाला पड़ने का अलर्ट है क्या
+weather	dev	मानसून इस साल कब पहुंचेगा
+weather	dev	आज हवा की गति कितनी है
+weather	dev	बारिश से पहले गेहूं की कटाई करनी चाहिए क्या
+weather	dev	अगले सप्ताह लू चलने का अनुमान है
+weather	dev	मेरे जिले का साप्ताहिक मौसम पूर्वानुमान बताइए
+weather	dev	आज रात तापमान कितना गिरेगा
+weather	dev	इस बार सर्दी कब से शुरू होगी
+weather	dev	तेज आंधी और बारिश की चेतावनी है क्या
+weather	dev	सिंचाई करने से पहले बारिश का अनुमान बताओ
+weather	dev	आज आसमान साफ रहेगा या बादल छाएंगे
+weather	dev	बुवाई के लिए अगले पांच दिन का मौसम कैसा रहेगा
+weather	dev	पटना में आज कितनी बारिश हुई
+weather	dev	आर्द्रता कितनी रहेगी आज
+weather	dev	सूखा पड़ने की संभावना इस साल कितनी है
+weather	dev	भारी बारिश की वजह से बाढ़ का खतरा है क्या
+weather	dev	आज धूप कितने बजे तक निकलेगी
+weather	dev	ठंड की लहर कितने दिन चलेगी
+weather	hin	kal baarish hogi ya nahi
+weather	hin	aaj ka mausam kaisa rahega
+weather	hin	is hafte tapman kitna rahega
+weather	hin	ole girne ki chetavni hai kya
+weather	hin	monsoon kab aane wala hai
+weather	hin	agle 3 din ka mausam batao
+weather	hin	aaj raat pala padne ka khatra hai kya
+weather	hin	tez hawa aur andhi ka alert hai kya
+weather	hin	kal dhoop niklegi ya badal rahenge
+weather	mix	कल rain होने की probability कितनी है
+weather	mix	आज का temperature कितना रहेगा
+weather	mix	next week का weather forecast बताइए
+weather	mix	heatwave का alert है क्या मेरे area में
+weather	mix	monsoon का onset इस बार कब होगा
+weather	mix	कल fog और frost की warning है क्या
+weather	mix	harvest से पहले बारिश आएगी क्या
+weather	mix	IMD का आज का forecast क्या है
+weather	mix	humidity और wind speed आज कितनी है
+general	dev	नमस्ते
+general	dev	आप कौन हैं और क्या मदद कर सकते हैं
+general	dev	धन्यवाद, आपने बहुत मदद की
+general	dev	जैविक खेती क्या होती है
+general	dev	खेत की मिट्टी की जांच कैसे करवाएं
+general	dev	गेहूं की बुवाई का सही समय क्या है
+general	dev	कम्पोस्ट खाद घर पर कैसे बनाएं
+general	dev	आप हिंदी में बात कर सकते हैं क्या
+general	dev	फसल चक्र अपनाने के क्या फायदे हैं
+general	dev	मुझे खेती के बारे में कुछ सलाह चाहिए
+general	dev	बीज को बुवाई से पहले कैसे उपचारित करें
+general	dev	सुप्रभात, आज क्या नया है
+general	dev	किसान कॉल सेंटर का नंबर क्या है
+general	dev	खेत में मेड़ बनाने का सही तरीका क्या है
+general	dev	एक एकड़ में कितना बीज लगता है
+general	dev	आपका नाम क्या है
+general	dev	कृषि विज्ञान केंद्र कहाँ स्थित है
+general	dev	मिश्रित खेती कैसे की जाती है
+general	dev	मुझे मदद चाहिए
+general	dev	नर्सरी में पौध कैसे तैयार करें
+general	dev	खरीफ और रबी की फसलों में क्या अंतर है
+general	dev	आप यह सब कैसे जानते हैं
+general	hin	namaste kaise ho
+general	hin	aap kya kya kar sakte ho
+general	hin	shukriya aapki madad ke liye
+general	hin	jaivik kheti kaise shuru karein
+general	hin	mitti ki janch kahan karwayein
+general	hin	gehu ki buwai kab karni chahiye
+general	hin	mujhe kheti ke baare mein jaankari chahiye
+general	hin	hello kya aap meri madad karoge
+general	hin	kheti mein fasal chakra kya hota hai
+general	mix	hi, आप क्या help कर सकते हैं
+general	mix	thank you, बहुत अच्छा जवाब था
+general	mix	organic farming कैसे शुरू करें
+general	mix	soil testing की सही process क्या है
+general	mix	wheat की sowing के लिए best time कब है
+general	mix	kisan helpline का number क्या है
+general	mix	bye, फिर मिलते हैं
+general	mix	मुझे crop rotation के बारे में बताओ
+general	mix	seed treatment क्यों जरूरी होता है

@@ -15,3 +15,5 @@ data/cleaned/*
 !data/cleaned/.gitkeep
 data/annotated/*
 !data/annotated/.gitkeep
+data/mandi/cache.csv
+data/mandi/*.tmp

@@ -9,7 +9,7 @@ Example arrays are shortened; field names and types are exact. Numbers in exampl
 
 - Every response has `"mock": true|false`. It is `true` when served from `backend/mock/`.
 - `intent` is one of `disease | price | scheme | weather | general`.
-- Entity labels: `CROP | DISEASE | SYMPTOM | PLANT_PART | PESTICIDE | FERTILIZER | LOCATION`.
+- Entity labels: `CROP | DISEASE | SYMPTOM | PLANT_PART | PESTICIDE | FERTILIZER | LOCATION | DOSAGE`.
   `DISEASE` also covers pests (for example माहू) for now. See the open decision in PROJECT_STATE.md.
 - Input text is normalized by `app/nlp/hindi_text.normalize` (NFC, zero-width removal, Devanagari digits to ASCII,
   `|` to `।`). Responses that return offsets (`/ner/predict`) return the normalized `text`, and offsets refer to it.
@@ -253,44 +253,118 @@ Response
 `overlap_pct` is the Jaccard overlap of the two neighbour sets; `same_top` is true when both
 models rank the same word first.
 
-## POST /lm/perplexity
+## Language models
+
+`python -m scripts.lm` trains interpolated Kneser-Ney n-gram models (orders 1-4) and a one-layer LSTM on
+`data/cleaned/docs.jsonl` with a sentence-level 80/10/10 train/val/test split (seed 42). Every model uses the
+same vocabulary (training words seen at least `min_count` times, plus `<unk>` and `</s>`; numbers become `<num>`),
+so their perplexities are directly comparable. Artifacts: `models/lm/{unigram,bigram,trigram,fourgram}.pkl`,
+`models/lm/lstm.pt`, `models/lm/lm_meta.json`. Set `USE_MOCK_LM=false` to serve them.
+Model names: `unigram | bigram | trigram | fourgram | lstm`. `log_prob` is the natural log.
+
+### POST /lm/perplexity
 
 Request
 ```json
-{"text": "गेहूं की फसल में पीला रतुआ रोग लगा है।", "models": ["trigram", "muril"]}
+{"text": "गेहूं की फसल में पीला रतुआ रोग लगा है।", "models": ["trigram", "lstm"]}
 ```
-`models` (1-5 of `unigram | bigram | trigram | muril | indicbert`, default `["trigram"]`).
+`text` is optional: without it only the stored evaluation table is returned. `models` defaults to all five.
 
 Response
 ```json
 {
   "text": "गेहूं की फसल में पीला रतुआ रोग लगा है।",
   "results": [
-    {"model": "trigram", "metric": "perplexity", "perplexity": 181.4, "avg_log_prob": -5.2,
-     "num_tokens": 9,
-     "token_scores": [{"token": "गेहूं", "log_prob": -6.1}, {"token": "की", "log_prob": -1.9}]},
-    {"model": "muril", "metric": "pseudo_perplexity", "perplexity": 13.5, "avg_log_prob": -2.6,
-     "num_tokens": 9, "token_scores": [{"token": "गेहूं", "log_prob": -3.3}]}
+    {"model": "trigram", "metric": "perplexity", "perplexity": 18.2, "avg_log_prob": -2.9, "num_tokens": 9,
+     "token_scores": [{"token": "गेहूं", "log_prob": -3.1, "oov": false, "boundary": false},
+                      {"token": "</s>", "log_prob": -0.4, "oov": false, "boundary": true}]}
   ],
-  "mock": true
+  "evaluation": [
+    {"model": "trigram", "kind": "ngram", "order": 3, "smoothing": "interpolated Kneser-Ney (D=0.75)",
+     "train_perplexity": 4.26, "val_perplexity": 10.61, "test_perplexity": 11.17, "num_ngrams": 745, "num_params": null},
+    {"model": "lstm", "kind": "neural", "order": null, "smoothing": "LSTM 1x128, emb 64, dropout 0.3",
+     "train_perplexity": 6.06, "val_perplexity": 11.17, "test_perplexity": 12.77, "num_ngrams": null, "num_params": 114961}
+  ],
+  "loss_curve": [{"epoch": 1, "train_loss": 4.3, "val_loss": 4.1, "val_perplexity": 60.3}],
+  "best_epoch": 24,
+  "corpus": {"num_sentences": 61, "train_sentences": 49, "val_sentences": 6, "test_sentences": 6,
+             "train_tokens": 509, "vocab_size": 79, "test_oov_rate": 0.405, "small_corpus": true,
+             "warning": "Small training corpus: ...", "trained_at": "2026-12-03T13:40:00+00:00"},
+  "notes": [],
+  "mock": false
 }
 ```
-`metric` is `pseudo_perplexity` for masked LMs (MuRIL, IndicBERT). It is not directly comparable with n-gram perplexity.
-`log_prob` is the natural log.
+Perplexity counts every word plus the final `</s>`. `oov` marks words mapped to `<unk>`; a high
+`test_oov_rate` makes perplexities look low because `<unk>` is a frequent, easy-to-predict token.
+`notes` lists requested models that could not be loaded (they are skipped, not fatal).
 
-## POST /ner/predict
+### POST /lm/generate
+
+Request
+```json
+{"text": "गेहूं की फसल में", "model": "trigram", "top_k": 5, "num_words": 5}
+```
+`top_k` 1-20, `num_words` 0-30 (greedy continuation; 0 returns only candidates). The history is the
+last sentence of the seed; a seed ending in `।`/`?`/`!` starts a fresh sentence.
+
+Response
+```json
+{
+  "seed": "गेहूं की फसल में", "model": "trigram", "context": ["फसल", "में"],
+  "candidates": [{"token": "पीला", "prob": 0.21, "log_prob": -1.56}],
+  "continuation": [{"token": "पीला", "prob": 0.21}, {"token": "रतुआ", "prob": 0.48}],
+  "generated_text": "गेहूं की फसल में पीला रतुआ",
+  "mock": false
+}
+```
+`<unk>` is never offered as a candidate; the continuation stops at `</s>`.
+
+### POST /lm/score
+
+Request
+```json
+{"text": "गेहूं की फसल में पीला रतुआ रोग लगा है।", "model": "lstm"}
+```
+
+Response
+```json
+{
+  "text": "गेहूं की फसल में पीला रतुआ रोग लगा है।", "model": "lstm",
+  "tokens": [{"token": "गेहूं", "log_prob": -3.4, "oov": false, "boundary": false}],
+  "perplexity": 14.7, "total_log_prob": -26.9, "avg_log_prob": -2.69, "num_tokens": 10, "num_oov": 1,
+  "mock": false
+}
+```
+
+Errors (all LM endpoints, real mode)
+- `503 LM_NOT_TRAINED`: `models/lm/` or the requested model file is missing; run `python -m scripts.lm`.
+- `503 LM_DEPENDENCY_MISSING`: the LSTM was requested but PyTorch is not installed.
+- `503 LM_INVALID`: a saved model or `lm_meta.json` could not be read.
+- `503 LM_MODEL_UNAVAILABLE`: the model was not produced by the last training run (e.g. `--no-neural`).
+
+## NER
+
+Two models are trained by `python -m scripts.ner train` on `data/annotated/ner_annotations.jsonl` (written
+by the annotation endpoints below) with the same 80/20 split: a CRF (`models/ner/crf.pkl`) and a fine-tuned
+transformer, MuRIL by default (`models/ner/transformer/`). Metrics go to `models/ner/ner_metrics.json`.
+Set `USE_MOCK_NER=false` to serve them. `/ner/sentences` and the `/ner/annotations*` endpoints always use
+the real corpus and files, even in mock mode.
+
+Labels add `DOSAGE` (number + unit, e.g. `2 मि.ली. प्रति लीटर`). The UI shows `PLANT_PART` as "PART".
+
+### POST /ner/predict
 
 Request
 ```json
 {"text": "पंजाब में गेहूं की पत्तियों पर पीला रतुआ दिख रहा है", "model": "crf"}
 ```
-`model`: `crf | muril` (default crf).
+`model`: `crf | transformer` (default crf).
 
 Response
 ```json
 {
   "text": "पंजाब में गेहूं की पत्तियों पर पीला रतुआ दिख रहा है",
-  "model": "crf",
+  "model": "crf", "model_name": "CRF (L-BFGS, c1=0.1, c2=0.1)",
   "tokens": ["पंजाब", "में", "गेहूं", "की", "पत्तियों", "पर", "पीला", "रतुआ", "दिख", "रहा", "है"],
   "tags": ["B-LOCATION", "O", "B-CROP", "O", "B-PLANT_PART", "O", "B-DISEASE", "I-DISEASE", "O", "O", "O"],
   "entities": [
@@ -301,8 +375,114 @@ Response
 }
 ```
 `start`/`end` are Unicode code-point offsets into the returned (normalized) `text`; `end` is exclusive.
+`score` is the mean per-token confidence over the entity: CRF marginal probabilities of the predicted tags,
+or the transformer's softmax probability on each word's first subword.
 
-## POST /intent/predict
+### POST /ner/compare
+
+Request `{"text": "..."}`. Runs both models on the same tokens.
+
+Response
+```json
+{
+  "text": "...", "tokens": ["पंजाब", "में", "..."],
+  "outputs": [
+    {"model": "crf", "model_name": "CRF (...)", "available": true, "tags": ["B-LOCATION", "O"], "entities": [], "error": null},
+    {"model": "transformer", "model_name": null, "available": false, "tags": [], "entities": [],
+     "error": "Transformer NER model is not trained ..."}
+  ],
+  "agreement": null,
+  "mock": false
+}
+```
+An untrained model is reported with `available:false` and `error` instead of failing the request.
+`agreement` is the share of tokens with identical tags and is `null` unless both models ran.
+
+### POST /ner/metrics
+
+Request `{}`. Returns the stored evaluation from the last training run.
+```json
+{
+  "trained_at": "2026-12-03T14:17:00+00:00", "silver": true,
+  "dataset": {"num_sentences": 60, "train_sentences": 48, "test_sentences": 12, "num_entities": 70,
+              "label_counts": {"CROP": 25}, "test_label_counts": {"CROP": 5}},
+  "models": [
+    {"model": "crf", "model_name": "CRF (...)", "micro": {"precision": 1.0, "recall": 1.0, "f1": 1.0},
+     "macro_f1": 0.88, "token_accuracy": 1.0,
+     "per_label": [{"label": "CROP", "precision": 1.0, "recall": 1.0, "f1": 1.0, "support": 5}],
+     "confusion": {"labels": ["O", "CROP", "..."], "matrix": [[120, 0], [0, 5]]}}
+  ],
+  "transformer_error": null, "warning": "Trained and evaluated on silver gazetteer labels: ...",
+  "mock": false
+}
+```
+`per_label` is exact-match entity scoring (boundaries and label must both match). `confusion` is token level
+over entity types (B-/I- collapsed); rows are gold labels, columns are predictions.
+
+### POST /ner/sentences
+
+Request `{"offset": 0, "limit": 50, "only_unannotated": false}` (`limit` ≤ 1000).
+
+Response
+```json
+{
+  "total": 61, "annotated": 12, "target_min": 300, "target_max": 500, "offset": 0,
+  "sentences": [
+    {"id": "kvk_wheat_rust:0", "doc_id": "kvk_wheat_rust", "source": "KVK", "category": "disease",
+     "text": "गेहूं में पीला रतुआ ...",
+     "tokens": [{"text": "गेहूं", "start": 0, "end": 5}],
+     "suggestions": [{"start": 0, "end": 5, "label": "CROP"}],
+     "annotation": null}
+  ]
+}
+```
+Sentence ids are `<doc_id>:<sentence index>`; sentences with fewer than three word tokens are skipped.
+`suggestions` are gazetteer + dosage-rule pre-labels; `annotation` is the saved annotation, if any.
+
+### POST /ner/annotations
+
+Request `{}`. Response `{"total": 12, "annotations": [SentenceAnnotation], "label_counts": {"CROP": 9}}`.
+
+### POST /ner/annotations/save
+
+Request
+```json
+{
+  "annotations": [
+    {"id": "kvk_wheat_rust:0", "doc_id": "kvk_wheat_rust", "text": "गेहूं में पीला रतुआ ...",
+     "spans": [{"start": 0, "end": 5, "label": "CROP"}, {"start": 10, "end": 19, "label": "DISEASE"}]}
+  ],
+  "replace": false
+}
+```
+`replace:false` merges by sentence id; `true` replaces the whole file.
+
+Response
+```json
+{"saved": 1, "total": 13, "label_counts": {"CROP": 10, "DISEASE": 6},
+ "files": {"annotations": ".../data/annotated/ner_annotations.jsonl",
+           "bio": ".../data/annotated/ner_bio.jsonl", "conll": ".../data/annotated/ner.conll"}}
+```
+Spans are character offsets into the normalized `text` and must start and end on token boundaries and must
+not overlap; otherwise the request fails with `422 ANNOTATION_INVALID`. The BIO JSONL and CoNLL files are
+regenerated from the span file on every save.
+
+Errors (real mode)
+- `503 NER_NOT_TRAINED`: the requested model or `ner_metrics.json` is missing; run `python -m scripts.ner train`.
+- `503 NER_DEPENDENCY_MISSING`: sklearn-crfsuite or torch/transformers is not installed.
+- `503 NER_INVALID`: a saved model could not be loaded.
+- `503 CORPUS_NOT_BUILT`: `/ner/sentences` needs `data/cleaned/docs.jsonl`.
+
+## Intent classification
+
+`python -m scripts.intent` trains two classifiers on `data/intents/intent_seed.tsv` (200 hand-written queries,
+40 per intent; styles `dev` = Devanagari, `hin` = Hinglish, `mix` = code-mixed) with one stratified 80/20
+split: `tfidf_lr` (TF-IDF word 1-2-grams + character 2-4-grams, LogisticRegression) and `muril` (a fine-tuned
+sequence classifier; `google/muril-base-cased` by default, `--transformer-model` swaps it). Artifacts:
+`models/intent/{tfidf_lr.pkl, transformer/, intent_metrics.json}`. Set `USE_MOCK_INTENT=false` to serve them.
+The `muril` contract name is kept even when another encoder is used; `model_name` reports the actual one.
+
+### POST /intent/predict
 
 Request
 ```json
@@ -314,12 +494,48 @@ Response
 ```json
 {
   "text": "आज गेहूं का मंडी भाव क्या है", "model": "tfidf_lr",
-  "intent": "price", "confidence": 0.8913,
-  "scores": {"disease": 0.0279, "price": 0.8913, "scheme": 0.0279, "weather": 0.0279, "general": 0.025},
-  "matched_keywords": ["भाव", "मंडी"],
-  "mock": true
+  "model_name": "TF-IDF (word 1-2 + char 2-4) + LogisticRegression (C=10)",
+  "intent": "price", "confidence": 0.7421,
+  "scores": {"disease": 0.06, "price": 0.7421, "scheme": 0.07, "weather": 0.06, "general": 0.07},
+  "matched_keywords": ["मंडी", "भाव", "गेहूं का"],
+  "mock": false
 }
 ```
+`scores` has all five intents and sums to 1. `confidence` is the top score. `matched_keywords` (real mode) are the
+word n-grams with the largest positive coefficient x TF-IDF weight for the predicted class; the `muril` model
+returns `[]` because it has no word-level features. Mock mode still uses a keyword table.
+
+### POST /intent/metrics
+
+Request `{}`. Returns the stored evaluation from the last training run.
+```json
+{
+  "trained_at": "2026-12-03T15:00:00+00:00",
+  "dataset": {"num_examples": 200, "train_examples": 160, "test_examples": 40,
+              "label_counts": {"disease": 40}, "style_counts": {"dev": 110, "hin": 45, "mix": 45},
+              "test_label_counts": {"disease": 8}},
+  "models": [
+    {"model": "tfidf_lr", "model_name": "TF-IDF (...) + LogisticRegression (C=10)",
+     "accuracy": 0.75, "macro_f1": 0.7368,
+     "per_class": [{"label": "disease", "precision": 0.64, "recall": 0.88, "f1": 0.74, "support": 8}],
+     "confusion": {"labels": ["disease", "price", "scheme", "weather", "general"], "matrix": [[7, 1, 0, 0, 0]]},
+     "misclassified": [{"text": "...", "expected": "weather", "predicted": "price", "confidence": 0.47, "style": "hin"}],
+     "accuracy_by_style": {"dev": 0.88, "hin": 0.56, "mix": 0.5},
+     "cross_validation": {"folds": 5, "accuracy_mean": 0.76, "accuracy_std": 0.066, "macro_f1_mean": 0.753}}
+  ],
+  "transformer_error": null,
+  "warning": "Seed dataset of 200 hand-written queries and a test split of 40: ...",
+  "mock": false
+}
+```
+`models` lists only models that were trained (`muril` is omitted when the transformer failed or was skipped;
+`transformer_error` says why). `confusion` rows are true intents, columns predictions. `misclassified` holds the
+test-set errors only. `cross_validation` is reported for `tfidf_lr` only.
+
+Errors (real mode)
+- `503 INTENT_NOT_TRAINED`: the requested model or `intent_metrics.json` is missing; run `python -m scripts.intent`.
+- `503 INTENT_DEPENDENCY_MISSING`: scikit-learn or torch/transformers is not installed.
+- `503 INTENT_INVALID`: a saved model or the metrics file could not be read.
 
 ## POST /retrieval/search
 
@@ -328,6 +544,8 @@ Request
 {"query": "गेहूं की पत्तियों पर पीली धारियां", "method": "tfidf", "top_k": 3, "category": null}
 ```
 `method`: `tfidf | embedding | transformer` (default tfidf). `top_k` 1-20 (default 5). `category`: intent label or null.
+A `?method=` query parameter (`POST /retrieval/search?method=embedding`) overrides `method` in the body.
+`transformer` is the embedding top-10 reordered by a cross-encoder, so it never returns more than 10 results.
 
 Response
 ```json
@@ -336,73 +554,157 @@ Response
   "normalized_query": "गेहूं की पत्तियों पर पीली धारियां",
   "method": "tfidf",
   "results": [
-    {"doc_id": "D001", "rank": 1, "score": 0.8123, "category": "disease",
-     "title": "गेहूं में पीला रतुआ रोग: पहचान और प्रबंधन",
-     "snippet": "गेहूं की फसल में पीला रतुआ रोग होने पर पत्तियों पर पीली धारियां दिखाई देती हैं...",
-     "source": {"name": "ICAR-IIWBR (नमूना)", "title": "गेहूं में पीला रतुआ रोग: पहचान और प्रबंधन",
-                "url": "https://iiwbr.icar.gov.in/", "doc_id": "D001"}}
+    {"doc_id": "gehu-pila-ratua-35084b10#1", "rank": 1, "score": 0.509, "category": "disease",
+     "title": "गेहूं में पीला रतुआ रोग का प्रकोप",
+     "snippet": "गेहूं की पत्तियों पर पीली धारियां और पाउडर जैसा पदार्थ दिखाई देता है। ...",
+     "question": "गेहूं में पीला रतुआ रोग का प्रकोप",
+     "answer": "गेहूं की पत्तियों पर पीली धारियां और पाउडर जैसा पदार्थ दिखाई देता है। यह पीला रतुआ रोग है।",
+     "crop": "गेहूं", "origin": "advisory",
+     "matched_terms": ["गेहूं", "पत्तियों", "पीली", "धारियां"],
+     "highlights": [{"field": "question", "start": 0, "end": 5}, {"field": "answer", "start": 0, "end": 5}],
+     "source": {"name": "KVK", "title": "गेहूं में पीला रतुआ रोग का प्रकोप", "url": null,
+                "doc_id": "gehu-pila-ratua-35084b10#1"}}
   ],
-  "latency_ms": 3.1,
-  "mock": true
+  "latency_ms": 1.5,
+  "score_kind": "cosine (mean of word and char TF-IDF)",
+  "mock": false
 }
 ```
-In mock mode `latency_ms` is a fixed simulated figure per method.
+`doc_id` is the knowledge-base entry id: `seed-NNN` for hand-written Q&A, a document id for KCC rows, and
+`<document id>#<line>` for one line of an advisory. `highlights` are code-point offsets into the returned
+`question` or `answer` (lexical matches, so embedding hits may have none). `score` is on a different scale per
+method (`score_kind`): compare ranks across methods, not scores. `latency_ms` times the search only. In mock mode
+the results come from the 10 mock documents and `latency_ms` is a fixed simulated figure per method.
+
+Errors (real mode)
+- `503 RETRIEVAL_NOT_BUILT`: `data/cleaned/kb.jsonl` or the embedding index is missing, or no reranker was built;
+  run `python -m scripts.retrieval`.
+- `503 RETRIEVAL_DEPENDENCY_MISSING`: scikit-learn, faiss-cpu or torch/transformers is not installed.
+- `503 RETRIEVAL_INVALID`: the KB, index or encoder could not be read, or the index was built from a different KB.
+
+## POST /retrieval/metrics
+
+Request: `{}`
+
+Response (abridged)
+```json
+{
+  "built_at": "2026-12-03T15:28:36+00:00",
+  "kb": {"num_entries": 142, "by_origin": {"seed": 105, "advisory": 34, "kcc": 3},
+         "by_category": {"disease": 53, "price": 19, "scheme": 26, "weather": 17, "general": 27},
+         "eval_questions": 52, "eval_by_type": {"lexical": 20, "paraphrase": 18, "keyword": 6, "hinglish": 8}},
+  "models": {"encoder": "intfloat/multilingual-e5-small", "reranker": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+             "embedding_dim": 384, "index": "FAISS IndexFlatIP (exact)", "rerank_depth": 10},
+  "methods": [
+    {"method": "tfidf", "label": "TF-IDF (word + char n-gram)", "description": "...", "n": 52,
+     "recall_at_1": 0.615, "recall_at_3": 0.731, "recall_at_5": 0.769, "mrr": 0.692,
+     "latency": {"mean_ms": 1.3, "p50_ms": 1.2, "p95_ms": 1.6},
+     "by_type": {"lexical": {"n": 20, "recall_at_1": 0.9, "recall_at_3": 1.0, "recall_at_5": 1.0, "mrr": 0.95}}}
+  ],
+  "failures": [{"id": "q46", "query": "dhan me jhonka rog kaise roke", "type": "hinglish",
+                "gold": [{"id": "seed-006", "question": "...", "answer": "..."}],
+                "outcomes": [{"method": "tfidf", "rank": null,
+                              "top": [{"id": "...", "question": "...", "score": 0.03, "is_gold": false}]}]}],
+  "method_errors": {}, "warning": "...", "mock": false
+}
+```
+`methods` lists only the methods that were built; the reason a method is missing is in `method_errors`.
+`failures` holds at most 12 questions where some method missed rank 1, worst first; `rank` is the position of the
+first acceptable answer, or null if it was not in the top 10. `warning` is appended with a staleness note if the KB
+changed after the metrics were computed. Errors: `503 RETRIEVAL_NOT_BUILT | RETRIEVAL_INVALID`. In mock mode the
+payload is clearly marked sample data.
 
 ## POST /chat
+
+Orchestration: normalize -> intent (MuRIL, TF-IDF fallback) -> NER (CRF, gazetteer fallback) -> route -> a 3-4 line
+Hindi reply -> safety note. Routes: disease / weather / general -> retrieval, price -> mandi, scheme -> scheme search.
+A greeting skips every model.
 
 Request
 ```json
 {
-  "message": "गेहूं की पत्तियों पर पीली धारियां दिख रही हैं, क्या करें?",
+  "message": "टमाटर की पत्तियों पर काले धब्बे आ गए हैं, क्या करूँ?",
   "session_id": null,
   "history": [{"role": "user", "content": "नमस्ते"}, {"role": "assistant", "content": "नमस्ते! मैं किसान सहायक हूं।"}]
 }
 ```
-`history` has at most 20 turns; `role` is `user | assistant`. `session_id` is null on the first turn.
+`history` has at most 20 turns; `role` is `user | assistant`. `session_id` is null on the first turn. History is used
+only to recover a crop the current message does not name.
 
 Response
 ```json
 {
   "session_id": "a1b2c3d4e5f6",
-  "reply": "गेहूं के बारे में आपकी समस्या के लिए यह जानकारी उपयोगी है:\n\nगेहूं की फसल में पीला रतुआ रोग होने पर ...",
-  "intent": "disease", "intent_confidence": 0.93,
-  "entities": [{"text": "गेहूं", "label": "CROP", "start": 0, "end": 5, "score": 0.93}],
-  "sources": [{"name": "ICAR-IIWBR (नमूना)", "title": "गेहूं में पीला रतुआ रोग: पहचान और प्रबंधन",
-               "url": "https://iiwbr.icar.gov.in/", "doc_id": "D001"}],
-  "retrieved": [{"doc_id": "D001", "rank": 1, "score": 0.91, "category": "disease", "title": "...", "snippet": "...",
-                 "source": {"name": "ICAR-IIWBR (नमूना)", "title": "...", "url": "https://iiwbr.icar.gov.in/", "doc_id": "D001"}}],
-  "follow_ups": ["गेहूं में यह रोग दोबारा न हो, इसके लिए क्या करें?", "जैविक विकल्प से इसका नियंत्रण कैसे करें?"],
-  "disclaimer": "यह सलाह केवल सामान्य जानकारी के लिए है ...",
+  "reply_hi": "यह पछेती झुलसा रोग है ...\nसंक्रमित पौधे हटाएं ...\n\nसुरक्षा सूचना: किसी भी कीटनाशक या दवा की मात्रा प्रयोग से पहले अपने नजदीकी KVK या कृषि अधिकारी से अवश्य पुष्टि करें ...",
+  "intent": "disease", "intent_confidence": 0.86, "confidence": 0.97, "fallback": false, "route": "retrieval",
+  "entities": [{"text": "टमाटर", "label": "CROP", "start": 0, "end": 5, "score": 0.93}],
+  "sources": [{"name": "KVK", "title": "...", "url": null, "doc_id": "SEED-013"}],
+  "retrieved": [{"doc_id": "SEED-013", "rank": 1, "score": 0.91, "category": "disease", "title": "...", "snippet": "...",
+                 "source": {"name": "KVK", "title": "...", "url": null, "doc_id": "SEED-013"}}],
+  "follow_ups": [
+    {"text": "टमाटर में अगेती झुलसा रोग", "action": "ask", "params": {}},
+    {"text": "टमाटर का मंडी भाव देखें", "action": "open_mandi", "params": {"crop": "टमाटर"}}
+  ],
+  "disclaimer": "सुरक्षा सूचना: ...",
   "trace": [{"step": "normalize", "summary": "NFC, zero-width removed", "latency_ms": 0.4},
-            {"step": "intent", "summary": "disease (0.93)", "latency_ms": 1.2}],
-  "mock": true
+            {"step": "intent", "summary": "disease (0.86)", "latency_ms": 1.2}],
+  "mock": false
 }
 ```
-Price and scheme intents are answered from the mandi and scheme modules. `retrieved` is then empty.
+- `reply_hi` always ends with the pesticide-dosage safety note; `disclaimer` repeats the same note so clients can
+  style it separately.
+- `intent_confidence` is the **minimum** of the two intent models' probability for the chosen label (MuRIL alone is
+  overconfident). `confidence` is retrieval evidence for retrieval routes, intent confidence for the price route,
+  and intent confidence combined with the scheme score for the scheme route.
+- `confidence < 0.5` returns `fallback: true`, `route: "fallback"` and a reply starting
+  "मुझे पक्का नहीं पता, कृपया अपने नजदीकी KVK से संपर्क करें". The 0.5 threshold was tuned on 13 probe queries.
+- `follow_ups[].action`: `ask` sends `text` as the next message; `open_mandi | open_schemes | open_summarizer`
+  deep-link to the Mandi / Schemes / Summarizer page (`params` pre-fills it: `{crop, state}`, `{query}`, `{text}`).
+- `route`: `retrieval | mandi | schemes | greeting | clarify | fallback`. `clarify` is a price question without a crop, or a scheme question that matched no scheme.
+- Intent, NER and retrieval stages that return 503 are skipped (the trace says so); the chat itself does not fail.
+
+## GET /mandi/options
+
+Response
+```json
+{"crops": [{"hi": "गेहूं", "en": "Wheat"}], "states": [{"hi": "हरियाणा", "en": "Haryana"}], "live_enabled": false}
+```
+Static lists used to fill the form. `live_enabled` is true only when `DATA_GOV_API_KEY` is set.
 
 ## POST /mandi/price
 
 Request
 ```json
-{"crop": "गेहूं", "market": null, "state": null, "days": 7}
+{"crop": "गेहूं", "market": null, "state": "हरियाणा", "district": null, "days": 7}
 ```
-`crop` accepts a Hindi or English name (wheat, tomato, ...). `days` 1-90 (default 7).
+`crop` accepts a Hindi or English name (wheat, tomato, ...). `state` is a Hindi or English name or null for all
+states. `district` and `market` are matched case-insensitively as substrings, so use the spelling Agmarknet uses
+(English). `days` 1-90 (default 7).
 
 Response
 ```json
 {
-  "crop": "wheat", "crop_hi": "गेहूं", "market": "आज़ादपुर मंडी", "state": "दिल्ली", "unit": "₹/क्विंटल",
-  "latest": {"date": "2026-12-03", "min_price": 2315, "max_price": 2630, "modal_price": 2458},
-  "series": [{"date": "2026-11-27", "min_price": 2300, "max_price": 2610, "modal_price": 2441},
-             {"date": "2026-12-03", "min_price": 2315, "max_price": 2630, "modal_price": 2458}],
-  "trend": "stable", "change_pct": 0.7,
+  "crop": "wheat", "crop_hi": "गेहूं", "market": "6 मंडियों का औसत", "state": "कई राज्य", "district": null,
+  "unit": "₹/क्विंटल",
+  "latest": {"date": "2026-12-01", "min_price": 2295, "max_price": 2819, "modal_price": 2529},
+  "series": [{"date": "2026-11-25", "min_price": 2300, "max_price": 2810, "modal_price": 2521},
+             {"date": "2026-12-01", "min_price": 2295, "max_price": 2819, "modal_price": 2529}],
+  "trend": "stable", "change_pct": 0.32,
   "advisory_hi": "भाव लगभग स्थिर हैं। बिक्री से पहले अपनी नजदीकी मंडी में भाव की पुष्टि कर लें।",
-  "source": {"name": "Agmarknet (नमूना डेटा)", "url": "https://agmarknet.gov.in/"},
-  "mock": true
+  "source": {"name": "नमूना डेटा (उदाहरण, असली भाव नहीं)", "url": null},
+  "data_mode": "sample",
+  "markets": ["Azadpur", "Indore", "Karnal", "Lucknow", "Ludhiana", "Nashik"],
+  "note": "DATA_GOV_API_KEY is not set, so live prices were not requested.",
+  "mock": false
 }
 ```
+Data tiers, tried in order: `live` (data.gov.in with `DATA_GOV_API_KEY`) -> `cache` (`data/mandi/cache.csv`, filled by
+earlier live fetches) -> `sample` (`data/mandi/sample_prices.csv`, illustrative numbers). `mock` is the mock module.
+`note` says why live data was not used. Rows are aggregated per day across markets: min of mins, max of maxes,
+mean of modals. The live API returns only the current day, so a trend appears only after several days of fetches
+have accumulated in the cache. The window ends at the newest data available, not at today's date.
 `trend` is `up | down | stable` (change over the window greater than +1.5%, below -1.5%, otherwise stable).
-Unknown crop returns 404.
+Unknown crop returns 404; no rows for the crop/place filter returns 404.
 
 ## POST /schemes/search
 
@@ -410,7 +712,9 @@ Request
 ```json
 {"query": "फसल बीमा", "category": null, "top_k": 3}
 ```
-`category`: `income_support | insurance | credit | energy | soil | irrigation` or null. `top_k` 1-10 (default 3).
+`category`: `income_support | insurance | credit | energy | soil | irrigation | machinery | organic | pension` or
+null. `top_k` 1-10 (default 3). Search is the Module 9 TF-IDF retriever over `data/schemes/schemes.jsonl`; results
+scoring below 0.13 are dropped, so an unrelated query returns an empty list.
 
 Response
 ```json
@@ -423,11 +727,13 @@ Response
     "eligibility_hi": ["अधिसूचित क्षेत्र में अधिसूचित फसल उगाने वाले किसान"],
     "documents_hi": ["आधार कार्ड", "बैंक खाता विवरण"],
     "how_to_apply_hi": "बैंक, CSC केंद्र या pmfby.gov.in के माध्यम से आवेदन करें।",
-    "url": "https://pmfby.gov.in/", "score": 0.85
+    "url": "https://pmfby.gov.in/", "score": 0.3
   }],
-  "mock": true
+  "mock": false
 }
 ```
+`url` is null when no scheme-specific official page could be verified (currently KCC). Scheme details are
+summaries written from public descriptions and must be re-checked against the official portal before use.
 
 ## POST /summarize
 
@@ -435,7 +741,10 @@ Request
 ```json
 {"text": "गेहूं की फसल में पीला रतुआ रोग होने पर पत्तियों पर पीली धारियां दिखाई देती हैं। ...", "max_sentences": 2, "method": "extractive"}
 ```
-`max_sentences` 1-10 (default 3). `method`: `extractive | abstractive` (default extractive). `text` up to 20000 characters.
+`max_sentences` 1-10 (default 3). `method`: `extractive | embedding` (default extractive). `text` up to 20000
+characters. Both methods are TextRank (PageRank over a sentence-similarity graph): `extractive` builds the graph
+from word + char n-gram TF-IDF, `embedding` from multilingual sentence-encoder cosines. Neither generates text, so
+the summary is the original sentences in their original order. `embedding` returns 503 if the retrieval index (and so the encoder) was never built.
 
 Response
 ```json
@@ -444,11 +753,13 @@ Response
   "method": "extractive",
   "sentences": [{"index": 0, "text": "गेहूं की फसल में ...।", "score": 1.0, "selected": true},
                 {"index": 1, "text": "ठंडा और नम मौसम ...।", "score": 0.41, "selected": false}],
-  "num_sentences_in": 5, "num_sentences_out": 2, "compression_ratio": 0.38,
-  "note": null, "mock": true
+  "num_sentences_in": 5, "num_sentences_out": 2,
+  "original_chars": 326, "summary_chars": 185, "original_words": 67, "summary_words": 38,
+  "compression_ratio": 0.567,
+  "note": null, "mock": false
 }
 ```
-In mock mode `abstractive` returns the extractive result and sets `note`.
+`compression_ratio` is `summary_words / original_words`.
 
 ## POST /evaluation/summary
 

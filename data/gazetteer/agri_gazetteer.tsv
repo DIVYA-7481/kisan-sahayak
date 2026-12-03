@@ -1,0 +1,268 @@
+# Hindi agricultural gazetteer: term<TAB>label. Lines starting with # are comments.
+# Labels: CROP DISEASE SYMPTOM PLANT_PART PESTICIDE FERTILIZER LOCATION (DOSAGE comes from a number+unit rule).
+# DISEASE also covers insect pests (माहू, इल्ली) until a separate PEST label is decided.
+# Multi-word terms are matched longest-first on tokens; spelling variants are listed separately.
+गेहूं	CROP
+गेहूँ	CROP
+धान	CROP
+चावल	CROP
+मक्का	CROP
+जौ	CROP
+बाजरा	CROP
+ज्वार	CROP
+रागी	CROP
+चना	CROP
+अरहर	CROP
+तुअर	CROP
+मूंग	CROP
+उड़द	CROP
+मसूर	CROP
+मटर	CROP
+राजमा	CROP
+सोयाबीन	CROP
+मूंगफली	CROP
+सरसों	CROP
+राई	CROP
+तिल	CROP
+अलसी	CROP
+सूरजमुखी	CROP
+अरंडी	CROP
+कपास	CROP
+जूट	CROP
+गन्ना	CROP
+तंबाकू	CROP
+टमाटर	CROP
+आलू	CROP
+प्याज	CROP
+लहसुन	CROP
+बैंगन	CROP
+मिर्च	CROP
+शिमला मिर्च	CROP
+भिंडी	CROP
+फूलगोभी	CROP
+पत्तागोभी	CROP
+गोभी	CROP
+पालक	CROP
+मेथी	CROP
+धनिया	CROP
+गाजर	CROP
+मूली	CROP
+खीरा	CROP
+लौकी	CROP
+तोरई	CROP
+करेला	CROP
+कद्दू	CROP
+तरबूज	CROP
+खरबूजा	CROP
+अदरक	CROP
+हल्दी	CROP
+जीरा	CROP
+आम	CROP
+केला	CROP
+अमरूद	CROP
+पपीता	CROP
+अनार	CROP
+अंगूर	CROP
+संतरा	CROP
+नींबू	CROP
+नारियल	CROP
+चाय	CROP
+कॉफी	CROP
+पीला रतुआ	DISEASE
+भूरा रतुआ	DISEASE
+काला रतुआ	DISEASE
+रतुआ	DISEASE
+पछेती झुलसा	DISEASE
+अगेती झुलसा	DISEASE
+झुलसा	DISEASE
+जीवाणु झुलसा	DISEASE
+ब्लास्ट	DISEASE
+झोंका	DISEASE
+उकठा	DISEASE
+उकठा रोग	DISEASE
+कंडुआ	DISEASE
+करनाल बंट	DISEASE
+चूर्णिल आसिता	DISEASE
+मृदुरोमिल आसिता	DISEASE
+सफेद रतुआ	DISEASE
+पत्ती मरोड़	DISEASE
+पीला मोज़ेक	DISEASE
+मोज़ेक	DISEASE
+जड़ सड़न	DISEASE
+तना सड़न	DISEASE
+फल सड़न	DISEASE
+आर्द्र गलन	DISEASE
+लाल सड़न	DISEASE
+शीथ ब्लाइट	DISEASE
+ब्लाइट	DISEASE
+एन्थ्रेक्नोज	DISEASE
+विल्ट	DISEASE
+माहू	DISEASE
+एफिड	DISEASE
+इल्ली	DISEASE
+सुंडी	DISEASE
+गुलाबी सुंडी	DISEASE
+फॉल आर्मीवर्म	DISEASE
+तना छेदक	DISEASE
+फल छेदक	DISEASE
+तना बेधक	DISEASE
+सफेद मक्खी	DISEASE
+थ्रिप्स	DISEASE
+तेला	DISEASE
+जैसिड	DISEASE
+भूरा फुदका	DISEASE
+दीमक	DISEASE
+टिड्डी	DISEASE
+निमेटोड	DISEASE
+पीली धारियां	SYMPTOM
+पीली धारियाँ	SYMPTOM
+भूरे धब्बे	SYMPTOM
+काले धब्बे	SYMPTOM
+पीले धब्बे	SYMPTOM
+सफेद धब्बे	SYMPTOM
+धब्बे	SYMPTOM
+धारियां	SYMPTOM
+धारियाँ	SYMPTOM
+पीलापन	SYMPTOM
+मुरझाना	SYMPTOM
+मुरझाने	SYMPTOM
+मुरझा	SYMPTOM
+सूखना	SYMPTOM
+सूखने	SYMPTOM
+सड़न	SYMPTOM
+गलन	SYMPTOM
+छेद	SYMPTOM
+चूर्ण	SYMPTOM
+सिकुड़न	SYMPTOM
+पत्तियों का मुड़ना	SYMPTOM
+बौनापन	SYMPTOM
+पत्ती	PLANT_PART
+पत्तियों	PLANT_PART
+पत्तियाँ	PLANT_PART
+पत्तियां	PLANT_PART
+पत्ते	PLANT_PART
+पत्तों	PLANT_PART
+तना	PLANT_PART
+तने	PLANT_PART
+जड़	PLANT_PART
+जड़ें	PLANT_PART
+जड़ों	PLANT_PART
+फल	PLANT_PART
+फलों	PLANT_PART
+फूल	PLANT_PART
+फूलों	PLANT_PART
+बाली	PLANT_PART
+बालियों	PLANT_PART
+दाने	PLANT_PART
+दानों	PLANT_PART
+बीज	PLANT_PART
+कली	PLANT_PART
+शाखा	PLANT_PART
+शाखाओं	PLANT_PART
+छाल	PLANT_PART
+कंद	PLANT_PART
+फली	PLANT_PART
+फलियों	PLANT_PART
+प्रोपिकोनाज़ोल	PESTICIDE
+प्रोपिकोनाजोल	PESTICIDE
+मैंकोज़ेब	PESTICIDE
+मैन्कोज़ेब	PESTICIDE
+मैंकोजेब	PESTICIDE
+कार्बेंडाजिम	PESTICIDE
+कार्बेन्डाज़िम	PESTICIDE
+ट्राइसाइक्लाज़ोल	PESTICIDE
+हेक्साकोनाज़ोल	PESTICIDE
+टेबुकोनाज़ोल	PESTICIDE
+मेटालैक्सिल	PESTICIDE
+कॉपर ऑक्सीक्लोराइड	PESTICIDE
+इमिडाक्लोप्रिड	PESTICIDE
+थायोमेथोक्साम	PESTICIDE
+थायोमेटोक्सम	PESTICIDE
+एसिटामिप्रिड	PESTICIDE
+क्लोरपायरीफॉस	PESTICIDE
+क्लोरपाइरीफॉस	PESTICIDE
+साइपरमेथ्रिन	PESTICIDE
+डाइमेथोएट	PESTICIDE
+मोनोक्रोटोफॉस	PESTICIDE
+क्विनालफॉस	PESTICIDE
+एसीफेट	PESTICIDE
+फिप्रोनिल	PESTICIDE
+इमामेक्टिन बेंजोएट	PESTICIDE
+स्पिनोसैड	PESTICIDE
+कार्बोफ्यूरान	PESTICIDE
+फोरेट	PESTICIDE
+ग्लाइफोसेट	PESTICIDE
+पेंडीमेथालिन	PESTICIDE
+ट्राइकोडर्मा	PESTICIDE
+ब्यूवेरिया बेसियाना	PESTICIDE
+नीम तेल	PESTICIDE
+नीम	PESTICIDE
+गंधक	PESTICIDE
+कीटनाशक	PESTICIDE
+फफूंदनाशी	PESTICIDE
+फफूंदनाशक	PESTICIDE
+खरपतवारनाशी	PESTICIDE
+यूरिया	FERTILIZER
+डीएपी	FERTILIZER
+डी.ए.पी.	FERTILIZER
+एनपीके	FERTILIZER
+NPK	FERTILIZER
+DAP	FERTILIZER
+पोटाश	FERTILIZER
+म्यूरेट ऑफ पोटाश	FERTILIZER
+सिंगल सुपर फॉस्फेट	FERTILIZER
+सुपर फॉस्फेट	FERTILIZER
+अमोनियम सल्फेट	FERTILIZER
+जिंक सल्फेट	FERTILIZER
+जिंक	FERTILIZER
+बोरॉन	FERTILIZER
+जिप्सम	FERTILIZER
+गोबर की खाद	FERTILIZER
+कम्पोस्ट	FERTILIZER
+वर्मीकम्पोस्ट	FERTILIZER
+केंचुआ खाद	FERTILIZER
+हरी खाद	FERTILIZER
+जैव उर्वरक	FERTILIZER
+राइजोबियम	FERTILIZER
+एजोटोबैक्टर	FERTILIZER
+नाइट्रोजन	FERTILIZER
+फास्फोरस	FERTILIZER
+पंजाब	LOCATION
+हरियाणा	LOCATION
+उत्तर प्रदेश	LOCATION
+बिहार	LOCATION
+मध्य प्रदेश	LOCATION
+राजस्थान	LOCATION
+गुजरात	LOCATION
+महाराष्ट्र	LOCATION
+कर्नाटक	LOCATION
+तमिलनाडु	LOCATION
+आंध्र प्रदेश	LOCATION
+तेलंगाना	LOCATION
+पश्चिम बंगाल	LOCATION
+ओडिशा	LOCATION
+झारखंड	LOCATION
+छत्तीसगढ़	LOCATION
+उत्तराखंड	LOCATION
+हिमाचल प्रदेश	LOCATION
+असम	LOCATION
+केरल	LOCATION
+दिल्ली	LOCATION
+लखनऊ	LOCATION
+कानपुर	LOCATION
+वाराणसी	LOCATION
+पटना	LOCATION
+जयपुर	LOCATION
+भोपाल	LOCATION
+इंदौर	LOCATION
+करनाल	LOCATION
+लुधियाना	LOCATION
+हिसार	LOCATION
+पंतनगर	LOCATION
+नागपुर	LOCATION
+पुणे	LOCATION
+बेंगलुरु	LOCATION
+धारवाड़	LOCATION
+कोयंबटूर	LOCATION
+रायपुर	LOCATION
+रांची	LOCATION

@@ -1,6 +1,7 @@
 import type {
   AnalogyRequest,
   AnalogyResponse,
+  AnnotationsResponse,
   ChatRequest,
   ChatResponse,
   CompareRequest,
@@ -10,11 +11,17 @@ import type {
   CorpusStatsResponse,
   EvaluationRequest,
   EvaluationResponse,
+  GenerateRequest,
+  GenerateResponse,
   HealthResponse,
+  IntentMetricsResponse,
   IntentRequest,
   IntentResponse,
+  MandiOptionsResponse,
   MandiPriceRequest,
   MandiPriceResponse,
+  NerCompareResponse,
+  NerMetricsResponse,
   NerRequest,
   NerResponse,
   NeighborsRequest,
@@ -23,10 +30,17 @@ import type {
   PerplexityResponse,
   ProjectRequest,
   ProjectResponse,
+  RetrievalMetricsResponse,
   RetrievalRequest,
   RetrievalResponse,
+  SaveAnnotationsRequest,
+  SaveAnnotationsResponse,
   SchemesSearchRequest,
   SchemesSearchResponse,
+  ScoreRequest,
+  ScoreResponse,
+  SentencesRequest,
+  SentencesResponse,
   SummarizeRequest,
   SummarizeResponse,
 } from "./types";
@@ -109,23 +123,50 @@ export const embeddingProject = (body: ProjectRequest) =>
 export const embeddingCompare = (body: CompareRequest) =>
   request<CompareResponse, CompareRequest>("/embeddings/compare", { body });
 
-export const lmPerplexity = (body: PerplexityRequest) =>
+export const lmPerplexity = (body: PerplexityRequest = {}) =>
   request<PerplexityResponse, PerplexityRequest>("/lm/perplexity", { body });
+
+export const lmGenerate = (body: GenerateRequest) =>
+  request<GenerateResponse, GenerateRequest>("/lm/generate", { body });
+
+export const lmScore = (body: ScoreRequest) =>
+  request<ScoreResponse, ScoreRequest>("/lm/score", { body });
 
 export const nerPredict = (body: NerRequest) =>
   request<NerResponse, NerRequest>("/ner/predict", { body });
 
+export const nerCompare = (body: { text: string }) =>
+  request<NerCompareResponse, { text: string }>("/ner/compare", { body });
+
+export const nerMetrics = () => request<NerMetricsResponse, object>("/ner/metrics", { body: {} });
+
+export const nerSentences = (body: SentencesRequest = {}) =>
+  request<SentencesResponse, SentencesRequest>("/ner/sentences", { body });
+
+export const nerAnnotations = () => request<AnnotationsResponse, object>("/ner/annotations", { body: {} });
+
+export const nerSaveAnnotations = (body: SaveAnnotationsRequest) =>
+  request<SaveAnnotationsResponse, SaveAnnotationsRequest>("/ner/annotations/save", { body });
+
 export const intentPredict = (body: IntentRequest) =>
   request<IntentResponse, IntentRequest>("/intent/predict", { body });
 
+export const intentMetrics = () => request<IntentMetricsResponse, object>("/intent/metrics", { body: {} });
+
 export const retrievalSearch = (body: RetrievalRequest) =>
   request<RetrievalResponse, RetrievalRequest>("/retrieval/search", { body });
+
+export const retrievalMetrics = () =>
+  request<RetrievalMetricsResponse, object>("/retrieval/metrics", { body: {} });
 
 export const chatReply = (body: ChatRequest) =>
   request<ChatResponse, ChatRequest>("/chat", { body });
 
 export const mandiPrice = (body: MandiPriceRequest) =>
   request<MandiPriceResponse, MandiPriceRequest>("/mandi/price", { body });
+
+export const mandiOptions = () =>
+  request<MandiOptionsResponse>("/mandi/options", { method: "GET" });
 
 export const schemesSearch = (body: SchemesSearchRequest) =>
   request<SchemesSearchResponse, SchemesSearchRequest>("/schemes/search", { body });

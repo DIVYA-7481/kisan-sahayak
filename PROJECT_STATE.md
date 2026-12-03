@@ -1,6 +1,6 @@
 # PROJECT_STATE.md — Kisan Sahayak
 
-_Last updated: after Module 5 (FastText/Word2Vec training, embedding endpoints and the Embeddings Explorer)._
+_Last updated: after Module 9 (retrieval QA: knowledge base, TF-IDF / embedding + FAISS / cross-encoder rerank, evaluation, comparison page). Module 8 added the intent classifier; Modules 6-7 added n-gram/LSTM language models and the NER studio._
 
 ## Overview
 Hindi agricultural advisory NLP system (crop disease, schemes, mandi prices) with a React dashboard and
@@ -8,9 +8,9 @@ FastAPI backend. University NLP project: Phase 1 = corpus analysis, Phase 2 = mo
 
 ## Stack
 - Backend: Python 3.10+, FastAPI, pydantic v2 + pydantic-settings, pytest/httpx.
-  Embedding runtime: numpy, gensim and scikit-learn are installed in `backend/.venv`; the full
-  ML extras (pandas, sklearn-crfsuite, torch, transformers, sentencepiece) are listed in
-  `backend/requirements-ml.txt` and are not installed yet.
+  ML extras (numpy, gensim, scikit-learn, sklearn-crfsuite, torch, transformers, sentencepiece, faiss-cpu) are
+  listed in `backend/requirements-ml.txt` and installed in `backend/.venv`. The core API still starts
+  without them; real LM/NER endpoints return 503 `*_DEPENDENCY_MISSING` instead.
 - Frontend: React 18 + Vite 5 + Tailwind 3 + React Router 6 + Recharts + lucide-react,
   Noto Sans Devanagari + Inter. Pages are JSX; the API layer is TypeScript.
 - Data: /data/{raw,cleaned,annotated,samples}; models: /models. `data/samples` is tracked;
@@ -24,9 +24,18 @@ sentence/token analysis -> `data/cleaned/stats.json` -> `/corpus/stats`.
 Dashboard upload: `.txt`/`.md` file -> `POST /corpus/analyze` -> same aggregation code -> refreshed charts.
 Embeddings: `data/cleaned/docs.jsonl` -> normalized sentences -> FastText + Word2Vec (gensim) ->
 `models/*.model` + `embeddings_meta.json` -> `/embeddings/{neighbors,analogy,project,compare}`.
+Language models: `docs.jsonl` -> sentences -> 80/10/10 split -> shared vocabulary -> KN n-grams (1-4) + LSTM ->
+`models/lm/` -> `/lm/{perplexity,generate,score}`.
+NER: corpus sentences + gazetteer suggestions -> annotation tool -> `data/annotated/` (spans JSONL, BIO JSONL,
+CoNLL) -> 80/20 split -> CRF + MuRIL -> `models/ner/` -> `/ner/{predict,compare,metrics}`.
+Intent: `data/intents/intent_seed.tsv` -> stratified 80/20 split -> TF-IDF + LogisticRegression and fine-tuned
+MuRIL -> `models/intent/` -> `/intent/{predict,metrics}`.
+Retrieval: `docs.jsonl` (advisory lines + KCC rows) + `data/retrieval/kcc_seed.jsonl` -> `data/cleaned/kb.jsonl` ->
+TF-IDF / multilingual-e5-small + FAISS / cross-encoder rerank -> `models/retrieval/` -> `/retrieval/{search,metrics}`;
+`data/retrieval/eval_questions.jsonl` drives Recall@k, MRR and latency.
 
 Runtime: query -> normalize/tokenize -> intent (disease/price/scheme/weather/general) -> NER (CROP, DISEASE,
-SYMPTOM, PLANT_PART, PESTICIDE, FERTILIZER, LOCATION) -> retriever (TF-IDF -> embeddings -> transformer
+SYMPTOM, PLANT_PART, PESTICIDE, FERTILIZER, LOCATION, DOSAGE) -> retriever (TF-IDF -> embeddings -> transformer
 reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups + safety disclaimer.
 
 ## Architecture decisions
@@ -99,8 +108,183 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
   Only numeric `num_tokens` and `vocab_size` are required, and missing metrics default to 0.
 - NER offsets (start/end) are code-point offsets into the NORMALIZED text returned in the response.
 - DISEASE label currently also covers pests (माहू, इल्ली); see open TODOs.
+
+#### Module 6: language models
+- n-gram models are written from scratch in `app/nlp/ngram.py` (`NGramLM`) rather than with NLTK/kenlm:
+  the counts are small, the KN recursion is short, and it makes every probability inspectable for the
+  next-word and per-token views. Smoothing is interpolated Kneser-Ney with a fixed discount D=0.75
+  (continuation counts for lower orders, uniform base, every distribution sums to 1); `--smoothing addk`
+  switches orders 2-4 to add-k. The unigram is the order-1 KN/add-k model.
+- One vocabulary for all five models: training words with count >= `min_count` (default 2) plus `<unk>` and
+  `</s>`; numbers collapse to `<num>`, punctuation is dropped. The LSTM's input-only `<pad>`/`<s>` logits are
+  masked to -inf so it predicts over exactly the same set. This is what makes n-gram and LSTM perplexities
+  comparable (MuRIL pseudo-perplexity was dropped from the contract for this reason).
+- Perplexity counts every word plus the final `</s>`. Split is sentence-level 80/10/10 with seed 42.
+- LSTM (`app/nlp/neural_lm.py`): embedding 64, one LSTM layer of 128, dropout 0.3, Adam lr 3e-3, gradient
+  clipping 1.0, early stopping on validation loss (patience 5), best checkpoint kept. The per-epoch
+  train/val loss and val perplexity are stored in `lm_meta.json` for the loss-curve chart.
+- Real LM loading (`app/nlp/lm.py`) is lazy and mtime-cached like embeddings. `/lm/perplexity` skips models
+  that cannot be loaded and lists them in `notes`; `/lm/generate` and `/lm/score` fail with 503
+  `LM_NOT_TRAINED | LM_INVALID | LM_DEPENDENCY_MISSING | LM_MODEL_UNAVAILABLE`.
+- `/lm/generate` uses the last sentence of the seed as history, never offers `<unk>` and stops the greedy
+  continuation at `</s>`. A retrain without the LSTM deletes a stale `lstm.pt`.
+
+#### Module 7: NER
+- Label set adds `DOSAGE`. The request's "PART" is kept as `PLANT_PART` in the contract (the UI shows "PART")
+  so earlier mocks/types stay valid. `/ner/predict` model names are now `crf | transformer` (was `muril`);
+  the transformer's actual checkpoint is reported in `model_name`.
+- Gazetteer: `data/gazetteer/agri_gazetteer.tsv` (tracked, ~330 `term<TAB>LABEL` lines incl. multi-word terms
+  and spelling variants), loaded by `app/nlp/gazetteer.py` with longest-match-first lookup. DOSAGE is a rule
+  (number/range + unit, optional `प्रति` + unit) because doses are open-class.
+- Annotation storage (`app/nlp/ner_data.py`): character spans in `ner_annotations.jsonl` are the source of
+  truth; `ner_bio.jsonl` and `ner.conll` are regenerated on every save with an atomic `os.replace`. Spans
+  must sit on `hindi_text.tokenize` boundaries and not overlap (422 `ANNOTATION_INVALID`). Sentence ids are
+  `<doc_id>:<index>`; sentences with fewer than three word tokens are skipped.
+- `/ner/sentences`, `/ner/annotations` and `/ner/annotations/save` always use the real corpus/files, even in
+  mock mode, like `/corpus/analyze`.
+- CRF features (`app/nlp/ner_features.py`): word, prefixes 1-3, suffixes 1-4 (Devanagari matras are separate
+  code points, so short suffixes capture inflection such as -ों/-ियों), word shape, number/unit/stopword/
+  chemical-suffix flags, gazetteer B/I tag, and +-2 context features. Trained with L-BFGS (c1=c2=0.1).
+- Transformer (`app/nlp/ner_transformer.py`, `scripts/ner/train.py`): `AutoModelForTokenClassification`,
+  default `google/muril-base-cased`. Subword alignment labels only the first subword of each word (others
+  -100) using the fast tokenizer's `word_ids()`; prediction reads the first subword and repairs invalid BIO.
+  Plain PyTorch loop: AdamW, linear warmup, clip 1.0, 20 epochs; encoder lr 5e-5, classification head
+  lr 1e-3 (discriminative learning rates, `--head-lr`).
+- MuRIL quirk: the final LayerNorm of `google/muril-base-cased` has mean |gamma| ~0.015, so the last hidden
+  layer has token norms ~0.6 while layers 1-11 are ~8. A freshly initialised head on those features barely
+  learns: the first run (single lr 5e-5, 8 epochs) went from loss 2.82 to 2.60 and tagged every token `O`.
+  `_restore_output_scale` in `scripts/ner/train.py` multiplies that LayerNorm's gamma and beta by one factor
+  (x66) when mean |gamma| < 0.1. Directions and relative feature weights are unchanged, and the rescaled
+  weights are saved with the model. In an 18-step probe this took the loss from 2.40 to 0.45 at the same head
+  lr. Models with a normal final LayerNorm (e.g. IndicBERT) are left untouched.
+- Evaluation (`app/nlp/ner_eval.py`): exact-match entity P/R/F1 per label, micro and macro (seqeval-style,
+  written from scratch) plus a token-level confusion matrix over `O` + the 8 entity types (B-/I- collapsed).
+- If the transformer is skipped or fails, `transformer_error` is recorded and any old `models/ner/transformer/`
+  is deleted so the served models always match `ner_metrics.json`. `/ner/compare` reports an untrained model
+  as `available:false` instead of failing.
+
+#### Module 8: intent classification
+- Seed data: `data/intents/intent_seed.tsv` (tracked), `intent<TAB>style<TAB>query`, 200 queries, 40 per intent.
+  Styles: `dev` Devanagari (110), `hin` Hinglish = Hindi in Latin script (45), `mix` Devanagari + English
+  words (45). The loader (`app/nlp/intent_data.py`) rejects unknown labels/styles and duplicate queries
+  (after casefold), and a test checks each row's style against its script. General covers greetings, bot
+  questions and generic agronomy (sowing time, soil testing), so it is deliberately confusable with disease.
+- Split: one stratified 80/20 split (160/40, 8 test queries per intent, seed 42) shared by both models.
+- Baseline (`scripts/intent/train.py`): `FeatureUnion` of TF-IDF word 1-2-grams and `char_wb` 2-4-grams ->
+  `LogisticRegression(C=10)`. Word tokens come from `hindi_text.tokenize`, not scikit-learn's default token
+  pattern, which splits Devanagari words at vowel signs (matras are not `\w`). Character n-grams absorb
+  romanised-spelling variation (gehu/gehun). Text is casefolded for Latin tokens.
+  The alternative to hand-built features is fine-tuning only; I kept the baseline because it is the
+  interpretable reference: `matched_keywords` are the word n-grams with the largest coefficient x TF-IDF weight.
+- Transformer: `AutoModelForSequenceClassification` on `google/muril-base-cased` (the contract name stays
+  `muril` for any encoder; `model_name` reports the real one). AdamW, 15 epochs, batch 16, encoder lr 5e-5, head
+  lr 1e-3, linear warmup. The MuRIL LayerNorm rescale from Module 7 moved to
+  `app/nlp/transformer_utils.py::restore_output_scale` and is used by both NER and intent training. Without it
+  the loss sat at ln 5 = 1.61 for three epochs and was still 0.56 after 15 (test accuracy 0.900, 4 errors); with
+  it the loss reaches ~0 by epoch 6 (test accuracy 0.925, 3 errors). The 1-query difference is within noise; the
+  rescale was chosen from the training-loss curve, not the test score.
+- Evaluation (`models/intent/intent_metrics.json`): accuracy, macro-F1, per-class P/R/F1/support, confusion
+  matrix, accuracy per script style, misclassified test queries with the model's confidence, and 5-fold
+  cross-validation over all 200 queries for the baseline. There is no validation split and no early stopping:
+  the transformer uses the last epoch.
+- Runtime (`app/nlp/intent.py`): models are loaded lazily and cached by mtime. `/intent/predict` returns all five
+  class probabilities (they sum to 1). Errors: 503 `INTENT_NOT_TRAINED | INTENT_DEPENDENCY_MISSING |
+  INTENT_INVALID`. A failed or skipped transformer run deletes any older `models/intent/transformer/`.
+- Contract changes: `IntentResponse` gained optional `model_name`; new `POST /intent/metrics`. The 501 contract
+  test used `/retrieval/search` after Module 8 and uses `/chat` since Module 9 (the next module without a real
+  implementation).
+
+#### Module 9: retrieval QA
+- Knowledge base (`app/nlp/retrieval_kb.py`, built to `data/cleaned/kb.jsonl`, git-ignored). Entry =
+  `{id, question, answer, crop, category, source, url, origin, doc_id}` with three origins:
+  `advisory` (one line of a cleaned advisory; the advisory title acts as the question, id `<doc id>#<line>`, so
+  ids are stable only while the cleaned document is unchanged), `kcc` (a CSV row; the corpus pipeline stores
+  `query + answer` in `text` and the query in `title`, so the split is recovered from those) and `seed` (hand-written
+  Q&A in `data/retrieval/kcc_seed.jsonl`, tracked). Reason for the seed: the cleaned sample corpus has 10
+  documents and only 3 Q&A rows, which cannot support retrieval or evaluation. Seed answers avoid price figures
+  and cite portal home pages (agmarknet, pmkisan, pmfby, IMD) only where one exists; otherwise `url` is null.
+  Nothing in the seed is real Kisan Call Centre data; the field names follow that schema so real rows can replace it.
+- One interface (`app/nlp/retrieval.py::Retriever.search(query, top_k, category) -> [(kb row, score)]`) with three
+  implementations. (1) `TfidfRetriever`: word 1-2-grams + `char_wb` 2-4-grams (same features as the intent
+  baseline); score = mean of the two cosines; refitted from the KB at load time (milliseconds), which cannot go
+  stale, instead of pickling. (2) `EmbeddingRetriever`: `intfloat/multilingual-e5-small` (mean pooling, L2
+  normalised, `query: `/`passage: ` prefixes) + FAISS `IndexFlatIP`. (3) `RerankRetriever`: the embedding top-10
+  reordered by the cross-encoder `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (logit score).
+- Choices and alternatives. Embedding: the brief offered FastText averages or a sentence encoder. FastText
+  trained on this 689-token corpus would be near-useless (see Module 5), so I used a pretrained multilingual
+  encoder. FAISS gives identical results to a numpy dot product at 142 vectors; it is used because the brief asked
+  for it and to keep the code shaped like a real index, not because it is needed. Reranker vs reader: a
+  cross-encoder reranks existing candidates; an extractive reader would pick answer spans, which these short
+  answers do not need. The reranker is a generic multilingual MS MARCO model, not fine-tuned on this domain.
+- Hits (`RetrievalHit` extends `Hit`): `question`, `answer`, `crop`, `origin`, `matched_terms` and `highlights`
+  (`{field, start, end}` code-point offsets into the returned strings). Highlighting is lexical for every method:
+  a query content word matches an entry word if equal, or if they share a stem of at least 4 code points covering
+  75% of the shorter word (handles पत्तियों/पत्तियां; shorter words must match exactly). Embedding hits can
+  legitimately show no highlight. Scores are on different scales (cosine, cosine, logit) and the response carries
+  `score_kind`; the UI says not to compare them across methods. Embedding cosines are compressed into ~0.80-0.90
+  (E5 characteristic), so only ranks are meaningful.
+- Evaluation (`data/retrieval/eval_questions.jsonl`, 52 questions, tracked): `{id, query, gold_ids, type}`;
+  `gold_ids` lists all acceptable answers (a fact can appear both in an advisory and in a seed Q&A) and a hit on
+  any counts. Types: `lexical` 20, `paraphrase` 18, `keyword` 6, `hinglish` 8. `load_eval` fails loudly if a gold id
+  is missing from the KB. Metrics (`app/nlp/retrieval_eval.py`): Recall@1/3/5, MRR (depth 10), latency mean/p50/p95
+  per single query after one warm-up call, Recall/MRR per type, and failure cases (questions where any method
+  missed rank 1, worst first, with each method's rank and top-3).
+- Build (`python -m scripts.retrieval`): writes `kb.jsonl`, `models/retrieval/{faiss.index, meta.json,
+  retrieval_metrics.json}`. The failure list is capped at 12 questions. `meta.json` stores the encoder/reranker ids and the KB's SHA-256; the runtime
+  refuses an index whose hash differs from the KB (503 `RETRIEVAL_INVALID`) because misaligned ids would return
+  wrong answers silently. Encoder and reranker are loaded from the Hugging Face cache by id, not copied
+  (they are not fine-tuned). A failed dense stage is recorded in `method_errors`, and stale index files are
+  deleted before every build.
+- Runtime: `/retrieval/search` accepts `?method=` which overrides the body's `method`. Models load lazily behind a
+  lock (the page fires three parallel requests) and are cached by mtime. `latency_ms` times only the search
+  (loading happens before the timer). A category filter scans the whole FAISS index and filters afterwards;
+  fine at this size, use an `IDSelector` or per-category indexes at scale. Errors: 503 `RETRIEVAL_NOT_BUILT |
+  RETRIEVAL_DEPENDENCY_MISSING | RETRIEVAL_INVALID`.
+- Contract changes: `RetrievalResponse.results` is `list[RetrievalHit]` and gained `score_kind`; new
+  `POST /retrieval/metrics`. `mock/retrieval.py` still serves the 10 mock docs (the mock chat imports
+  `search_docs`/`best_sentences`) and now also returns the new fields and a flagged sample metrics payload.
 - `/evaluation/summary` is a new Module 2 contract. Its metrics are explicit sample values, not measurements
   of a trained model.
+
+### Modules 10-11 (chat, mandi, schemes, summarizer)
+- Chat (`app/nlp/chat.py`): `reply(req)` runs normalize, intent, NER, then one of three routes. A greeting
+  shortcut skips every model. Every model stage degrades on a 503 instead of failing the chat (the trace records
+  it): intent falls back MuRIL -> TF-IDF, NER falls back CRF -> gazetteer, retrieval falls back transformer ->
+  embedding -> tfidf.
+- Confidence. `intent_confidence` is the **minimum** of MuRIL's and TF-IDF's probability for the label MuRIL
+  picks, because MuRIL alone is overconfident. Retrieval routes (disease / weather / general) are gated by
+  retrieval evidence only, calibrated per method (transformer `sigmoid(logit/2)`, embedding `clip((cos-0.82)/0.08)`,
+  tfidf `clip((s-0.15)/0.2)`), since a wrong intent label should not suppress a good passage. Price and scheme routes
+  use intent confidence, and the scheme route multiplies in `clip(score/0.2)`. `CONFIDENCE_THRESHOLD = 0.5` was
+  tuned on 13 probe queries; that is too few to call it calibrated.
+- Reply text: the top passage is split into sentences and TextRank (query-biased, `SUMMARY_SENTENCES = 4`) picks the
+  lines. This selects, it does not simplify, so "simple Hindi" depends on the knowledge base wording.
+- Safety note: appended to `reply_hi` itself (so any client shows it) and also returned in `disclaimer`; the
+  frontend only splits it out for styling.
+- Price route: crop is found in the message text first (`mandi.find_crop`), then CRF entities, then history,
+  because the CRF sometimes tags a state as CROP. No crop -> a `clarify` reply asking which crop.
+- Follow-ups are objects `{text, action: ask|open_mandi|open_schemes|open_summarizer, params}`. Retrieval chips are
+  related KB questions that pass the same evidence threshold, so a chip is always answerable.
+- Mandi (`app/nlp/mandi.py`): tiers `live` -> `cache` -> `sample`. `DATA_GOV_API_KEY` is read from the environment
+  only and is never written to the cache (tested). Live rows are appended to `data/mandi/cache.csv` (git-ignored),
+  which is how a price history builds up: the API returns only the current day. Rows are aggregated per day across
+  markets (min of mins, max of maxes, mean of modals); the window ends at the newest data, not today. The response
+  carries `data_mode`, `markets` and `note` so sample data is never presented as real. `GET /mandi/options` serves
+  the static crop/state lists.
+- Schemes (`app/nlp/schemes.py`): each scheme becomes a pseudo-KB entry for the Module 9 `TfidfRetriever`
+  (`question` = names + keywords, `answer` = benefit + eligibility + documents + how to apply); `MIN_SCORE = 0.13`.
+  TF-IDF is lexical, so paraphrases such as "कर्ज" for credit can miss.
+- Summarizer (`app/nlp/summarize.py`): TextRank = PageRank over a sentence-similarity graph. `extractive` uses word
+  TF-IDF plus char n-gram TF-IDF; `embedding` uses the retrieval encoder's cosines, centred by subtracting the mean
+  off-diagonal cosine (E5 cosines are all high). Topic-sensitive PageRank biases the teleport vector toward the query
+  (used by chat); damping 0.85 means it is a nudge, not an override. `abstractive` was removed from the contract
+  rather than faked: mT5-XLSum is ~2.3 GB and could not be run here.
+- Contract changes: `ChatResponse.reply` -> `reply_hi` (+ `confidence`, `fallback`, `route`), `follow_ups` are objects;
+  `MandiPriceRequest.district`; `MandiPriceResponse` + `district`, `data_mode`, `markets`, `note`; new
+  `GET /mandi/options`; `SummaryMethod = extractive | embedding`; `SummarizeResponse` + char/word counts and
+  `compression_ratio` is now `summary_words / original_words`; `SchemeCategory` + machinery, organic, pension.
+  The mocks were updated to match.
+- Chat calls the real sub-modules (intent, NER, retrieval, mandi, schemes) regardless of their own mock flags.
 
 ### Frontend
 - `frontend/src/api/client.ts` exposes typed fetch helpers for every endpoint; `types.ts` mirrors the backend
@@ -133,6 +317,59 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
 - "Export charts as PNG" collects `[data-chart-export]` wrappers, rasterises each chart SVG onto a 1400 px
   white report canvas with title/date and downloads one PNG. It needs no extra npm dependency. New charts
   must add `data-chart-export` and `data-chart-title` to be included.
+- Module 6's `/language-models` page: corpus warning banner and stat tiles (best test perplexity, split,
+  vocabulary, test OOV rate); grouped train/val/test perplexity bars with a linear/log toggle; LSTM
+  train/val loss curves with the best epoch marked; a model table; a next-word predictor (top-5 probability
+  bars, click a bar to append the word, greedy continuation chips); and a sentence scorer that renders each
+  token as a chip coloured green-to-red by log-probability (dashed border = OOV, `</s>` shown as a boundary).
+- Module 7's `/ner` page has three tabs (selection persisted under `kisan.ner.tab`):
+  - Annotate (`pages/ner/AnnotationTool.jsx`): sentences come from `/ner/sentences`. Selection is done by
+    dragging over token chips, not the DOM Selection API, so spans always snap to token boundaries.
+    Shortcuts: 1-8 label, Delete/Backspace remove, Enter accept + next, arrows navigate, G gazetteer prefill,
+    Ctrl+Z undo (100-step stack), Ctrl+S save, Esc clear. Drafts persist in localStorage (`kisan.ner.drafts`);
+    server annotations never overwrite unsaved local edits. Save sends only accepted, changed sentences.
+    JSON export/import uses the format tag `kisan-ner-v1`. The progress bar targets 500 with a 300 marker.
+  - Try NER (`pages/ner/TryNer.jsx`): `/ner/compare` drives a highlighted view of the chosen model, CRF vs
+    transformer columns, an agreement badge and a per-token tag table with disagreements highlighted.
+  - Metrics (`pages/ner/NerMetrics.jsx`): dataset tiles, micro P/R/F1 per model, grouped per-label F1 chart,
+    per-label P/R/F1/support table and a row-normalised confusion-matrix heatmap with a model switch.
+  - Shared: `pages/ner/labels.js` (labels, shortcut keys, colours) and `pages/ner/HighlightedText.jsx`.
+- Module 8's `/intent` page: query box with model switch (TF-IDF + LR / MuRIL) and Devanagari, Hinglish and
+  code-mixed example chips; the predicted intent with confidence; a probability bar chart over all five classes;
+  and a "Model evaluation" section (`pages/intent/IntentMetrics.jsx`) with dataset tiles, a model table (accuracy,
+  macro-F1, CV accuracy, accuracy per script style, errors), a confusion-matrix heatmap and per-class
+  P/R/F1 for the selected model, and the misclassified-examples list. `components/ConfusionHeatmap.jsx` is the
+  reusable heatmap (the NER metrics view still has its own copy; switch it over when next touched).
+- Module 9's `/retrieval` page: one query box (results per method, category filter, example chips including a
+  Hinglish one); three side-by-side columns (TF-IDF, Embedding + FAISS, Embedding + reranker), each with score,
+  latency, `score_kind`, question and answer with matched words highlighted (`pages/retrieval/Highlighted.jsx`
+  slices by the API's offsets, because JS `\b` does not understand Devanagari), badges and matched-term lists.
+  The three searches run with `Promise.allSettled`, so one unavailable method shows its own error instead of
+  blanking the page. Below: `pages/retrieval/RetrievalMetrics.jsx` with a warning banner, tiles, a method table
+  (Recall@1/3/5, MRR, p50/p95 latency; best value per metric in bold), a grouped bar chart over the four metrics,
+  Recall@1 by question type, and the failure-case list with each method's rank. The page was not opened in a browser.
+- Module 10's `/chat` page (`pages/Chatbot.jsx`): bubbles, a typing indicator while `/chat` runs, and per answer
+  entity chips (colours from `pages/ner/labels.js`), `SourceBadge` links, tappable follow-up chips and a collapsible
+  "How I got this answer" panel (route, intent badge, answer and intent confidence bars with the threshold marked,
+  entities, retrieved passages highlighted via `pages/retrieval/Highlighted.jsx`, trace). The safety note is styled
+  as its own block. A greeting and the demo query ("टमाटर की पत्तियों पर काले धब्बे...") are one tap away.
+  Follow-up chips with `action: ask` send the text; `open_*` navigate to `/services?tab=...` with router state.
+- Voice (`hooks/useSpeech.js`): `useSpeechRecognition` uses `SpeechRecognition`/`webkitSpeechRecognition` with
+  `lang = hi-IN`, `continuous = false` and interim results; the transcript fills the textbox so the user can fix it
+  before sending. Chrome sends the audio to Google and Firefox has no support (the mic button is disabled with an explanatory note).
+  `useSpeechSynthesis` reads replies aloud (a per-message button plus an auto-speak toggle). To swap in Whisper or
+  AI4Bharat: keep the hook's return shape `{supported, listening, interim, error, start, stop}` and replace the
+  internals with `MediaRecorder` -> a backend `/speech/transcribe` route (not built).
+- Module 11's `/services` page (`pages/ServicesHub.jsx`): three tabs kept in the URL (`?tab=mandi|schemes|summarize`).
+  Mandi: crop / state / district / market / days form, a data-mode banner (live, cache, sample), min / max / modal
+  tiles, a trend chart (dots shown when the series is short), advisory, aggregated markets and chips that open the
+  chatbot. Schemes: results with benefit, eligibility, documents, how to apply, an official link (or a note when
+  none is verified) and an "ask the chatbot" button. Summarizer: method switch, summary, original-vs-summary
+  length bars (words and characters) and the per-sentence score table. A hand-off effect applies `{crop,state}`,
+  `{query}` or `{text}` from router state once and then clears it.
+- Checked in headless Edge against the real backend: the demo query, the analysis panel, all three services tabs,
+  and both chip hand-offs rendered with no page errors. Not tested: the microphone, speech synthesis, mobile layout
+  and dark mode for these pages.
 - `npm run typecheck` runs `tsc --noEmit`; `npm run build` produces the production bundle.
 
 ## Status
@@ -170,17 +407,151 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
   - [x] Crop/disease/pesticide/other categories on neighbours and scatter points
   - [x] Dual neighbour tables, interactive 2D scatter, preset टमाटर check and small-corpus warning
   - [x] Verified: backend 66 tests, real/mock endpoints, `tsc --noEmit`, `npm run build`, browser smoke test
-- [ ] Module 6: Language Models with real perplexity
-- [ ] Module 7: NER Studio with a real CRF/MuRIL model
-- [ ] Module 8: Intent Classifier with a trained model
-- [ ] Module 9: Retrieval Comparison with a real index
-- [ ] Module 10: Chatbot with the real pipeline
-- [ ] Module 11: Mandi / Schemes / Summarizer with real services
+- [x] Module 6: Language models with real perplexity
+  - [x] From-scratch interpolated Kneser-Ney (or add-k) unigram-4-gram models and a PyTorch LSTM on one
+        80/10/10 split and shared vocabulary; `python -m scripts.lm` saves `models/lm/`
+  - [x] Real `/lm/perplexity` (evaluation table + optional text scoring), `/lm/generate`, `/lm/score`
+  - [x] Perplexity bar chart, next-word predictor with top-5 bars, per-token log-prob heatmap, LSTM loss curves
+  - [x] Verified: see "Verification (Modules 6-7)"
+- [x] Module 7: NER studio
+  - [x] Seed gazetteer `data/gazetteer/agri_gazetteer.tsv` + dosage rule; `python -m scripts.ner silver`
+  - [x] Annotation tool: drag-to-select, 8 labels, coloured highlights, undo, shortcuts, progress (300-500),
+        save to `data/annotated` as spans JSONL + BIO JSONL + CoNLL, JSON export/import
+  - [x] CRF (sklearn-crfsuite, prefix/suffix/shape/gazetteer/context features) and fine-tuned MuRIL with
+        first-subword label alignment; per-label P/R/F1 + confusion matrix; both models saved
+  - [x] Try NER (either model), side-by-side comparison, metrics table and confusion-matrix heatmap
+  - [ ] Gold annotations: only silver gazetteer labels exist so far (see open TODOs)
+- [x] Module 8: intent classification
+  - [x] 200-query seed dataset (Devanagari / Hinglish / code-mixed, 40 per intent), stratified 80/20 split
+  - [x] TF-IDF (word + char n-grams) + LogisticRegression baseline and fine-tuned MuRIL sequence classifier;
+        `python -m scripts.intent` saves `models/intent/`
+  - [x] Real `/intent/predict` (all-class probabilities) and `/intent/metrics`
+  - [x] Query box, probability chart, metrics table, confusion matrix, misclassified list
+  - [x] Verified: see "Verification (Module 8)"
+- [x] Module 9: retrieval QA
+  - [x] Knowledge base from cleaned advisories + KCC rows + a 105-entry hand-written seed (`data/cleaned/kb.jsonl`)
+  - [x] Three retrievers behind one interface: TF-IDF (word + char), multilingual-e5-small + FAISS, cross-encoder
+        rerank of the embedding top-10; `python -m scripts.retrieval` builds `models/retrieval/`
+  - [x] 52-question Hindi/Hinglish evaluation set with gold ids; Recall@1/3/5, MRR, latency, per-type, failures
+  - [x] Real `/retrieval/search?method=` and `/retrieval/metrics`
+  - [x] Comparison page: three result columns with highlighted terms, metrics table, bar chart, failure cases
+  - [x] Verified: see "Verification (Module 9)"
+- [x] Module 10: Chatbot with the real pipeline
+  - [x] `/chat` orchestration: normalize -> MuRIL/TF-IDF intent -> CRF NER -> route (retrieval | mandi | schemes) ->
+        3-4 line Hindi reply -> safety note always appended; low-confidence fallback to the KVK message
+  - [x] Response `{reply_hi, intent, entities, sources, confidence, follow_ups, disclaimer, ...}` plus `retrieved`, `trace`
+  - [x] Chat page: bubbles, typing indicator, entity chips, source badges, tappable follow-up chips, collapsible
+        "How I got this answer" panel, hi-IN voice input (Web Speech API) and read-aloud
+  - [x] Verified: see "Verification (Modules 10-11)"
+- [x] Module 11: Mandi / Schemes / Summarizer with real services
+  - [x] Mandi: data.gov.in (`DATA_GOV_API_KEY`) -> cached CSV -> sample CSV; crop + state + district; trend chart,
+        min/max/modal tiles, `data_mode` badge
+  - [x] Schemes: 9 schemes in `data/schemes/schemes.jsonl` searched with the Module 9 TF-IDF retriever
+  - [x] Summarizer: TextRank (word TF-IDF graph, or sentence-encoder graph); original vs summary length comparison
+  - [x] `/services` page with three tabs, linked to the chatbot's follow-up chips in both directions
+  - [ ] Live data.gov.in was never reached from this environment (see open TODOs)
 - [ ] Module 12: Evaluation Report with real metrics
 
 _Module numbering changed after Module 3: Module 4 is now the full Corpus Analysis dashboard.
 Module 5 is the trained Embeddings Explorer; the remaining page-specific real implementations
 follow as Modules 6–12._
+
+## Verification (Modules 10-11)
+- Backend: 172 tests pass (`cd backend; .\.venv\Scripts\python.exe -m pytest -q`). New: `test_mandi.py` (HTTP layer
+  mocked, same-day cache overwrite, API key never written to the cache, tier fallback), `test_schemes.py`,
+  `test_summarize.py` (TextRank properties, query bias), `test_chat.py` (intent, NER and retrieval stubbed: routing,
+  fallback, disclaimer, history crop). These tests were added although tests are normally opt-in, to follow the
+  repo's per-module convention.
+- `npm run typecheck` and `npm run build` pass. Build is ~854 kB (Recharts-heavy; see TODOs).
+- Real mode (`USE_MOCK=false`) in headless Edge: the demo query returned the late-blight advisory (route retrieval,
+  answer confidence 97%, intent disease 86%) with entity chips (टमाटर, पत्तियों, काले धब्बे), the KVK source badge,
+  the safety note and follow-up chips. "टमाटर का मंडी भाव देखें" opened `/services?tab=mandi` with the crop preset;
+  "फसल बीमा योजना की जानकारी दीजिए" from the services page returned the PMFBY answer in the chat. The mandi tab
+  showed the `sample` banner with the reason, the schemes tab the PMFBY card, the summarizer tab the length bars.
+- 13 probe queries were used to set `CONFIDENCE_THRESHOLD`; that is a sanity check, not a calibration.
+- **Not verified:** the live data.gov.in call (it timed out here without a key; response field names and the
+  Agmarknet commodity/state spellings in `mandi.py` are from memory and the tests mock the HTTP layer); microphone
+  and speech synthesis; the scheme facts (amounts, the PMFBY helpline 14447, subsidy percentages) which are written
+  from memory of public descriptions.
+- First chat request after startup takes ~20-30 s (intent model ~12 s, reranker ~6-14 s lazy loads). Warm the
+  models at startup for production.
+
+## Verification (Module 9)
+- `python -m scripts.retrieval`: 142 KB entries (105 seed, 34 advisory lines, 3 KCC rows), 52 evaluation questions.
+  CPU, single query after warm-up:
+
+  | method | Recall@1 | Recall@3 | Recall@5 | MRR | p50 / p95 ms |
+  |---|---|---|---|---|---|
+  | TF-IDF | 0.615 | 0.731 | 0.769 | 0.692 | 1.2 / 1.6 |
+  | Embedding + FAISS | 0.769 | 0.904 | 0.923 | 0.840 | 15.8 / 19.2 |
+  | Embedding + reranker | 0.750 | 0.923 | 0.942 | 0.828 | 169 / 201 |
+
+- By question type (Recall@1, TF-IDF / embedding / rerank): lexical (20) 0.90 / 0.95 / 0.95; paraphrase (18)
+  0.56 / 0.72 / 0.72; keyword (6) 0.67 / 1.00 / 0.83; Hinglish (8) 0.00 / 0.25 / 0.25. TF-IDF fails on Hinglish
+  because the KB is almost entirely Devanagari, so the query shares no words or character n-grams with it;
+  for most of those queries its top result is `tamatar-jhulsa#3`, an advisory line that contains Latin text.
+- What the numbers say, honestly: dense retrieval beats TF-IDF mainly on paraphrases and keyword queries
+  (e.g. "एमएसपी क्या है" vs the KB's "MSP"). The reranker did **not** beat the embedding ranking on Recall@1 or MRR
+  (compared per question it moved 5 questions to rank 1 - q22, q24, q38, q49, q50 - and pushed 6 off rank 1 -
+  q25, q34, q36, q43, q45, q51), though it gained one question at Recall@3 and one more at @5. It costs about 10x the latency. A generic mMARCO cross-encoder is not tuned for
+  this domain or for Hinglish; a domain fine-tune or a larger reranker (e.g. bge-reranker-v2-m3, 2.2 GB) is the
+  obvious next experiment, not a conclusion from this data. With 52 questions one question is 1.9 points, so the
+  embedding-vs-reranker gap at Recall@1 (one question) is noise.
+- Bias to keep in mind: I wrote both the seed answers and the questions, so lexical overlap is likelier than with
+  real farmer queries (TF-IDF's 0.90 on `lexical` questions is partly that). The seed is not real KCC data.
+- Real API (`USE_MOCK_RETRIEVAL=false`, `HF_HUB_OFFLINE=1`, models from the cache): all three methods return
+  highlighted hits; `?method=` overrides the body; a category filter works on every method; `/retrieval/metrics`
+  -> 200. Missing KB/index -> 503 `RETRIEVAL_NOT_BUILT`; stale index -> 503 `RETRIEVAL_INVALID`.
+- `cd backend; .\.venv\Scripts\python.exe -m pytest -q` -> **130 passed** (new `test_retrieval.py`, 14 tests with
+  a hashed-bag-of-words fake encoder and a fake reranker, so they need no download; two contract cases added;
+  the 501 test now uses `/chat`).
+- `cd frontend; npm run typecheck` -> clean; `npm run build` -> succeeds. The page was not opened in a browser.
+
+## Verification (Module 8)
+- `python -m scripts.intent`: 200 queries -> 160 train / 40 test (8 per intent).
+  TF-IDF + LR: accuracy **0.750**, macro-F1 0.737, 10 errors; 5-fold CV accuracy 0.760 +- 0.066.
+  By style: Devanagari 0.88, Hinglish 0.56, code-mixed 0.50.
+  MuRIL: accuracy **0.925**, macro-F1 0.924, 3 errors (Devanagari 0.92, Hinglish 1.00, code-mixed 0.83).
+  Training took ~8 minutes on CPU, dominated by MuRIL.
+- What the errors show: the baseline fails on romanised spellings it has not seen (e.g. "tana chedak keet",
+  "pala padne") and on the catch-all `general` class. Both models send "helpline / call-centre number" queries
+  to `scheme` (a labelling-boundary question, see TODOs). MuRIL is overconfident: its probability is 0.9998 on
+  nearly every query, including wrong ones (0.98-1.00 on its three errors), so its confidence is not calibrated.
+  The baseline's confidences are lower (0.31-0.63 on its errors).
+- Real API (`USE_MOCK_INTENT=false`): six probe queries including Hinglish ("aaj tamatar ka rate kya hai") and
+  code-mixed ("PM Kisan की next installment कब आएगी") were classified correctly by both models;
+  "गेहूं की बुवाई कब करें" went to `general` (MuRIL) but `disease` at 0.34 (baseline).
+  `/intent/metrics` -> 200. Untrained model dir -> 503 `INTENT_NOT_TRAINED`.
+- `cd backend; .\.venv\Scripts\python.exe -m pytest -q` -> **116 passed** (new `test_intent.py`: seed-file
+  checks, split, tokenizer, training on a temp dir, real predict/metrics, 503s, mock shapes).
+- `cd frontend; npm run typecheck` -> clean; `npm run build` -> succeeds. The page was not opened in a browser.
+- Caveat on every number above: the queries are hand-written by the project team and the test set has 40
+  rows, so one error is 2.5 points and the MuRIL-vs-baseline gap is real but its size is uncertain.
+
+## Verification (Modules 6-7)
+- `python -m scripts.lm` on the sample corpus: 61 sentences -> 49/6/6 split, 509 training tokens,
+  vocabulary 79, test OOV rate 40.5% (`small_corpus=true`). Train/val/test perplexity:
+  unigram 28.90/17.12/19.83, bigram 7.87/10.92/11.87, trigram 4.26/10.61/11.17, fourgram 2.78/10.39/10.78,
+  LSTM 6.06/11.17/12.77 (114,961 parameters, best epoch 24 of 29, early stopped).
+  Perplexities are low partly because `<unk>` is frequent; the UI shows the OOV rate next to them.
+- Real LM API (`USE_MOCK_LM=false`): `/lm/perplexity` 200 with all five models; `/lm/generate` with the 4-gram
+  for "गेहूं की फसल में" -> top candidate रतुआ (p=0.454); `/lm/score` with the LSTM -> perplexity 7.23, 1 OOV.
+- `python -m scripts.ner silver` -> 60 sentences, 70 entities (no LOCATION: the sample corpus contains none of
+  the gazetteer's locations). `python -m scripts.ner train` on silver labels -> 48 train / 12 test:
+  CRF micro P/R/F1 = 1.000/1.000/1.000. This is circular (the CRF sees the gazetteer as a feature and the
+  labels came from the gazetteer) and is flagged in `ner_metrics.json.warning` and in the UI.
+  MuRIL (20 epochs, CPU ~5 min): micro P/R/F1 = 0.824/0.824/0.824, token accuracy 0.974; training loss
+  1.05 -> 0.0006, so it memorises the 48 training sentences. Before the LayerNorm fix the same data gave
+  F1 0.000 (all `O`, token accuracy 0.885).
+- Real NER API (`USE_MOCK_NER=false`): `/ner/predict` (CRF) on a test sentence found गेहूं CROP, पत्तियों
+  PLANT_PART, पीला रतुआ DISEASE, "2 मि.ली. प्रति लीटर" DOSAGE and प्रोपिकोनाजोल PESTICIDE, but tagged पंजाब
+  as CROP (score 0.39) because no LOCATION examples exist. `/ner/compare` on the same sentence: both models
+  available, agreement 0.83; MuRIL skipped पंजाब but split "पीला रतुआ" into SYMPTOM + DISEASE.
+  The test split holds only 17 entities, so per-label scores move by 0.33-0.5 per error.
+  `/ner/sentences`, `/ner/metrics` -> 200.
+- `cd backend; .\.venv\Scripts\python.exe -m pytest -q` -> **105 passed** (new `test_lm.py`, `test_ner.py`;
+  contract cases for `/lm/generate`, `/lm/score`, `/ner/compare`, `/ner/metrics`).
+- `cd frontend; npm run typecheck` -> clean; `npm run build` -> succeeds (bundle ~824 kB, chunk-size warning only).
 
 ## Verification (Module 5)
 - Trained both models with `python -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30`:
@@ -242,19 +613,33 @@ scripts/{run_backend.sh, run_frontend.sh, run_backend.ps1, run_frontend.ps1},
 scripts/corpus/{__init__.py, __main__.py, cli.py, encoding.py, metadata.py, cleaning.py, ingest.py,
   stats.py, paths.py, README.md},
 scripts/embeddings/{__init__.py, __main__.py, train.py, README.md},
+scripts/lm/{__init__.py, __main__.py, train.py}, scripts/ner/{__init__.py, __main__.py, train.py},
+scripts/intent/{__init__.py, __main__.py, train.py}, scripts/retrieval/{__init__.py, __main__.py, train.py},
 data/{raw,cleaned,annotated}/.gitkeep, data/samples/{README.md, kvk/*, icar/*, agmarknet/*, pib/*,
-  wikipedia/*}, models/{.gitkeep, word2vec.model, fasttext.model, embeddings_meta.json}
+  wikipedia/*}, data/gazetteer/agri_gazetteer.tsv (tracked), data/intents/intent_seed.tsv (tracked),
+data/retrieval/{kcc_seed.jsonl, eval_questions.jsonl} (tracked), data/cleaned/kb.jsonl (generated, git-ignored),
+models/retrieval/{faiss.index, meta.json, retrieval_metrics.json} (git-ignored),
+models/{.gitkeep, word2vec.model, fasttext.model, embeddings_meta.json},
+models/lm/{unigram,bigram,trigram,fourgram}.pkl + lstm.pt + lm_meta.json,
+models/ner/{crf.pkl, ner_metrics.json, transformer/},
+models/intent/{tfidf_lr.pkl, intent_metrics.json, transformer/} (all git-ignored)
 
 backend/: requirements.txt, requirements-ml.txt, pytest.ini
 backend/app/: __init__.py, config.py, errors.py, deps.py, main.py
-backend/app/nlp/: __init__.py, hindi_text.py, corpus.py, lexicons.py, embeddings.py
+backend/app/nlp/: __init__.py, hindi_text.py, corpus.py, lexicons.py, embeddings.py, ngram.py, neural_lm.py,
+  lm.py, gazetteer.py, ner_data.py, ner_features.py, ner_eval.py, ner_transformer.py, ner.py,
+  transformer_utils.py, intent_data.py, intent_transformer.py, intent.py, retrieval_kb.py, retrieval_transformer.py,
+  retrieval_eval.py, retrieval.py, mandi.py, schemes.py, summarize.py, chat.py
 backend/app/schemas/: __init__.py, common.py, corpus.py, embeddings.py, lm.py, ner.py, intent.py, retrieval.py,
   chat.py, mandi.py, schemes.py, summarize.py, evaluation.py
 backend/app/routers/: __init__.py, health.py, corpus.py, embeddings.py, lm.py, ner.py, intent.py, retrieval.py,
   chat.py, mandi.py, schemes.py, summarize.py, evaluation.py
 backend/mock/: __init__.py, data.py, corpus.py, embeddings.py, lm.py, ner.py, intent.py, retrieval.py, chat.py,
   mandi.py, schemes.py, summarize.py, evaluation.py
-backend/tests/: conftest.py, test_hindi_text.py, test_api_contracts.py, test_corpus_pipeline.py, test_embeddings.py
+backend/tests/: conftest.py, test_hindi_text.py, test_api_contracts.py, test_corpus_pipeline.py, test_embeddings.py,
+  test_lm.py, test_ner.py, test_intent.py, test_retrieval.py, test_mandi.py, test_schemes.py, test_summarize.py,
+  test_chat.py
+data/schemes/schemes.jsonl, data/mandi/sample_prices.csv (tracked); data/mandi/cache.csv (generated, git-ignored)
 
 frontend/: package.json, vite.config.js (proxy /api to :8000), tailwind.config.js, postcss.config.js,
   tsconfig.json, index.html, public/favicon.svg
@@ -262,12 +647,15 @@ frontend/src/: main.jsx, App.jsx, index.css, i18n.js, vite-env.d.ts
 frontend/src/api/: client.ts (typed fetch helpers, ApiError, VITE_API_BASE), types.ts (request/response contracts)
 frontend/src/config/pages.js (9 pages: key, path, label, hi, phase, blurb)
 frontend/src/context/PreferencesContext.jsx (theme/language/sidebar persistence)
-frontend/src/hooks/useRequest.js
+frontend/src/hooks/useRequest.js, frontend/src/hooks/useSpeech.js (Web Speech recognition + synthesis)
 frontend/src/lib/: chartTheme.js, cn.js, format.js
 frontend/src/components/: Layout, Sidebar, TopBar, ApiStatus, PageHeader, Card, StatTile, DataTable, ChartCard,
   ChartTooltip, Loader, ErrorBanner, SourceBadge, Badge, Button, EmptyState, controls (.jsx)
 frontend/src/pages/: CorpusAnalysis, EmbeddingsExplorer, LanguageModels, NerStudio, IntentClassifier,
   RetrievalComparison, Chatbot, ServicesHub, EvaluationReport (.jsx; API-backed views)
+frontend/src/pages/ner/: labels.js, HighlightedText.jsx, AnnotationTool.jsx, TryNer.jsx, NerMetrics.jsx
+frontend/src/pages/intent/: labels.js, IntentMetrics.jsx; frontend/src/components/ConfusionHeatmap.jsx
+frontend/src/pages/retrieval/: methods.js, Highlighted.jsx, RetrievalMetrics.jsx
 
 Routes: / redirects to /corpus; /corpus, /embeddings, /language-models, /ner, /intent, /retrieval, /chat, /services, /evaluation.
 
@@ -279,14 +667,24 @@ Routes: / redirects to /corpus; /corpus, /embeddings, /language-models, /ner, /i
 - POST /embeddings/analogy    {positive[], negative[], model: word2vec|fasttext, top_k}
 - POST /embeddings/project    {model, method: pca|tsne, words?[], top_n}
 - POST /embeddings/compare    {word, top_k}
-- POST /lm/perplexity         {text, models[]: unigram|bigram|trigram|muril|indicbert}
-- POST /ner/predict           {text, model: crf|muril}
-- POST /intent/predict        {text, model: tfidf_lr|muril}
-- POST /retrieval/search      {query, method: tfidf|embedding|transformer, top_k, category?}
+- POST /lm/perplexity         {text?, models[]: unigram|bigram|trigram|fourgram|lstm}  (default all five)
+- POST /lm/generate           {text, model, top_k, num_words}
+- POST /lm/score              {text, model}
+- POST /ner/predict           {text, model: crf|transformer}
+- POST /ner/compare           {text}
+- POST /ner/metrics           {}
+- POST /ner/sentences         {offset, limit, only_unannotated}  (always real)
+- POST /ner/annotations       {}                                 (always real)
+- POST /ner/annotations/save  {annotations[], replace}           (always real)
+- POST /intent/predict        {text, model: tfidf_lr|muril}  -> intent, confidence, scores for all 5 classes
+- POST /intent/metrics        {}
+- POST /retrieval/search      {query, method: tfidf|embedding|transformer, top_k, category?}  (`?method=` overrides the body)
+- POST /retrieval/metrics     {}
 - POST /chat                  {message, session_id?, history[]}
-- POST /mandi/price           {crop, market?, state?, days}
+- GET  /mandi/options         -> {crops[], states[], live_enabled}
+- POST /mandi/price           {crop, market?, state?, district?, days}  -> includes data_mode: live|cache|sample|mock
 - POST /schemes/search        {query, category?, top_k}
-- POST /summarize             {text, max_sentences, method: extractive|abstractive}
+- POST /summarize             {text, max_sentences, method: extractive|embedding}
 - POST /evaluation/summary    {include_examples}
 
 ## Data formats
@@ -315,12 +713,57 @@ Produced by Module 5 (embedding training):
   vocabulary size and dim, and the `top_words` list (most frequent 500). Every embedding API response
   returns the `corpus` block.
 
+Produced by Module 6 (language models, `models/lm/`):
+- `*.pkl`: pickled `NGramLM` (order, vocab, smoothing, counts). `lstm.pt`: torch checkpoint with `config`,
+  `itos` (`<pad>`, `<s>` + vocabulary), `state_dict`, `history`.
+- `lm_meta.json`: `schema_version`, `trained_at`, `docs_path`, `params`, `corpus` (num_docs, num_sentences,
+  train/val/test_sentences, train_tokens, vocab_size, test_oov_rate, small_corpus, warning), `evaluation`
+  (per model: kind, order, smoothing, train/val/test perplexity, num_ngrams/num_params), `loss_curve`,
+  `best_epoch`, `models` (file per model) and `neural_error`.
+
+Produced by Module 7 (NER):
+- Gazetteer (`data/gazetteer/agri_gazetteer.tsv`): `term<TAB>LABEL`, `#` comments; labels CROP, DISEASE,
+  SYMPTOM, PLANT_PART, PESTICIDE, FERTILIZER, LOCATION.
+- `data/annotated/ner_annotations.jsonl` (source of truth): {"id","doc_id","text","spans":[{"start","end",
+  "label"}],"updated_at"} with code-point offsets into the normalized text. Silver files add `"silver": true`
+  and live in `data/annotated/silver/`.
+- `data/annotated/ner_bio.jsonl`: {"id","tokens":[...],"tags":[...]} (BIO over `hindi_text.tokenize`).
+- `data/annotated/ner.conll`: `# id = <id>`, then `token<TAB>tag` per line, a blank line between sentences.
+- Annotation-tool export: {"format":"kisan-ner-v1","exported_at","annotations":[...same records + "done"]}.
+- `models/ner/crf.pkl` (pickled sklearn-crfsuite CRF), `models/ner/transformer/` (`save_pretrained` model +
+  tokenizer, `config.base_model_name`), `models/ner/ner_metrics.json` (dataset, per-model micro/macro/
+  per_label/confusion, transformer_error, warning, silver, labels).
+
+Produced by Module 8 (intent):
+- `data/intents/intent_seed.tsv`: `intent<TAB>style<TAB>query`, `#` comments; intent in
+  disease|price|scheme|weather|general, style in dev|hin|mix.
+- `models/intent/tfidf_lr.pkl` (pickled scikit-learn Pipeline; it references `app.nlp.intent_data.prepare` and
+  `word_tokens`, so keep those names importable), `models/intent/transformer/` (`save_pretrained` model +
+  tokenizer, `config.base_model_name`) and `models/intent/intent_metrics.json` (`dataset`, per-model `accuracy`,
+  `macro_f1`, `per_class`, `confusion`, `misclassified`, `accuracy_by_style`, `cross_validation`,
+  `transformer_error`, `warning`).
+
+Produced by Module 9 (retrieval):
+- `data/retrieval/kcc_seed.jsonl` (tracked): `{id, question, answer, crop|null, category, source, url|null}`, ids
+  `seed-001`...; category in disease|price|scheme|weather|general. Illustrative, not real KCC data.
+- `data/cleaned/kb.jsonl` (generated): `{id, question, answer, crop, category, source, url, origin: advisory|kcc|seed,
+  doc_id}`; advisory ids are `<doc id>#<line number>`.
+- `data/retrieval/eval_questions.jsonl` (tracked): `{id, query, gold_ids[], type: lexical|paraphrase|keyword|hinglish}`.
+- `models/retrieval/faiss.index` (`faiss.write_index`, rows in KB order), `meta.json` (`encoder`, `reranker|null`,
+  `kb_sha256`, `rerank_depth`, `built_at`) and `retrieval_metrics.json` (`kb`, `models`, `methods[]` with
+  `recall_at_{1,3,5}`, `mrr`, `latency`, `by_type`, `failures[]`, `method_errors`, `warning`, `kb_sha256`).
+
+Produced by Modules 10-11:
+- `data/schemes/schemes.jsonl` (tracked): `{id, name_hi, name_en, ministry_hi, category, keywords[], benefit_hi,
+  eligibility_hi[], documents_hi[], how_to_apply_hi, url|null}`. KCC has `url: null` (no verified scheme page).
+- `data/mandi/sample_prices.csv` (tracked, illustrative): columns `state,district,market,commodity,variety,
+  arrival_date,min_price,max_price,modal_price` (English Agmarknet-style names), one row per date/market/crop.
+  `data/mandi/cache.csv` has the same columns and is appended from live fetches; the same-day row is overwritten.
+- Chat has no stored data; `session_id` is a random id echoed back and nothing is persisted server-side.
+
 Still planned:
-- NER BIO JSONL (data/annotated): {"id","tokens":[...],"tags":[...]} using labels CROP, DISEASE, SYMPTOM,
-  PLANT_PART, PESTICIDE, FERTILIZER, LOCATION; tags built from hindi_text.tokenize.
-- Intent JSONL: {"id","text","intent"}
-- Retrieval pairs JSONL: {"query","doc_id","relevance"}
-- Mock retrieval docs: D001-D010 in backend/mock/data.py (doc_id, category, title, source{name,url}, text).
+- Mock retrieval docs: D001-D010 in backend/mock/data.py (doc_id, category, title, source{name,url}, text); used
+  by the mock retrieval and the mock chat.
 
 ## How to run
 - `make dirs setup test dev` (or `scripts/run_backend.*` and `scripts/run_frontend.*`).
@@ -333,6 +776,25 @@ Still planned:
   picked up without a restart because models are cached by file mtime.
 - The dashboard upload widget works in both mock and real mode because `/corpus/analyze` always runs
   the real pipeline; uploaded results are not persisted.
+- Language models: `python -m scripts.lm` (or `make lm`; `--no-neural` skips PyTorch,
+  `--smoothing addk --add-k 0.05` for add-k), then `USE_MOCK_LM=false`.
+- NER: annotate on `/ner`, then `python -m scripts.ner train` (or `make ner`; `--no-transformer` for CRF only,
+  `--transformer-model ai4bharat/indic-bert` to swap the encoder), then `USE_MOCK_NER=false`.
+  For a pipeline smoke test without gold data: `python -m scripts.ner silver` and
+  `python -m scripts.ner train --annotations data/annotated/silver/ner_annotations.jsonl`.
+  The first transformer run downloads MuRIL (~950 MB) to the Hugging Face cache; CPU fine-tuning on 60
+  sentences takes a few minutes.
+- Intent: `python -m scripts.intent` (or `make intent`; `--no-transformer` for the baseline only,
+  `--transformer-model ai4bharat/indic-bert` to swap the encoder), then `USE_MOCK_INTENT=false`. Edit
+  `data/intents/intent_seed.tsv` to add queries and rerun; CPU training takes ~8 minutes with MuRIL.
+- Retrieval: `python -m scripts.retrieval` (or `make retrieval`; `--lexical-only` skips the model downloads,
+  `--encoder` / `--reranker` swap the Hugging Face ids), then `USE_MOCK_RETRIEVAL=false`. Needs `faiss-cpu`
+  (in `requirements-ml.txt`); the first run downloads ~470 MB each for the encoder and the reranker. If
+  `HF_HUB_OFFLINE=1` is set in your shell the first download fails; unset it once, then offline use works.
+  Rerun after editing the seed, the eval file or `docs.jsonl`; the API rejects an index built from a different KB.
+- Chat / mandi / schemes / summarizer: build the Module 7-9 models first, then `USE_MOCK=false` (or
+  `USE_MOCK_CHAT/MANDI/SCHEMES/SUMMARIZE=false`). For live prices add `DATA_GOV_API_KEY=<key from data.gov.in>` to
+  `.env`. If port 8000 is taken, run uvicorn on another port and start Vite with `VITE_API_BASE=http://127.0.0.1:<port>/api/v1`.
 - Backend http://127.0.0.1:8000 (docs at /docs); frontend http://localhost:5173.
 - Frontend checks: `npm run typecheck`, `npm run build`.
 
@@ -345,7 +807,8 @@ Still planned:
   thousands of documents, move those records to a separate JSONL file or a small database.
 - Confirm the revised module numbering (Module 2 = shell, Modules 3–4 = corpus pipeline/dashboard,
   Module 5 = embeddings, Modules 6–12 = remaining real page implementations).
-- Decide: add a PEST label, or keep DISEASE for diseases and pests?
+- Decide: add a PEST label, or keep DISEASE for diseases and pests? (The gazetteer currently files pests
+  under DISEASE.)
 - Tokenizer: URLs/emails (pmkisan.gov.in) are currently split into pieces; add a URL token rule.
 - Normalization: chandrabindu vs anusvara (गेहूँ / गेहूं) is NOT unified; decide for the embeddings and retrieval modules.
   The mock keeps display variants distinct while lookup aliases them; real vectors need an explicit policy.
@@ -359,10 +822,56 @@ Still planned:
   API's request-size limits should be revisited if larger uploads are needed.
 - PNG export is client-side and rasterises the current chart SVGs; if a chart is off-screen or not yet
   rendered, it may be skipped. Charts must keep the `data-chart-export`/`data-chart-title` attributes.
-- NER annotations, intent labels, retrieval pairs and service data still need to be produced (the corpus
-  pipeline is now available for building them).
-- Retrieval mock uses a 10-doc sample and simulated latencies; the real index comes with Module 9.
-- Chat sessions are in memory only; persist or expire them when the real chatbot lands.
+- NER gold data: annotate 300-500 sentences in the NER studio and retrain. The sample corpus has only 60
+  usable sentences, so this needs the real corpus first. Current NER metrics are silver (circular for the
+  CRF), and there are no LOCATION examples, so neither model has learned LOCATION.
+- The annotation tool loads at most 1000 sentences (`/ner/sentences` limit); add paging when the corpus grows.
+- Language models: perplexities on the 509-token training set are illustrative and the 6-sentence test
+  split is noisy. With more data, tune the KN discount on the validation set (or use modified KN with
+  three discounts) and consider a GRU/2-layer LSTM; the generated text can contain `<num>` placeholders.
+- MuRIL fine-tuning uses a fixed 80/20 split and the last epoch's weights (no validation-based early
+  stopping); add a dev split and seqeval-style early stopping once gold data exists.
+- Intent data: the 200 seed queries are hand-written and the test set is 40 rows. Replace or extend them with
+  real farmer queries (KCC logs) before trusting any accuracy number. Decide where "helpline/contact number"
+  and generic "how do I sow wheat" queries belong; both models disagree with the current `general` label on
+  the helpline ones, which is a labelling question as much as a model error.
+- Intent chat integration: done in Module 10 for the real chat (`app.nlp.intent`); the mock chat still uses the
+  keyword classifier in `mock/intent.py`.
+- Intent: the model is single-label, so multi-intent queries ("गेहूं का भाव और मौसम") get one label. MuRIL's
+  probabilities are overconfident; calibrate (temperature scaling on a validation split) before using a
+  confidence threshold to route to "general" or to a human. No validation split or early stopping yet.
+- Retrieval data: replace `data/retrieval/kcc_seed.jsonl` with real Kisan Call Centre Q&A (same fields, or
+  ingest them as CSV through the corpus pipeline, where they become `kcc` entries) and write the evaluation
+  questions from real farmer queries. Until then the metrics reflect hand-written data (see Verification).
+  Mandi/scheme service data still needs to be produced.
+- Retrieval quality ideas, in order of expected value: hybrid retrieval (fuse TF-IDF and dense scores, e.g.
+  reciprocal rank fusion) since TF-IDF wins on exact terms and dense wins on paraphrase; transliteration of
+  Hinglish queries to Devanagari before retrieval (TF-IDF has Recall@1 = 0 on all 8 Hinglish questions); a stronger or
+  fine-tuned reranker; chunking advisories into passages instead of one line per entry.
+- Retrieval: the KB treats each advisory line as an independent answer, so a line like "रोग दिखते ही ... छिड़काव करें"
+  loses the crop named only in the title; the title is repeated in every entry's question to compensate.
+  `tamatar-jhulsa#3` is a deliberately noisy sample line (NPK, e-KYC, PM-KISAN mixed into a tomato advisory)
+  that TF-IDF returns first for most Latin-script queries.
+- Retrieval is wired into the real `/chat` (Module 10); the mock chat still uses `mock/retrieval.py`.
+- The retrieval comparison page and its metrics were verified only through the typecheck, the build and API
+  calls, not in a browser.
+- Chat has no server-side session storage; the client sends the last 20 turns as `history`.
+- Module 10-11 open items:
+  - Live data.gov.in: get a key, run one real fetch, and check the field names in `_parse_row`, the resource id
+    (`MANDI_RESOURCE_ID`, default `9ef84268-...`), the commodity names in `CROPS` and the state spellings in `STATES`
+    (e.g. "NCT of Delhi", "Chattisgarh") against the live response. All are from memory. The district filter needs
+    the English Agmarknet spelling.
+  - Price trends need accumulated history: schedule a daily fetch (cron / APScheduler) so `cache.csv` fills up.
+  - Verify the scheme facts in `data/schemes/schemes.jsonl` against the official portals, and find a scheme-specific
+    KCC link (currently null).
+  - Calibrate `CONFIDENCE_THRESHOLD` on a labelled set of real farmer queries (13 probe queries is not enough);
+    consider temperature scaling for MuRIL.
+  - Warm the intent, NER and retrieval models at startup (first chat call takes 20-30 s).
+  - Replies are extracted sentences, not rewritten simple Hindi. An abstractive path (mT5-XLSum, ~2.3 GB, or an LLM)
+    would need a GPU or API budget and a faithfulness check; it was not built.
+  - Scheme search is lexical (TF-IDF) and misses paraphrases; use the dense retriever or hybrid fusion.
+  - Mic / TTS UI not tested in a real browser; add a Whisper / AI4Bharat `/speech/transcribe` route for browsers
+    without the Web Speech API (Firefox) or when audio must not go to Google.
 - Evaluation metrics are sample values; replace them with measured results after training.
 - Bundle is ~792.4 kB (Recharts-heavy); consider route-level code splitting before production.
 - Python 3.10 / Node 18+ assumed; confirm your environment (Windows vs Linux/macOS).
