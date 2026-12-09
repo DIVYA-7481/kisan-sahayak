@@ -1,19 +1,19 @@
-from typing import Annotated, Literal, Optional
+from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.common import Entity, IntentLabel, QueryText, SourceRef
+from app.schemas.common import Entity, IntentLabel, QueryText, SourceRef, visible_text
 from app.schemas.retrieval import RetrievalHit
 
 
 class ChatTurn(BaseModel):
     role: Literal["user", "assistant"]
-    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    content: visible_text(2000)
 
 
 class ChatRequest(BaseModel):
     message: QueryText
-    session_id: Optional[str] = Field(None, max_length=64)
+    session_id: Optional[str] = Field(None, max_length=64, pattern=r"^[A-Za-z0-9_.:-]*$")
     history: list[ChatTurn] = Field(default_factory=list, max_length=20)
 
     model_config = ConfigDict(json_schema_extra={

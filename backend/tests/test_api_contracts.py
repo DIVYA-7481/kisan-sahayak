@@ -118,6 +118,11 @@ def real_mode(monkeypatch):
 
 
 def test_501_when_mock_off_and_no_real_impl(real_mode):
-    r = client.post(f"{P}/evaluation/summary", json={"include_examples": True})
-    assert r.status_code == 501
-    assert r.json()["detail"]["code"] == "NOT_IMPLEMENTED"
+    from fastapi import HTTPException
+
+    from app.deps import dispatch
+
+    with pytest.raises(HTTPException) as raised:
+        dispatch("evaluation", lambda req: None, None)
+    assert raised.value.status_code == 501
+    assert raised.value.detail["code"] == "NOT_IMPLEMENTED"

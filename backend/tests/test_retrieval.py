@@ -248,3 +248,91 @@ def test_metrics_endpoint_reports_built_methods_and_skipped_ones(built):
     assert set(body["method_errors"]) == {"embedding", "transformer"}
     assert body["kb"]["num_entries"] == 7 and body["kb"]["eval_questions"] == len(EVAL_ROWS)
     assert body["warning"] and body["mock"] is False
+
+
+# --- Module 13: demo query on the shipped seed, result invariants and input validation ---------------
+
+DEMO_QUERY = "टमाटर की पत्तियों पर काले धब्बे आ गए हैं, क्या करूँ?"
+
+
+@pytest.fixture(scope="module")
+def seed_tfidf():
+    """TF-IDF over the tracked seed only, so the test passes on a fresh clone without data/cleaned/."""
+    pytest.importorskip("sklearn")
+    kb = build_kb([], read_jsonl(SEED))
+    return kb, retrieval.TfidfRetriever(kb)
+
+
+def test_demo_query_retrieves_the_tomato_blight_answer_from_the_seed(seed_tfidf):
+    kb, retriever = seed_tfidf
+    ranked = retriever.search(DEMO_QUERY, 3)
+    top = kb[ranked[0][0]]
+    assert top["crop"] == "टमाटर" and top["category"] == "disease"
+    assert "झुलसा" in top["answer"]
+    assert all(kb[row]["category"] == "disease" for row, _ in ranked[:2])
+
+
+def test_tfidf_scores_are_sorted_bounded_and_respect_top_k(seed_tfidf):
+    kb, retriever = seed_tfidf
+    for query in (DEMO_QUERY, "पीएम किसान की किस्त", "बारिश से फसल कैसे बचाएं", "गेहूं का भाव"):
+        for top_k in (1, 3, 10):
+            ranked = retriever.search(query, top_k)
+            scores = [score for _, score in ranked]
+            assert 1 <= len(ranked) <= top_k
+            assert scores == sorted(scores, reverse=True)
+            assert all(-1e-6 <= s <= 1 + 1e-6 for s in scores)
+            assert len({row for row, _ in ranked}) == len(ranked)  # no duplicates
+
+
+def test_category_filter_only_returns_that_category(seed_tfidf):
+    kb, retriever = seed_tfidf
+    for category in ("scheme", "price", "weather"):
+        ranked = retriever.search(DEMO_QUERY, 5, category)
+        assert ranked and all(kb[row]["category"] == category for row, _ in ranked)
+
+
+def test_hinglish_queries_score_below_the_chat_evidence_threshold(seed_tfidf):
+    """TF-IDF cannot match Latin-script Hindi against a Devanagari KB (documented gap). What matters for
+    safety is that the weak score maps to low evidence, so chat falls back to "ask your KVK" instead of
+    answering confidently from an unrelated entry."""
+    from app.nlp.chat import CONFIDENCE_THRESHOLD, _EVIDENCE
+
+    _, retriever = seed_tfidf
+    _, score = retriever.search("tamatar ke patton par kale dhabbe", 1)[0]
+    assert _EVIDENCE["tfidf"](score) < CONFIDENCE_THRESHOLD
+    _, demo_score = retriever.search(DEMO_QUERY, 1)[0]
+    assert _EVIDENCE["tfidf"](demo_score) >= CONFIDENCE_THRESHOLD
+
+
+def test_endpoint_hits_have_valid_ranks_and_highlight_offsets(built):
+    body = client.post(f"{P}/retrieval/search", json={"query": "गेहूं की पत्तियों पर पीली धारियां", "top_k": 5}).json()
+    hits = body["results"]
+    assert [hit["rank"] for hit in hits] == list(range(1, len(hits) + 1))
+    assert body["score_kind"] and body["latency_ms"] >= 0
+    for hit in hits:
+        for span in hit["highlights"]:
+            field = hit[span["field"]]
+            assert 0 <= span["start"] < span["end"] <= len(field)
+            assert field[span["start"]:span["end"]].strip()
+
+
+@pytest.mark.parametrize("body,params", [
+    ({"query": ""}, None),
+    ({"query": "​"}, None),
+    ({"query": "???"}, None),
+    ({"query": "क" * 1001}, None),
+    ({"query": "धान", "top_k": 0}, None),
+    ({"query": "धान", "top_k": 21}, None),
+    ({"query": "धान", "category": "fertilizer"}, None),
+    ({"query": "धान", "method": "bm25"}, None),
+    ({"query": "धान"}, {"method": "bm25"}),   # bad ?method= override
+])
+def test_invalid_search_requests_are_422(body, params):
+    r = client.post(f"{P}/retrieval/search", json=body, params=params)
+    assert r.status_code == 422, r.text
+    assert isinstance(r.json()["detail"], list)
+
+
+def test_metrics_accepts_a_missing_body():
+    r = client.post(f"{P}/retrieval/metrics")
+    assert r.status_code == 200 and r.json()["mock"] is True

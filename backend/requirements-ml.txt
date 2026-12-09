@@ -1,8 +1,6 @@
-numpy>=1.26
-pandas>=2.1
-scikit-learn>=1.4
-gensim>=4.3
-sklearn-crfsuite>=0.3.6
+# Full ML extras: the lite set plus the transformer stack (LSTM LM, MuRIL NER/intent,
+# multilingual-e5 + FAISS retrieval, cross-encoder reranker, embedding summarizer).
+-r requirements-lite.txt
 torch>=2.2
 transformers>=4.40
 sentencepiece>=0.2

@@ -1,7 +1,9 @@
+from typing import Optional
+
 from fastapi import APIRouter
 
 import mock.intent as mock_intent
-from app.deps import dispatch
+from app.deps import body_or_default, dispatch
 from app.nlp import intent as real_intent
 from app.schemas.intent import IntentMetricsRequest, IntentMetricsResponse, IntentRequest, IntentResponse
 
@@ -14,5 +16,6 @@ def predict(req: IntentRequest):
 
 
 @router.post("/metrics", response_model=IntentMetricsResponse)
-def metrics(req: IntentMetricsRequest):
+def metrics(req: Optional[IntentMetricsRequest] = None):
+    req = body_or_default(req, IntentMetricsRequest)
     return dispatch("intent", mock_intent.metrics, req, real_fn=real_intent.metrics)

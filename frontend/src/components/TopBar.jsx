@@ -11,7 +11,7 @@ export default function TopBar({ onMenu }) {
   const Icon = page.icon;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
+    <header className="print-hidden sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center gap-3 px-4 md:px-8">
         <button type="button" onClick={onMenu} className="btn-ghost -ml-1 p-2 md:hidden" aria-label={t("nav.menu")}>
           <Menu size={20} />

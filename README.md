@@ -1,191 +1,311 @@
 # Kisan Sahayak (किसान सहायक)
 
-Hindi agricultural advisory NLP system: FastAPI backend + React dashboard.
+A Hindi agricultural advisory assistant: a farmer asks a question in Hindi, Hinglish or code-mixed Hindi
+("टमाटर की पत्तियों पर काले धब्बे आ गए हैं, क्या करूँ?") and gets a short Hindi answer with its source, the
+entities it recognised, follow-up suggestions and a pesticide safety note. A nine-page React dashboard shows every
+NLP stage behind that answer: corpus analysis, embeddings, language models, NER, intent, retrieval, the chatbot,
+mandi/scheme/summarizer services and an evaluation report.
 
-## Quick start (Linux/macOS)
-
-    make dirs setup
-    make test
-    make dev          # backend :8000, frontend :5173
-
-Windows (PowerShell): run `scripts/run_backend.ps1` and `scripts/run_frontend.ps1` in two terminals.
-
-- Dashboard: http://localhost:5173
-- Swagger:   http://127.0.0.1:8000/docs
-- API spec:  docs/API.md
-
-## Corpus pipeline
-
-Module 3 collects and cleans Hindi agricultural text. The tracked sample corpus in
-`data/samples/` lets the pipeline run immediately:
-
-```bash
-python -m scripts.corpus build
+```
+query ─► normalize/tokenize ─► intent (TF-IDF+LR | MuRIL) ─► NER (CRF | MuRIL, gazetteer fallback)
+      ─► route ─┬─ disease/weather/general ─► retrieval (TF-IDF | e5+FAISS | +cross-encoder) ─► TextRank
+                ├─ price  ─► mandi prices (data.gov.in ─► cache ─► sample CSV)
+                └─ scheme ─► scheme search
+      ─► Hindi reply + sources + entities + follow-ups + safety note   (low confidence ─► "ask your KVK")
 ```
 
-This writes `data/raw/ingested.jsonl`, `data/cleaned/docs.jsonl`,
-`data/cleaned/stats.json` and an English-fragment audit. Set
-`USE_MOCK_CORPUS=false` to serve the generated statistics through
-`POST /api/v1/corpus/stats`; without `stats.json` real mode returns 503 with
-`CORPUS_NOT_BUILT`.
+Stack: FastAPI + pydantic v2 (Python 3.10+), React 18 + Vite + Tailwind + Recharts (Node 18+), scikit-learn,
+gensim, sklearn-crfsuite, PyTorch + transformers + FAISS (optional).
 
-Supported inputs are PDF (`pdftotext`), HTML, TXT and KCC-style CSV. Source
-collection links, metadata rules and the cleaning/statistics schema are in
-[`scripts/corpus/README.md`](scripts/corpus/README.md).
+> **Not agronomic advice.** The tracked corpus, Q&A seed and scheme summaries are small, hand-written or
+> illustrative. Mock responses are labelled "(नमूना)", sample mandi prices are labelled `data_mode: sample`.
 
-## Corpus dashboard
+---
 
-The `/corpus` page (Module 4) shows corpus size, vocabulary/TTR, a log-log Zipf
-chart, coverage at 10/25/50/90/95% of tokens, sentence and word length
-distributions, a token-script donut and a searchable vocabulary table. An
-Observations panel turns the numbers into plain-language findings, including
-unit-heavy text, code-mixing and dosage numbers that inflate the vocabulary.
+## Contents
 
-- **Analyse a new file**: upload a `.txt` or `.md` file (2 MB max). The page calls
-  `POST /api/v1/corpus/analyze`, which always runs the real pipeline and refreshes
-  every chart. Use "Back to corpus" to return to the generated snapshot.
-- **Compare corpora**: upload another corpus `stats.json` (for example general
-  news text) to get a side-by-side delta table and a comparison finding.
-- **Export**: "Export charts as PNG" builds one white report image with the title,
-  date and every chart, and downloads it as `kisan-corpus-charts-YYYY-MM-DD.png`.
+1. [Quick start with Docker](#1-quick-start-with-docker)
+2. [Local setup](#2-local-setup)
+3. [Data and model downloads](#3-data-and-model-downloads)
+4. [Training commands](#4-training-commands)
+5. [Configuration](#5-configuration)
+6. [Demo](#6-demo)
+7. [Tests and checks](#7-tests-and-checks)
+8. [API conventions](#8-api-conventions)
+9. [Screenshots checklist](#9-screenshots-checklist)
+10. [Modules](#10-modules)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Project layout](#12-project-layout)
 
-The upload and export work in mock mode too; the comparison file is parsed in the
-browser and never uploaded to the server.
+---
 
-## Embedding models
+## 1. Quick start with Docker
 
-Module 5 trains FastText and Word2Vec on the cleaned corpus. Install the ML extras,
-build the corpus, then train:
+Needs Docker Desktop (or Docker Engine + Compose v2.24+). From the repository root:
 
 ```bash
-pip install -r backend/requirements-ml.txt
-python -m scripts.corpus build
-python -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30
+docker compose up -d --build        # dashboard http://localhost:8080, API docs http://localhost:8000/docs
+make docker-train-lite              # or the docker compose run command below; ~1 minute on a laptop CPU
+docker compose restart backend      # optional: re-run the startup warm-up on the new models
+python scripts/demo_check.py --base http://localhost:8080/api/v1
 ```
 
-The script writes `models/word2vec.model`, `models/fasttext.model` and
-`models/embeddings_meta.json`. Set `USE_MOCK_EMBEDDINGS=false` to serve them through
-`/api/v1/embeddings/neighbors`, `/analogy`, `/project` and `/compare`. The `/embeddings`
-page compares both models side by side, plots a PCA/t-SNE map coloured by crop, disease,
-pesticide or other, and includes a preset check that टमाटर should sit near other crops.
-
-The tracked sample corpus is tiny (10 docs, 61 sentences, 689 tokens), so the API returns
-a `corpus.warning` and the UI shows it. Neighbours are illustrative until more Hindi text is
-added and the models are retrained. See [`scripts/embeddings/README.md`](scripts/embeddings/README.md).
-
-## Language models
-
-Module 6 trains unigram-to-4-gram models (interpolated Kneser-Ney, written from scratch in
-`backend/app/nlp/ngram.py`; `--smoothing addk` switches to add-k) and a small PyTorch LSTM on the same
-80/10/10 sentence split and shared vocabulary, so all five perplexities are comparable:
+Without `make` (e.g. plain Windows), train with:
 
 ```bash
-python -m scripts.lm                      # or: make lm
-python -m scripts.lm --no-neural          # n-grams only (no PyTorch needed)
+docker compose run --rm -w /app backend sh -c "python -m scripts.corpus build && python -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30 && python -m scripts.lm --no-neural && python -m scripts.ner silver && python -m scripts.ner train --no-transformer --annotations data/annotated/silver/ner_annotations.jsonl && python -m scripts.intent --no-transformer && python -m scripts.retrieval --lexical-only"
 ```
 
-Artifacts go to `models/lm/`. Set `USE_MOCK_LM=false` to serve `/lm/perplexity`, `/lm/generate` and
-`/lm/score`. The `/language-models` page shows the train/val/test perplexity chart, LSTM loss curves, a
-next-word predictor with top-5 probability bars and a sentence scorer that colours each token by its
-log-probability.
+What you get:
 
-## NER studio
+| Service | Image | Port | Notes |
+| --- | --- | --- | --- |
+| `frontend` | nginx serving the Vite build (~75 MB) | 8080 | proxies `/api`, `/docs` to the backend, so the browser sees one origin |
+| `backend` | `python:3.11-slim` + uvicorn (~740 MB lite) | 8000 | runs as uid 1000, healthcheck on `/api/v1/health` |
 
-Module 7 has three parts on the `/ner` page:
+- `./data` and `./models` are mounted into the backend, so artifacts trained in the container appear on the host
+  and vice versa. A named volume `hf-cache` keeps Hugging Face downloads between rebuilds.
+- Compose defaults to **real mode** (`USE_MOCK=false`) with `WARM_MODELS=true`. Modules without artifacts return a
+  503 with the command that builds them, and the chat degrades (MuRIL → TF-IDF, CRF → gazetteer, dense → TF-IDF)
+  instead of failing. Set `USE_MOCK=true docker compose up -d` for a dashboard that works with no training at all.
+- Image size is chosen with the `ML` build argument:
 
-1. **Annotate**: drag over tokens of a corpus sentence and press 1-8 to label it (CROP, DISEASE, SYMPTOM,
-   PART, PESTICIDE, FERTILIZER, LOCATION, DOSAGE). Drafts are kept in the browser; "Save" writes
-   `data/annotated/ner_annotations.jsonl` plus `ner_bio.jsonl` and `ner.conll`. JSON export/import is
-   available for backups.
-2. **Train** both models on the saved annotations:
+  | `ML=` | Adds | Serves for real |
+  | --- | --- | --- |
+  | `none` | FastAPI only | mock mode, `/corpus/analyze`, NER annotation tool |
+  | `lite` (default) | numpy, scikit-learn, gensim, sklearn-crfsuite | everything on the TF-IDF / CRF / n-gram / Word2Vec path, incl. the full chat |
+  | `full` | CPU-only PyTorch, transformers, sentencepiece, faiss-cpu (~2.5 GB) | + LSTM LM, MuRIL NER/intent, e5 + FAISS, reranker, embedding summarizer |
 
-   ```bash
-   python -m scripts.ner train                       # CRF + MuRIL (or: make ner)
-   python -m scripts.ner train --no-transformer      # CRF only
-   python -m scripts.ner silver                      # gazetteer pre-labels for a pipeline smoke test
-   python -m scripts.ner train --annotations data/annotated/silver/ner_annotations.jsonl
-   ```
+  ```bash
+  ML=full docker compose up -d --build
+  # then train with the "Full" commands from section 4, e.g.:
+  docker compose run --rm -w /app backend python -m scripts.retrieval
+  ```
+- On Linux, if the container cannot write `./models`, run `sudo chown -R 1000:1000 data models` once.
 
-   The transformer downloads `google/muril-base-cased` (~950 MB) on first use; `--transformer-model
-   ai4bharat/indic-bert` is an alternative.
-3. **Try NER / Metrics**: set `USE_MOCK_NER=false` to highlight entities from either model, compare them
-   side by side, and view per-label P/R/F1 plus the confusion matrix.
+## 2. Local setup
 
-The seed gazetteer is `data/gazetteer/agri_gazetteer.tsv` (tab-separated `term<TAB>LABEL`).
-Silver labels are only for testing the pipeline: the CRF also uses the gazetteer as a feature, so its
-silver scores are inflated.
+Prerequisites: Python 3.10+ (3.11-3.13 tested), Node 18+ (20 recommended), optionally `make` and Poppler's
+`pdftotext` (only for PDF ingestion).
 
-## Intent classifier
-
-Module 8 classifies a query as `disease | price | scheme | weather | general`. The seed dataset is
-`data/intents/intent_seed.tsv` (200 queries: Devanagari, Hinglish and code-mixed; `intent<TAB>style<TAB>query`).
+**Linux / macOS**
 
 ```bash
-python -m scripts.intent                       # TF-IDF + LR baseline and MuRIL (or: make intent)
-python -m scripts.intent --no-transformer      # baseline only
+make dirs setup            # backend/.venv with the core API + frontend/node_modules
+make setup-lite            # optional: scikit-learn, gensim, crfsuite (needed for real mode)
+make setup-ml              # optional: + torch, transformers, faiss (large)
+make test
+make dev                   # backend http://127.0.0.1:8000, dashboard http://localhost:5173
 ```
 
-Set `USE_MOCK_INTENT=false` to serve `/intent/predict` (probabilities for all five classes) and
-`/intent/metrics`. The `/intent` page has the query box, a probability chart, a model table (accuracy,
-macro-F1, per-script accuracy), the confusion matrix and the list of misclassified test queries. The seed
-queries are hand-written, so treat the scores as a pipeline check, not as production accuracy.
+**Windows (PowerShell)**, two terminals:
 
-## Retrieval QA
+```powershell
+.\scripts\run_backend.ps1          # creates backend\.venv, installs requirements.txt, starts uvicorn :8000
+.\scripts\run_frontend.ps1         # npm install (first run) + Vite :5173
+# optional ML extras:
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-lite.txt
+```
 
-Module 9 answers a query from a knowledge base of advisory lines, KCC-style rows and a 105-entry hand-written
-Q&A seed (`data/retrieval/kcc_seed.jsonl`), with three retrievers behind one interface: TF-IDF (word + char
-n-grams), multilingual-e5-small with a FAISS index, and a cross-encoder that reranks the embedding top-10.
+Training scripts run from the **repository root** (`python -m scripts.<module>`); uvicorn and pytest run from
+`backend/`. Copy `.env.example` to `.env` to change settings (section 5).
+
+## 3. Data and model downloads
+
+Nothing has to be downloaded to run the demo on the lite path. What is in the repository and what is fetched:
+
+| What | Where | Tracked? | How to get it |
+| --- | --- | --- | --- |
+| Sample Hindi corpus (10 docs: KVK, ICAR, Agmarknet CSV, PIB HTML, Wikipedia) | `data/samples/` | yes | included |
+| Gazetteer, ~330 terms | `data/gazetteer/agri_gazetteer.tsv` | yes | included |
+| Intent seed, 200 queries | `data/intents/intent_seed.tsv` | yes | included |
+| KCC-style Q&A seed (105) + 52 retrieval eval questions | `data/retrieval/` | yes | included (hand-written, not real KCC data) |
+| Schemes (9) and sample mandi prices | `data/schemes/`, `data/mandi/sample_prices.csv` | yes | included (illustrative) |
+| Cleaned corpus, stats, KB | `data/cleaned/` | no | `python -m scripts.corpus build`, `python -m scripts.retrieval` |
+| Trained models | `models/` | no | section 4 |
+| `google/muril-base-cased` (~950 MB) | HF cache | no | downloaded by `scripts.ner` / `scripts.intent` (full path) |
+| `intfloat/multilingual-e5-small` (~470 MB) | HF cache | no | downloaded by `scripts.retrieval` |
+| `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (~470 MB) | HF cache | no | downloaded by `scripts.retrieval` |
+| Live mandi prices | data.gov.in (Agmarknet) | no | free API key → `DATA_GOV_API_KEY` in `.env` |
+
+**Your own corpus.** Put files under `data/raw-input/<SOURCE>/...` (PDF, HTML, TXT or KCC-style CSV; the first
+directory name becomes the source label) and run `python -m scripts.corpus build --input data/raw-input`. Source
+links, licensing notes and metadata rules are in [`scripts/corpus/README.md`](scripts/corpus/README.md). Rebuild the
+downstream models afterwards.
+
+**Pre-downloading transformer models** (do this on good Wi-Fi before a demo, then run offline):
 
 ```bash
-python -m scripts.retrieval                    # build the KB + index and evaluate (or: make retrieval)
-python -m scripts.retrieval --lexical-only     # TF-IDF only, no model downloads
+python -c "from huggingface_hub import snapshot_download as d; [d(m) for m in ['google/muril-base-cased','intfloat/multilingual-e5-small','cross-encoder/mmarco-mMiniLMv2-L12-H384-v1']]"
+export HF_HUB_OFFLINE=1     # PowerShell: $env:HF_HUB_OFFLINE = "1"
 ```
 
-Set `USE_MOCK_RETRIEVAL=false` to serve `/retrieval/search?method=tfidf|embedding|transformer` and
-`/retrieval/metrics`. The `/retrieval` page shows the three methods side by side with matched words
-highlighted, then a metrics table (Recall@1/3/5, MRR, latency), a bar chart and failure cases from the
-52-question evaluation set in `data/retrieval/eval_questions.jsonl`. The seed and the questions were written
-by the project team, so the scores are a pipeline check, not production accuracy.
+## 4. Training commands
 
-## Chatbot, mandi prices, schemes, summarizer
+All commands run from the repository root and write to `data/` and `models/` (both git-ignored). Each module's API
+reads its artifacts at request time and picks up a retrain without a restart (files are cached by mtime).
 
-Modules 10 and 11 need the Module 7-9 models (`python -m scripts.ner`, `scripts.intent`, `scripts.retrieval`).
-Set `USE_MOCK=false` (or `USE_MOCK_CHAT/MANDI/SCHEMES/SUMMARIZE=false`) to use the real implementations.
+| Step | Lite (scikit-learn only) | Full (adds transformers) | Time (CPU) | Output |
+| --- | --- | --- | --- | --- |
+| Corpus | `python -m scripts.corpus build` | same | seconds | `data/cleaned/{docs.jsonl,stats.json}` |
+| Embeddings | `python -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30` | same | seconds | `models/{word2vec,fasttext}.model` |
+| Language models | `python -m scripts.lm --no-neural` | `python -m scripts.lm` | s / ~1 min | `models/lm/` |
+| NER labels | `python -m scripts.ner silver` (or annotate on `/ner`) | same | seconds | `data/annotated/` |
+| NER models | `python -m scripts.ner train --no-transformer --annotations data/annotated/silver/ner_annotations.jsonl` | drop `--no-transformer` | s / ~5 min | `models/ner/` |
+| Intent | `python -m scripts.intent --no-transformer` | `python -m scripts.intent` | s / ~8 min | `models/intent/` |
+| Retrieval | `python -m scripts.retrieval --lexical-only` | `python -m scripts.retrieval` | s / ~2 min | `data/cleaned/kb.jsonl`, `models/retrieval/` |
 
-- `/chat` normalizes the message, classifies intent, tags entities, then routes: disease / weather / general to
-  retrieval, price to the mandi module, scheme to scheme search. The reply is a 3-4 line Hindi extract of the top
-  advisory. Below a confidence of 0.5 it answers "मुझे पक्का नहीं पता, कृपया अपने नजदीकी KVK से संपर्क करें". The
-  pesticide-dosage safety note is always appended. The first request is slow because the models load lazily.
-- The chat page has voice input (browser Web Speech API, hi-IN; Chrome sends the audio to Google, Firefox has no
-  support) and read-aloud via `speechSynthesis`. `frontend/src/hooks/useSpeech.js` explains how to swap in Whisper
-  or AI4Bharat later.
-- `/services` has three tabs. **Mandi** reads data.gov.in (Agmarknet) when `DATA_GOV_API_KEY` is set in `.env`, else
-  `data/mandi/cache.csv` (grown by earlier live fetches), else `data/mandi/sample_prices.csv`, whose numbers are
-  illustrative. Every response carries `data_mode` so sample data is never shown as real. **Schemes** searches
-  `data/schemes/schemes.jsonl` (PM-KISAN, PMFBY, KCC, PM-KUSUM, Soil Health Card, PMKSY, SMAM, PKVY, PM-KMY).
-  **Summarizer** is extractive TextRank (word TF-IDF graph, or sentence-encoder graph with `method=embedding`).
-- The scheme text is a summary written from public descriptions. Verify amounts, helplines and links against the
-  official portals before relying on them.
+Shortcuts: `make train-lite`, `make train-full`, `make docker-train-lite`. Useful flags: `--smoothing addk` (LM),
+`--transformer-model ai4bharat/indic-bert` (NER/intent), `--encoder` / `--reranker` (retrieval). Each script prints
+its metrics and a warning about the small, hand-written data.
 
-## Mock mode
+Reference numbers on the tracked data (lite): intent TF-IDF accuracy 0.750 (5-fold CV 0.760 ± 0.066); retrieval
+TF-IDF Recall@1 0.615, MRR 0.692; 4-gram test perplexity 10.78; NER CRF F1 1.00 on silver labels (circular, see
+the warning). Full-path numbers are in `PROJECT_STATE.md`.
 
-`USE_MOCK=true` (default) serves realistic Hindi sample responses from `backend/mock/`.
-Set `USE_MOCK_<MODULE>=false` to switch one module to its real implementation
-(returns 501 until that module is built). Mock content is illustrative, not agronomic advice.
+## 5. Configuration
 
-## Layout
+Settings come from environment variables or the repo-root `.env` (see `.env.example`).
 
-- `backend/app`   FastAPI app, schemas (contracts), routers, shared Hindi text utils
-- `backend/mock`  mock responders, one per endpoint
-- `frontend`      Vite + React + Tailwind dashboard (9 pages)
-- `scripts/corpus` Hindi ingestion, encoding repair, cleaning and statistics pipeline
-- `scripts/embeddings` FastText/Word2Vec training and metadata writer
-- `scripts/lm`    n-gram + LSTM language-model training
-- `scripts/ner`   silver labelling and CRF/transformer NER training
-- `scripts/intent` TF-IDF + transformer intent training
-- `scripts/retrieval` knowledge-base build, FAISS index and retrieval evaluation
-- `data/intents` tracked intent seed dataset
-- `data/retrieval` tracked KCC-style seed Q&A and the retrieval evaluation questions
-- `data/gazetteer` tracked Hindi crop/disease/pesticide gazetteer
-- `data/samples`  tracked tiny Hindi corpus; `data/raw`, `data/cleaned` are git-ignored
-- `models/`       trained artifacts (git-ignored)
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `USE_MOCK` | `true` locally, `false` in compose | serve `backend/mock/` responses for every module |
+| `USE_MOCK_<MODULE>` | unset | per-module override: CORPUS, EMBEDDINGS, LM, NER, INTENT, RETRIEVAL, CHAT, MANDI, SCHEMES, SUMMARIZE, EVALUATION |
+| `WARM_MODELS` | `false` locally, `true` in compose | answer the demo query once at startup so the first user request is fast |
+| `DATA_GOV_API_KEY` | unset | live Agmarknet prices; without it the mandi module serves cache/sample data and says so |
+| `MAX_REQUEST_BYTES` | `8388608` | larger bodies get `413 REQUEST_TOO_LARGE` |
+| `CORS_ORIGINS` | `http://localhost:5173,...` | comma-separated origins for a separately hosted frontend |
+| `DATA_DIR`, `MODEL_DIR` | `./data`, `./models` | artifact locations |
+| `LOG_LEVEL` | `INFO` | level of the app's `kisan.*` loggers |
+| `VITE_API_BASE` (frontend) | `/api/v1` | API base URL baked into the build; the Vite dev server proxies `/api` to :8000 |
+
+## 6. Demo
+
+- **Script for the judges:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), a 2-minute walkthrough built around the
+  tomato-leaf query, with a pre-flight checklist and backup plans.
+- **Pre-flight:** `python scripts/demo_check.py` (or `--base http://localhost:8080/api/v1` for Docker) calls the
+  running API with the demo flow and prints PASS/FAIL for route, intent, entities, source, safety note, latency,
+  mandi and evaluation. Exit code 0 means ready.
+- **No training at all?** `USE_MOCK=true` gives every page realistic, clearly labelled sample data.
+
+## 7. Tests and checks
+
+```bash
+cd backend && python -m pytest -q        # 318 passed, 17 skipped (skips need gensim/torch/crfsuite/faiss), 1 xfail
+cd frontend && npm run typecheck && npm run build
+```
+
+Tests never need a download or a trained model: they train tiny models in temp dirs and stub the transformers.
+Coverage highlights: `test_tokenization.py` and `test_segmentation.py` (Hindi normalization, abbreviations,
+decimals, code-mixing, offsets, no characters lost), `test_intent.py` and `test_retrieval.py` (training, the demo
+query, script styles, validation, ranking invariants, the Hinglish fallback safety property),
+`test_api_errors.py` (error envelope, 413, 500 handling, input hygiene, warm-up), `test_api_contracts.py` (every
+endpoint in mock mode). The one `xfail` is the open URL-tokenization TODO; it flips to a failure once fixed.
+
+## 8. API conventions
+
+Base URL `/api/v1`; interactive docs at `/docs`; full contract in [`docs/API.md`](docs/API.md).
+
+- All endpoints are `POST` JSON except `GET /health` and `GET /mandi/options`. Endpoints whose fields are all
+  optional (`/corpus/stats`, `/lm/perplexity`, `/*/metrics`, `/ner/sentences`, `/ner/annotations`,
+  `/evaluation/summary`) also accept an empty body.
+- Every response carries `"mock": true|false`.
+- Free-text fields are whitespace-stripped, have control/zero-width/bidi characters removed and must contain at
+  least one letter or digit; otherwise the request is rejected with 422 before any model runs.
+- Errors:
+  - `422` request validation: `{"detail": [{"loc": ["body","text"], "msg": "...", "type": "..."}]}`
+  - every other error: `{"detail": {"code": "UPPER_SNAKE", "message": "...", ...}}`, e.g. `404 MANDI_CROP_UNKNOWN`,
+    `422 INVALID_INPUT`, `413 REQUEST_TOO_LARGE`, `503 INTENT_NOT_TRAINED`, `501 NOT_IMPLEMENTED`,
+    `500 INTERNAL_ERROR` (details only in the server log).
+  - The frontend's `ApiError` exposes `status`, `code` and `message`.
+
+## 9. Screenshots checklist
+
+Capture these for the report/slides (1440 px wide, light theme unless noted; Hindi UI first, then English via the
+top-bar toggle). Use real mode after `make train-lite` so numbers are measured, and make sure no mock badge is
+visible unless the shot is meant to show mock mode.
+
+- [ ] **Chat, demo query**: the tomato-leaf answer with entity chips (टमाटर / पत्तियों / काले धब्बे), KVK source badge,
+      safety note and follow-up chips.
+- [ ] **Chat, "How I got this answer" expanded**: route, intent + answer confidence bars with the 0.5 threshold, the
+      retrieved passages with highlighted words, the pipeline trace with per-stage latency.
+- [ ] **Chat, fallback**: an off-topic or Hinglish question showing the "please contact your KVK" reply.
+- [ ] **Services → Mandi** opened from the "टमाटर का मंडी भाव देखें" chip: `data_mode` banner, min/max/modal tiles,
+      trend chart.
+- [ ] **Services → Schemes**: PMFBY card for "फसल बीमा"; **Summarizer**: length bars and sentence scores.
+- [ ] **Corpus**: stat tiles, Zipf chart, coverage chart and the Observations panel.
+- [ ] **Embeddings**: dual neighbour tables for टमाटर and the PCA scatter (keep the small-corpus warning visible).
+- [ ] **Language models**: perplexity bars and the token heatmap for one sentence.
+- [ ] **NER**: annotation tool mid-selection; Try NER with the CRF highlight; metrics with the silver-label warning.
+- [ ] **Intent**: probability chart for a code-mixed query; confusion matrix.
+- [ ] **Retrieval**: three method columns for the demo query; Recall/MRR table.
+- [ ] **Evaluation report**: headline tiles, findings, coverage scorecard, limitations/ethics cards; the exported PDF.
+- [ ] **Mobile (390 px)** chat page and **dark mode** evaluation page.
+- [ ] **Swagger** `/docs` and a terminal with `pytest` passing and `demo_check.py` printing READY.
+- [ ] **Docker**: `docker compose ps` with both services healthy.
+
+## 10. Modules
+
+| # | Page | Backend | Real implementation |
+| --- | --- | --- | --- |
+| 3-4 | `/corpus` | `/corpus/stats`, `/corpus/analyze` | ingestion, encoding repair, cleaning, stats; upload analysis, comparison, PNG export |
+| 5 | `/embeddings` | `/embeddings/*` | gensim Word2Vec + FastText (subword OOV), PCA/t-SNE map |
+| 6 | `/language-models` | `/lm/*` | from-scratch Kneser-Ney 1-4-grams + PyTorch LSTM on one split/vocabulary |
+| 7 | `/ner` | `/ner/*` | annotation tool (spans → BIO/CoNLL), CRF and MuRIL, per-label P/R/F1 + confusion |
+| 8 | `/intent` | `/intent/*` | TF-IDF (word + char) + LR and fine-tuned MuRIL, 5 classes |
+| 9 | `/retrieval` | `/retrieval/*` | TF-IDF, e5-small + FAISS, cross-encoder rerank; Recall@k/MRR/latency |
+| 10 | `/chat` | `/chat` | orchestration, confidence gating, KVK fallback, voice in/out (Web Speech API) |
+| 11 | `/services` | `/mandi/*`, `/schemes/search`, `/summarize` | data.gov.in → cache → sample prices; scheme search; TextRank |
+| 12 | `/evaluation` | `/evaluation/summary` | report built from every module's artifacts; Markdown/PDF export |
+| 13 | n/a | all | API consistency, validation, error handling, tests, Docker, demo tooling |
+
+Module-level notes:
+
+- **Corpus**: the `/corpus` dashboard uploads `.txt`/`.md` (2 MB max) to `/corpus/analyze`, which always runs the real
+  pipeline, and compares against another `stats.json` in the browser.
+- **Embeddings / LM**: the tracked corpus has 689 tokens, so neighbours and perplexities are illustrative; the API
+  returns `corpus.warning` and the UI shows it.
+- **NER**: silver labels come from the gazetteer, which the CRF also uses as a feature, so silver scores are inflated.
+  No LOCATION examples exist yet (the CRF tags पंजाब as CROP).
+- **Intent / retrieval**: seed data is hand-written by the team; treat scores as pipeline checks. TF-IDF has
+  Recall@1 = 0 on Hinglish questions; the dense retriever helps (0.25).
+- **Chat**: answers are extracted sentences (TextRank), not generated text. Below confidence 0.5 the bot says
+  "मुझे पक्का नहीं पता, कृपया अपने नजदीकी KVK से संपर्क करें". The pesticide safety note is always appended. Voice input
+  uses the browser's Web Speech API (Chrome sends audio to Google; Firefox has no support).
+- **Mandi / schemes**: every mandi response states `data_mode` (`live | cache | sample | mock`). Scheme facts were
+  written from public descriptions; verify against the official portals.
+- **Evaluation**: missing artifacts produce a 200 partial report with rebuild commands.
+
+## 11. Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Chat always answers "कृपया अपने नजदीकी KVK से संपर्क करें" | intent/retrieval artifacts missing in real mode: run section 4 (lite), then `demo_check.py` |
+| `503 *_NOT_TRAINED` / `*_NOT_BUILT` | run the command in the error message; nothing needs restarting |
+| `503 *_DEPENDENCY_MISSING` | install `backend/requirements-lite.txt` or `-ml.txt`, or build with `ML=full` |
+| First chat answer takes 20-30 s | transformer models load lazily: set `WARM_MODELS=true` (default in compose) |
+| Retrieval download fails with `HF_HUB_OFFLINE=1` set | unset it for the first run, then re-enable |
+| `RETRIEVAL_INVALID` | the KB changed after the index was built: rerun `python -m scripts.retrieval` |
+| Port 8000 busy | `uvicorn app.main:app --port 8001` and start Vite with `VITE_API_BASE=http://127.0.0.1:8001/api/v1` |
+| Docker build times out on pip | network issue; the Dockerfile already retries; rerun `docker compose build` |
+| Garbled Hindi in a Windows terminal | `$env:PYTHONIOENCODING = "utf-8"` or `chcp 65001` |
+
+## 12. Project layout
+
+```
+backend/app/            FastAPI app: config, deps (mock/real dispatch + error mapping), errors, main
+backend/app/schemas/    request/response contracts (one file per module; common.py has the text validators)
+backend/app/routers/    one router per module
+backend/app/nlp/        real implementations; hindi_text.py is the shared normalizer/tokenizer/segmenter
+backend/mock/           mock responders that build the same schemas
+backend/tests/          pytest suite
+backend/Dockerfile      API image (ML=none|lite|full)
+frontend/               Vite + React dashboard; src/api/{client,types}.ts mirror the schemas
+frontend/Dockerfile     nginx image; frontend/nginx.conf proxies /api to the backend
+scripts/<module>/       training/build CLIs (python -m scripts.<module>)
+scripts/demo_check.py   pre-demo API check
+data/                   tracked seeds/samples + generated corpus artifacts (git-ignored parts)
+models/                 trained artifacts (git-ignored)
+docs/API.md             API contract; docs/DEMO_SCRIPT.md judges' walkthrough
+PROJECT_STATE.md        design decisions, verification log, open TODOs
+```

@@ -7,7 +7,7 @@ from app.schemas.common import IntentLabel
 
 class CorpusStatsRequest(BaseModel):
     category: Optional[IntentLabel] = Field(None, description="Restrict to one document category")
-    source: Optional[str] = Field(None, description="Restrict to one source, e.g. KVK, ICAR")
+    source: Optional[str] = Field(None, max_length=100, description="Restrict to one source, e.g. KVK, ICAR")
     top_n: int = Field(20, ge=1, le=200)
     remove_stopwords: bool = False
     ngram: int = Field(2, ge=2, le=3)

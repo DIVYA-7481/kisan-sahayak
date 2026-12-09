@@ -467,12 +467,14 @@ export interface SentencesResponse {
   target_max: number;
   offset: number;
   sentences: CorpusSentence[];
+  mock: boolean;
 }
 
 export interface AnnotationsResponse {
   total: number;
   annotations: SentenceAnnotation[];
   label_counts: Record<string, number>;
+  mock: boolean;
 }
 
 export interface SaveAnnotationsRequest {
@@ -485,6 +487,7 @@ export interface SaveAnnotationsResponse {
   total: number;
   label_counts: Record<string, number>;
   files: Record<string, string>;
+  mock: boolean;
 }
 
 export interface IntentRequest {
@@ -705,6 +708,7 @@ export interface MandiOptionsResponse {
   crops: MandiOption[];
   states: MandiOption[];
   live_enabled: boolean;
+  mock: boolean;
 }
 
 export interface PricePoint {
@@ -824,6 +828,255 @@ export interface ErrorExample {
   note_en: string;
 }
 
+export type ReportStatus = "ok" | "partial" | "missing" | "error";
+export type SanityStatus = "pass" | "warn" | "fail" | "skip";
+export type FindingTone = "positive" | "neutral" | "warning" | "critical";
+export type LimitationCategory =
+  | "wrong_advice"
+  | "data_bias"
+  | "small_data"
+  | "measurement"
+  | "coverage"
+  | "privacy";
+export type LimitationSeverity = "high" | "medium" | "low";
+
+export interface ReportModule {
+  key: "corpus" | "embeddings" | "lm" | "ner" | "intent" | "retrieval";
+  label_hi: string;
+  label_en: string;
+  status: ReportStatus;
+  source?: string | null;
+  generated_at?: string | null;
+  note_hi?: string | null;
+  note_en?: string | null;
+}
+
+export interface CountItem {
+  item: string;
+  count: number;
+}
+
+export interface CorpusReport {
+  status: ReportStatus;
+  source?: string | null;
+  generated_at?: string | null;
+  warning?: string | null;
+  num_docs: number;
+  num_sentences: number;
+  num_tokens: number;
+  vocab_size: number;
+  hapax_count: number;
+  type_token_ratio: number;
+  avg_doc_len_tokens: number;
+  avg_sentence_len_tokens: number;
+  english_or_codemixed_pct: number;
+  numeric_token_pct: number;
+  category_counts: Record<string, number>;
+  source_counts: Record<string, number>;
+  script_share: Record<string, number>;
+  top_terms: CountItem[];
+}
+
+export interface EmbeddingModelInfo {
+  model: "fasttext" | "word2vec";
+  vocab_size: number;
+  dim: number;
+}
+
+export interface EmbeddingCheck {
+  key: string;
+  label_hi: string;
+  label_en: string;
+  status: SanityStatus;
+  detail_hi: string;
+  detail_en: string;
+}
+
+export interface EmbeddingNeighbour {
+  word: string;
+  category: string;
+  score: number;
+}
+
+export interface EmbeddingProbe {
+  model: "fasttext" | "word2vec";
+  word: string;
+  category: string;
+  hit_rate: number;
+  neighbours: EmbeddingNeighbour[];
+}
+
+export interface EmbeddingReport {
+  status: ReportStatus;
+  source?: string | null;
+  generated_at?: string | null;
+  warning?: string | null;
+  num_docs: number;
+  num_sentences: number;
+  num_tokens: number;
+  vocab_size: number;
+  models: EmbeddingModelInfo[];
+  checks: EmbeddingCheck[];
+  probes: EmbeddingProbe[];
+  probe_hit_rate?: number | null;
+}
+
+export interface LMModelRow {
+  model: string;
+  kind: "ngram" | "neural";
+  order?: number | null;
+  smoothing: string;
+  train_perplexity: number;
+  val_perplexity: number;
+  test_perplexity: number;
+  num_ngrams?: number | null;
+  num_params?: number | null;
+}
+
+export interface LMReport {
+  status: ReportStatus;
+  source?: string | null;
+  generated_at?: string | null;
+  warning?: string | null;
+  num_sentences: number;
+  train_sentences: number;
+  val_sentences: number;
+  test_sentences: number;
+  vocab_size: number;
+  test_oov_rate: number;
+  small_corpus: boolean;
+  models: LMModelRow[];
+  best_model?: string | null;
+  best_test_perplexity?: number | null;
+  best_epoch?: number | null;
+}
+
+export interface MicroScores {
+  precision: number;
+  recall: number;
+  f1: number;
+}
+
+export interface NerModelRow {
+  model: string;
+  model_name: string;
+  micro: MicroScores;
+  macro_f1: number;
+  token_accuracy: number;
+}
+
+export interface NerReport {
+  status: ReportStatus;
+  source?: string | null;
+  generated_at?: string | null;
+  warning?: string | null;
+  silver: boolean;
+  num_sentences: number;
+  train_sentences: number;
+  test_sentences: number;
+  num_entities: number;
+  test_entity_count: number;
+  label_counts: Record<string, number>;
+  models: NerModelRow[];
+  best_model?: string | null;
+  best_f1?: number | null;
+}
+
+export interface IntentClassRow {
+  label: string;
+  precision: number;
+  recall: number;
+  f1: number;
+  support: number;
+}
+
+export interface IntentModelRow {
+  model: string;
+  model_name: string;
+  accuracy: number;
+  macro_f1: number;
+  per_class: IntentClassRow[];
+  confusion?: ConfusionMatrix | null;
+  accuracy_by_style: Record<string, number>;
+  cv_accuracy?: number | null;
+  cv_std?: number | null;
+}
+
+export interface IntentReport {
+  status: ReportStatus;
+  source?: string | null;
+  generated_at?: string | null;
+  warning?: string | null;
+  num_examples: number;
+  train_examples: number;
+  test_examples: number;
+  label_counts: Record<string, number>;
+  style_counts: Record<string, number>;
+  models: IntentModelRow[];
+  best_model?: string | null;
+  best_accuracy?: number | null;
+}
+
+export interface RetrievalTypeRow {
+  type: string;
+  n: number;
+  recall_at_1: number;
+  recall_at_3: number;
+  recall_at_5: number;
+  mrr: number;
+}
+
+export interface RetrievalMethodRow {
+  method: "tfidf" | "embedding" | "transformer";
+  label: string;
+  recall_at_1: number;
+  recall_at_3: number;
+  recall_at_5: number;
+  mrr: number;
+  mean_ms: number;
+  p50_ms: number;
+  p95_ms: number;
+  by_type: Record<string, RetrievalTypeRow>;
+}
+
+export interface RetrievalReport {
+  status: ReportStatus;
+  source?: string | null;
+  generated_at?: string | null;
+  warning?: string | null;
+  num_entries: number;
+  by_origin: Record<string, number>;
+  by_category: Record<string, number>;
+  eval_questions: number;
+  eval_by_type: Record<string, number>;
+  encoder?: string | null;
+  reranker?: string | null;
+  index?: string | null;
+  methods: RetrievalMethodRow[];
+  method_errors: Record<string, string>;
+  best_method?: string | null;
+  best_mrr?: number | null;
+}
+
+export interface Finding {
+  id: string;
+  tone: FindingTone;
+  title_hi: string;
+  title_en: string;
+  body_hi: string;
+  body_en: string;
+}
+
+export interface Limitation {
+  key: string;
+  category: LimitationCategory;
+  severity: LimitationSeverity;
+  title_hi: string;
+  title_en: string;
+  body_hi: string;
+  body_en: string;
+}
+
 export interface EvaluationResponse {
   generated_at: string;
   datasets: EvalDataset[];
@@ -833,4 +1086,17 @@ export interface EvaluationResponse {
   summary_hi: string;
   summary_en: string;
   mock: boolean;
+  schema_version: number;
+  modules: ReportModule[];
+  available_modules: number;
+  missing_modules: string[];
+  module_errors: Record<string, string>;
+  corpus?: CorpusReport | null;
+  embeddings?: EmbeddingReport | null;
+  lm?: LMReport | null;
+  ner?: NerReport | null;
+  intent?: IntentReport | null;
+  retrieval?: RetrievalReport | null;
+  findings: Finding[];
+  limitations: Limitation[];
 }

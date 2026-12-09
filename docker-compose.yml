@@ -1,0 +1,41 @@
+# docker compose up --build        -> dashboard http://localhost:8080, API http://localhost:8000/docs
+# ML=full docker compose up --build  for the transformer stack (large image, model downloads on first use)
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        ML: ${ML:-lite}
+    image: kisan-sahayak-backend:${ML:-lite}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Real modules fall back gracefully (503 per module, partial evaluation report) when an artifact
+      # is missing, so real mode is a safe default once you have run the training commands.
+      USE_MOCK: ${USE_MOCK:-false}
+      WARM_MODELS: ${WARM_MODELS:-true}
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173
+    volumes:
+      # Host data/ and models/ so artifacts trained on the host (or with `docker compose run`) are served.
+      - ./data:/app/data
+      - ./models:/app/models
+      - hf-cache:/app/.cache/huggingface
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: frontend
+    image: kisan-sahayak-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  hf-cache:

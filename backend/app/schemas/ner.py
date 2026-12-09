@@ -147,6 +147,7 @@ class SentencesResponse(BaseModel):
     target_max: int = 500
     offset: int
     sentences: list[CorpusSentence]
+    mock: bool = False
 
 
 class AnnotationsRequest(BaseModel):
@@ -157,6 +158,7 @@ class AnnotationsResponse(BaseModel):
     total: int
     annotations: list[SentenceAnnotation]
     label_counts: dict[str, int]
+    mock: bool = False
 
 
 class SaveAnnotationsRequest(BaseModel):
@@ -169,3 +171,4 @@ class SaveAnnotationsResponse(BaseModel):
     total: int
     label_counts: dict[str, int]
     files: dict[str, str]
+    mock: bool = False

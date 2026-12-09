@@ -1,0 +1,7 @@
+# Lightweight ML extras: everything except the transformer stack.
+# Enough for real corpus stats, Word2Vec/FastText, n-gram LMs, CRF NER, TF-IDF intent/retrieval/schemes,
+# the extractive summarizer and the chat pipeline on its TF-IDF + CRF/gazetteer path.
+numpy>=1.26
+scikit-learn>=1.4
+gensim>=4.3
+sklearn-crfsuite>=0.3.6

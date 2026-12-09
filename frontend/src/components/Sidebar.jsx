@@ -59,7 +59,7 @@ export default function Sidebar({ collapsed, mobileOpen, onClose, onToggle }) {
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-surface/95 shadow-lift backdrop-blur transition-[width,transform] duration-200 md:sticky md:top-0 md:z-40 md:h-screen md:translate-x-0 md:shadow-none",
+        "print-hidden fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-surface/95 shadow-lift backdrop-blur transition-[width,transform] duration-200 md:sticky md:top-0 md:z-40 md:h-screen md:translate-x-0 md:shadow-none",
         mobileOpen ? "translate-x-0" : "-translate-x-full",
         collapsed ? "md:w-[84px]" : "md:w-72",
       )}

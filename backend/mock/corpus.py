@@ -76,7 +76,9 @@ def stats(req: CorpusStatsRequest) -> CorpusStatsResponse:
     r_src = 1.0
     if req.source:
         if req.source not in _SOURCE_COUNTS:
-            raise ResourceNotFound(f"Unknown source '{req.source}'. Available: {', '.join(_SOURCE_COUNTS)}")
+            raise ResourceNotFound(
+                f"Unknown source '{req.source}'. Available: {', '.join(_SOURCE_COUNTS)}", code="CORPUS_SOURCE_UNKNOWN"
+            )
         r_src = _SOURCE_COUNTS[req.source] / total
     ratio = r_cat * r_src
 

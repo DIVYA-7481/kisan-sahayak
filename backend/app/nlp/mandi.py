@@ -246,7 +246,9 @@ def _one_or(values: set[str], fallback: Optional[str]) -> Optional[str]:
 def price(req: MandiPriceRequest) -> MandiPriceResponse:
     crop = resolve_crop(req.crop)
     if crop is None:
-        raise ResourceNotFound(f"Crop '{req.crop}' has no mandi price mapping. Available: {', '.join(CROPS)}")
+        raise ResourceNotFound(
+            f"Crop '{req.crop}' has no mandi price mapping. Available: {', '.join(CROPS)}", code="MANDI_CROP_UNKNOWN"
+        )
     state = english_state(req.state) if req.state else None
     district = normalize(req.district) if req.district else None
     market = normalize(req.market) if req.market else None
@@ -272,7 +274,9 @@ def price(req: MandiPriceRequest) -> MandiPriceResponse:
         mode = "sample"
         note = note or "No cached rows matched this crop and region; showing the sample CSV."
     if not rows:
-        raise ResourceNotFound(f"No price data for '{req.crop}' with the given state/district/market.")
+        raise ResourceNotFound(
+            f"No price data for '{req.crop}' with the given state/district/market.", code="MANDI_NO_DATA"
+        )
 
     series = _daily(rows, req.days)
     first, last = series[0].modal_price, series[-1].modal_price

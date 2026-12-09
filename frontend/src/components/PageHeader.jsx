@@ -28,7 +28,7 @@ export default function PageHeader({ page, title, subtitle, actions, mock = true
           {subtitle && <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">{subtitle}</p>}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="print-hidden flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

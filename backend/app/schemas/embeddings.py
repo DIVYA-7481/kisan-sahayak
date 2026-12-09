@@ -1,12 +1,14 @@
-from typing import Annotated, Literal, Optional
+from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import ShortName
 
 EmbeddingModel = Literal["word2vec", "fasttext"]
 ProjectionMethod = Literal["pca", "tsne"]
 WordCategory = Literal["crop", "disease", "pesticide", "other"]
 
-WordText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+WordText = ShortName
 
 
 class EmbeddingCorpusInfo(BaseModel):

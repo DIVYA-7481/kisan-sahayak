@@ -44,7 +44,7 @@ export default function Layout() {
       {mobileOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[2px] md:hidden"
+          className="print-hidden fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[2px] md:hidden"
           onClick={() => setMobileOpen(false)}
           aria-label="Close navigation"
         />
@@ -60,7 +60,7 @@ export default function Layout() {
         <main className="mx-auto w-full max-w-[1500px] px-4 py-6 md:px-8 md:py-8">
           <Outlet />
         </main>
-        <footer className="mx-auto w-full max-w-[1500px] px-4 pb-8 text-center text-[11px] text-muted md:px-8">
+        <footer className="print-hidden mx-auto w-full max-w-[1500px] px-4 pb-8 text-center text-[11px] text-muted md:px-8">
           Kisan Sahayak · FastAPI + React · Sample data for UI demonstration
         </footer>
       </div>

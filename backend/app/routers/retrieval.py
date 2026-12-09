@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Query
 
 import mock.retrieval as mock_retrieval
-from app.deps import dispatch
+from app.deps import body_or_default, dispatch
 from app.nlp import retrieval as real_retrieval
 from app.schemas.retrieval import (
     RetrievalMetricsRequest,
@@ -27,5 +27,6 @@ def search(
 
 
 @router.post("/metrics", response_model=RetrievalMetricsResponse)
-def metrics(req: RetrievalMetricsRequest):
+def metrics(req: Optional[RetrievalMetricsRequest] = None):
+    req = body_or_default(req, RetrievalMetricsRequest)
     return dispatch("retrieval", mock_retrieval.metrics, req, real_fn=real_retrieval.metrics)

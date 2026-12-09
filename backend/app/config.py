@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     use_mock_evaluation: Optional[bool] = None
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Requests whose Content-Length exceeds this get 413 before the body is read. /corpus/analyze accepts
+    # up to 2M characters, which is ~6 MB of UTF-8 Devanagari, so the default leaves headroom for JSON.
+    max_request_bytes: int = 8 * 1024 * 1024
+    # Run one chat request in a background thread at startup so the intent/NER/retrieval models are loaded
+    # before the first real user (the cold first call takes 20-30 s with the transformer models).
+    warm_models: bool = False
+    log_level: str = "INFO"
     data_dir: Path = ROOT_DIR / "data"
     model_dir: Path = ROOT_DIR / "models"
 

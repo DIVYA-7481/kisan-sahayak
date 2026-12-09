@@ -1,23 +1,43 @@
 # Kisan Sahayak API contract (v0.1)
 
 Base URL: `http://127.0.0.1:8000/api/v1` (the Vite dev server proxies `/api` to it).
-All endpoints are `POST` with `Content-Type: application/json` and UTF-8 Hindi, except `GET /health`.
-Interactive docs: `http://127.0.0.1:8000/docs`.
+All endpoints are `POST` with `Content-Type: application/json` and UTF-8 Hindi, except `GET /health` and
+`GET /mandi/options`. Interactive docs: `http://127.0.0.1:8000/docs`.
 Example arrays are shortened; field names and types are exact. Numbers in examples are illustrative.
 
 ## Conventions
 
-- Every response has `"mock": true|false`. It is `true` when served from `backend/mock/`.
+- Every response except `/health` has `"mock": true|false`. It is `true` when served from `backend/mock/`; the
+  always-real endpoints (`/corpus/analyze`, `/ner/sentences`, `/ner/annotations`, `/ner/annotations/save`,
+  `/mandi/options`) always return `false`.
+- Request bodies whose fields are all optional may be omitted (`/corpus/stats`, `/lm/perplexity`, `/ner/metrics`,
+  `/ner/sentences`, `/ner/annotations`, `/intent/metrics`, `/retrieval/metrics`, `/evaluation/summary`).
 - `intent` is one of `disease | price | scheme | weather | general`.
 - Entity labels: `CROP | DISEASE | SYMPTOM | PLANT_PART | PESTICIDE | FERTILIZER | LOCATION | DOSAGE`.
   `DISEASE` also covers pests (for example माहू) for now. See the open decision in PROJECT_STATE.md.
-- Input text is normalized by `app/nlp/hindi_text.normalize` (NFC, zero-width removal, Devanagari digits to ASCII,
-  `|` to `।`). Responses that return offsets (`/ner/predict`) return the normalized `text`, and offsets refer to it.
-- Errors:
-  - `422` validation: `{"detail":[{"loc":["body","text"],"msg":"...","type":"..."}]}`
-  - `404` unknown resource (e.g. crop): `{"detail":"Crop 'xyz' is not in the mock price table. Available: ..."}`
-  - `501` real module not built and mock off:
-    `{"detail":{"code":"NOT_IMPLEMENTED","module":"ner","message":"..."}}`
+- Free-text fields (`text`, `query`, `message`, `history[].content`, `word`, `crop`/`state`/`district`/`market`)
+  are whitespace-stripped, have C0 control, zero-width and bidi-control characters removed, and must still contain
+  at least one letter or digit; otherwise 422 (`"msg": "Value error, must contain at least one letter or digit"`).
+  Length limits: query/message 1000, text 5000, summarizer text 20000, chat history turn 2000, names/words 60.
+  `session_id` matches `^[A-Za-z0-9_.:-]{0,64}$`.
+- Input text is then normalized by `app/nlp/hindi_text.normalize` (NFC, zero-width removal, Devanagari digits to
+  ASCII, `|` to `।`). Responses that return offsets (`/ner/predict`) return the normalized `text`, and offsets refer
+  to it.
+- Errors. Request validation keeps FastAPI's list shape; **every other error** uses one envelope,
+  `{"detail": {"code": "UPPER_SNAKE", "message": "...", ...extra}}`:
+  - `422` request validation: `{"detail":[{"loc":["body","text"],"msg":"...","type":"..."}]}`
+  - `422 INVALID_INPUT` a module rejected valid-looking input (e.g. text with no word tokens for `/lm/score`);
+    module-specific 422s: `CORPUS_FILE_TYPE`, `CORPUS_TEXT_EMPTY`, `ANNOTATION_INVALID`,
+    `EMBEDDINGS_PROJECTION_TOO_SMALL`
+  - `404` unknown resource: `MANDI_CROP_UNKNOWN`, `MANDI_NO_DATA`, `CORPUS_SOURCE_UNKNOWN`; unknown route `NOT_FOUND`;
+    `405 METHOD_NOT_ALLOWED`
+  - `413 REQUEST_TOO_LARGE` (Content-Length above `MAX_REQUEST_BYTES`, default 8 MiB, with `limit`) and
+    `413 CORPUS_TEXT_TOO_LARGE`
+  - `501 NOT_IMPLEMENTED` real module not built and mock off: `{"code":"NOT_IMPLEMENTED","module":"ner","message":"..."}`
+  - `503 <MODULE>_NOT_TRAINED | _NOT_BUILT | _DEPENDENCY_MISSING | _INVALID`: artifact or package missing; the
+    message names the command that fixes it
+  - `500 INTERNAL_ERROR` (unexpected exception) and `500 INTERNAL_SCHEMA_ERROR` (a module produced data that violates
+    its own schema). The message is generic; the traceback is in the server log.
 - Mock flags: `USE_MOCK` (global) and `USE_MOCK_<MODULE>` (override) where MODULE is one of
   CORPUS, EMBEDDINGS, LM, NER, INTENT, RETRIEVAL, CHAT, MANDI, SCHEMES, SUMMARIZE, EVALUATION.
 
@@ -667,7 +687,7 @@ Response
 
 Response
 ```json
-{"crops": [{"hi": "गेहूं", "en": "Wheat"}], "states": [{"hi": "हरियाणा", "en": "Haryana"}], "live_enabled": false}
+{"crops": [{"hi": "गेहूं", "en": "Wheat"}], "states": [{"hi": "हरियाणा", "en": "Haryana"}], "live_enabled": false, "mock": false}
 ```
 Static lists used to fill the form. `live_enabled` is true only when `DATA_GOV_API_KEY` is set.
 
@@ -704,7 +724,7 @@ earlier live fetches) -> `sample` (`data/mandi/sample_prices.csv`, illustrative 
 mean of modals. The live API returns only the current day, so a trend appears only after several days of fetches
 have accumulated in the cache. The window ends at the newest data available, not at today's date.
 `trend` is `up | down | stable` (change over the window greater than +1.5%, below -1.5%, otherwise stable).
-Unknown crop returns 404; no rows for the crop/place filter returns 404.
+Unknown crop returns 404 `MANDI_CROP_UNKNOWN`; no rows for the crop/place filter returns 404 `MANDI_NO_DATA`.
 
 ## POST /schemes/search
 
@@ -763,39 +783,109 @@ Response
 
 ## POST /evaluation/summary
 
+Module 12's report. It reads the artifacts each module already writes; nothing is retrained or rescored, so the
+numbers match the module pages. A missing artifact does not fail the request: the endpoint returns `200` with a
+partial report, and the missing module carries the rebuild command in `modules[].note` (also listed in
+`module_errors`). Artifacts read:
+
+- `data/cleaned/stats.json` — corpus
+- `models/embeddings_meta.json` + the saved FastText/Word2Vec vectors — embeddings
+- `models/lm/lm_meta.json` — language models
+- `models/ner/ner_metrics.json` — NER
+- `models/intent/intent_metrics.json` — intent
+- `models/retrieval/retrieval_metrics.json` — retrieval
+
 Request
 ```json
 {"include_examples": true}
 ```
+`include_examples: false` omits `error_examples` (otherwise up to eight wrong-intent and retrieval failures).
+The request works in mock mode too; mock values are illustrative, not measurements.
 
-Response
+Response (abridged)
 ```json
 {
-  "generated_at": "2026-12-03T09:30:00+00:00",
-  "datasets": [{"key": "corpus", "label_hi": "कॉर्पस दस्तावेज़", "label_en": "Corpus documents",
-                "num_examples": 1248}],
-  "metrics": [{
-    "task": "intent", "name_hi": "सटीकता", "name_en": "Accuracy",
-    "value": 0.914, "baseline": 0.842, "unit": "", "higher_is_better": true,
-    "note_hi": "TF-IDF + Logistic Regression बनाम कीवर्ड बेसलाइन।",
-    "note_en": "TF-IDF + Logistic Regression vs keyword baseline."
-  }],
-  "confusion": {
-    "labels": ["disease", "price", "scheme", "weather", "general"],
-    "matrix": [[188, 2, 3, 4, 3], [1, 176, 5, 2, 4], [2, 4, 171, 1, 6],
-               [5, 1, 2, 182, 4], [4, 3, 5, 3, 178]]
+  "generated_at": "2026-12-09T09:30:00+00:00",
+  "schema_version": 2,
+  "mock": false,
+  "modules": [
+    {"key": "corpus", "label_hi": "कॉर्पस", "label_en": "Corpus", "status": "ok",
+     "source": "data/cleaned/stats.json", "generated_at": "2026-12-08T18:10:00+00:00",
+     "note_hi": null, "note_en": null},
+    {"key": "embeddings", "label_hi": "एम्बेडिंग", "label_en": "Embeddings", "status": "missing",
+     "source": null, "generated_at": null,
+     "note_hi": "FastText और Word2Vec के लिए `python -m scripts.embeddings` चलाएँ।",
+     "note_en": "Run `python -m scripts.embeddings` to train FastText and Word2Vec."}
+  ],
+  "available_modules": 1,
+  "missing_modules": ["Embeddings", "Language models", "NER", "Intent classification", "Retrieval"],
+  "module_errors": {
+    "embeddings": "EMBEDDINGS_NOT_BUILT: Embedding metadata is missing. Run `python -m scripts.embeddings`."
   },
-  "error_examples": [{
-    "task": "intent", "input": "गेहूं का भाव बताइए और बीमा की जानकारी भी दीजिए",
-    "expected": "price", "predicted": "scheme",
-    "note_hi": "एक ही प्रश्न में दो इरादे हैं; अभी क्लासिफायर एक लेबल चुनता है।",
-    "note_en": "The query contains two intents; the classifier currently returns one label."
+  "corpus": {
+    "status": "ok", "source": "data/cleaned/stats.json", "generated_at": "2026-12-08T18:10:00+00:00",
+    "warning": null, "num_docs": 10, "num_sentences": 61, "num_tokens": 689, "vocab_size": 283,
+    "hapax_count": 153, "type_token_ratio": 0.41, "avg_doc_len_tokens": 68.9,
+    "avg_sentence_len_tokens": 11.3, "english_or_codemixed_pct": 0.02, "numeric_token_pct": 0.03,
+    "category_counts": {"disease": 3, "price": 2},
+    "source_counts": {"KVK": 4, "ICAR": 3},
+    "script_share": {"devanagari": 0.91, "latin": 0.06, "numeric": 0.03},
+    "top_terms": [{"item": "गेहूं", "count": 18}]
+  },
+  "embeddings": null, "lm": null, "ner": null, "intent": null, "retrieval": null,
+  "datasets": [
+    {"key": "corpus_docs", "label_hi": "कॉर्पस दस्तावेज़", "label_en": "Corpus documents",
+     "num_examples": 10}
+  ],
+  "metrics": [{
+    "task": "corpus", "name_hi": "शब्दावली", "name_en": "Vocabulary", "value": 283,
+    "baseline": null, "unit": "count", "higher_is_better": true,
+    "note_hi": "कॉर्पस में भिन्न शब्द-प्रकार।", "note_en": "Distinct word types in the corpus."
   }],
-  "summary_hi": "नमूना रिपोर्ट: ...", "summary_en": "Sample report: ...",
-  "mock": true
+  "confusion": {"labels": [], "matrix": []},
+  "error_examples": [],
+  "findings": [{
+    "id": "coverage", "tone": "warning",
+    "title_hi": "1/6 मॉड्यूल मापे गए; 5 अनुपलब्ध",
+    "title_en": "1/6 modules measured; 5 missing",
+    "body_hi": "अनुपलब्ध: ...", "body_en": "Missing: ..."
+  }],
+  "limitations": [{
+    "key": "wrong-advice", "category": "wrong_advice", "severity": "high",
+    "title_hi": "गलत सलाह का जोखिम", "title_en": "Wrong-advice risk",
+    "body_hi": "...", "body_en": "..."
+  }],
+  "summary_hi": "...", "summary_en": "..."
 }
 ```
 
-`task` is one of `intent | ner | retrieval | lm | summarize`. `unit` is `""` or `"ppl"`.
-**The mock metrics are illustrative sample values, not measurements of a trained model.**
-Set `include_examples` to `false` to omit `error_examples`.
+`modules[].status` is `ok | partial | missing | error`. `partial` means the artifact loaded but a sub-model or
+method failed (for example the NER/intent transformer error, a retrieval method error, or embedding vectors that
+could not be probed). `missing` means the artifact was not found, including an unreadable file; `error` is reserved
+in the contract for a section that exists but cannot be used.
+`module_errors` maps the module key to `CODE: message`; `available_modules` counts every status except `missing`.
+A module's `source` is repository-relative and is `null` when missing.
+
+The six optional blocks carry the per-module detail:
+
+- `corpus`: document/sentence/token/vocabulary counts, TTR, hapax, average lengths, English/numeric shares,
+  category/source counts, script share and the top terms.
+- `embeddings`: saved-model vocabulary/dim, sanity `checks` (`pass | warn | fail | skip`), six probe words per
+  model with top-5 neighbours, and `probe_hit_rate` (same-category neighbours; random ≈ 0.25).
+- `lm`: train/val/test split, vocabulary, test OOV rate, per-model train/val/test perplexity, best model and
+  best epoch.
+- `ner`: dataset/label counts, per-model micro P/R/F1, macro-F1 and token accuracy, best model/F1.
+- `intent`: dataset/label/style counts, per-model accuracy, macro-F1, per-class scores, confusion matrix,
+  accuracy by script style and cross-validation mean/std, best model/accuracy.
+- `retrieval`: knowledge-base and evaluation counts, encoder/reranker/index names, per-method Recall@1/3/5,
+  MRR, latency (`mean_ms`, `p50_ms`, `p95_ms`), per-question-type rows, `method_errors` and the best method/MRR.
+
+`task` in `metrics` is `corpus | embeddings | lm | ner | intent | retrieval`; `unit` is `count`, `ratio`, `ppl`
+or empty, and `higher_is_better` is `false` for perplexity. The top-level `confusion` is the best intent model's
+matrix (or empty labels/matrix when intent is unavailable). `findings` are auto-written in Hindi and English
+(`id` = `coverage | corpus-scale | embedding-sanity | lm-perplexity | ner-f1 | intent-accuracy |
+retrieval-quality`, `tone` = `positive | neutral | warning | critical`). `limitations` always covers wrong-advice
+risk, data bias/leakage, small data, measurement caveats, coverage/freshness and voice/privacy, with a
+`category` and `severity`.
+
+**In mock mode the metrics are illustrative sample values, not measurements of a trained model.**

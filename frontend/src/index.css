@@ -125,3 +125,80 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Evaluation report: browser Print → Save as PDF. Only the report content stays. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  :root,
+  .dark {
+    --canvas: 255 255 255;
+    --surface: 255 255 255;
+    --surface-2: 248 248 246;
+    --ink: 20 30 24;
+    --muted: 80 92 84;
+    --line: 205 210 200;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: rgb(var(--ink)) !important;
+  }
+
+  body {
+    background-image: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .surface-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  .print-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  svg text {
+    fill: #33413a !important;
+  }
+
+  .recharts-cartesian-grid line,
+  .recharts-cartesian-grid-line {
+    stroke: #e1e3d7 !important;
+  }
+
+  .recharts-cartesian-axis-tick-value {
+    fill: #607066 !important;
+  }
+
+  .recharts-legend-item-text {
+    color: #607066 !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

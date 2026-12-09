@@ -3,7 +3,9 @@ PY  ?= python3
 VENV = backend/.venv
 BIN  = $(VENV)/bin
 
-.PHONY: setup setup-backend setup-frontend setup-ml backend frontend dev test corpus embeddings lm ner-silver ner intent retrieval dirs
+.PHONY: setup setup-backend setup-frontend setup-lite setup-ml backend frontend dev test corpus embeddings lm \
+        ner-silver ner intent retrieval dirs train-lite train-full demo-check \
+        docker-build docker-up docker-down docker-train-lite
 
 setup: setup-backend setup-frontend
 
@@ -14,6 +16,9 @@ setup-backend:
 
 setup-frontend:
 > cd frontend && npm install
+
+setup-lite:
+> $(BIN)/pip install -r backend/requirements-lite.txt
 
 setup-ml:
 > $(BIN)/pip install -r backend/requirements-ml.txt
@@ -54,3 +59,49 @@ retrieval:
 dirs:
 > mkdir -p data/raw data/cleaned data/annotated models
 > touch data/raw/.gitkeep data/cleaned/.gitkeep data/annotated/.gitkeep models/.gitkeep
+
+# --- Module 13: one-shot training, demo preflight and Docker ---------------------------------------
+
+# Every artifact that needs only scikit-learn/gensim/crfsuite (about a minute on a laptop CPU).
+train-lite:
+> $(PY) -m scripts.corpus build
+> $(PY) -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30
+> $(PY) -m scripts.lm --no-neural
+> $(PY) -m scripts.ner silver
+> $(PY) -m scripts.ner train --no-transformer --annotations data/annotated/silver/ner_annotations.jsonl
+> $(PY) -m scripts.intent --no-transformer
+> $(PY) -m scripts.retrieval --lexical-only
+
+# Adds the LSTM, MuRIL NER/intent, e5 + FAISS and the reranker (~2 GB of downloads, ~15 min on CPU).
+train-full:
+> $(PY) -m scripts.corpus build
+> $(PY) -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30
+> $(PY) -m scripts.lm
+> $(PY) -m scripts.ner silver
+> $(PY) -m scripts.ner train --annotations data/annotated/silver/ner_annotations.jsonl
+> $(PY) -m scripts.intent
+> $(PY) -m scripts.retrieval
+
+API_BASE ?= http://127.0.0.1:8000/api/v1
+demo-check:
+> $(PY) scripts/demo_check.py --base $(API_BASE)
+
+docker-build:
+> docker compose build
+
+docker-up:
+> docker compose up -d --build
+
+docker-down:
+> docker compose down
+
+TRAIN_LITE = python -m scripts.corpus build \
+  && python -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30 \
+  && python -m scripts.lm --no-neural \
+  && python -m scripts.ner silver \
+  && python -m scripts.ner train --no-transformer --annotations data/annotated/silver/ner_annotations.jsonl \
+  && python -m scripts.intent --no-transformer \
+  && python -m scripts.retrieval --lexical-only
+
+docker-train-lite:
+> docker compose run --rm -w /app backend sh -c "$(TRAIN_LITE)"

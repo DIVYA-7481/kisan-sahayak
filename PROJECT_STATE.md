@@ -1,6 +1,6 @@
 # PROJECT_STATE.md — Kisan Sahayak
 
-_Last updated: after Module 9 (retrieval QA: knowledge base, TF-IDF / embedding + FAISS / cross-encoder rerank, evaluation, comparison page). Module 8 added the intent classifier; Modules 6-7 added n-gram/LSTM language models and the NER studio._
+_Last updated: after Module 13 (integration and polish: one error envelope, input validation, optional bodies, global error handling, request-size guard, startup warm-up, 158 new tests for segmentation/tokenization/intent/retrieval/API conventions, Docker + compose, README, demo script and `scripts/demo_check.py`). Module 12 added the evaluation report, Module 11 mandi/schemes/summarizer, Module 10 the chatbot, Modules 6-9 the language models, NER, intent and retrieval._
 
 ## Overview
 Hindi agricultural advisory NLP system (crop disease, schemes, mandi prices) with a React dashboard and
@@ -8,9 +8,14 @@ FastAPI backend. University NLP project: Phase 1 = corpus analysis, Phase 2 = mo
 
 ## Stack
 - Backend: Python 3.10+, FastAPI, pydantic v2 + pydantic-settings, pytest/httpx.
-  ML extras (numpy, gensim, scikit-learn, sklearn-crfsuite, torch, transformers, sentencepiece, faiss-cpu) are
-  listed in `backend/requirements-ml.txt` and installed in `backend/.venv`. The core API still starts
-  without them; real LM/NER endpoints return 503 `*_DEPENDENCY_MISSING` instead.
+  ML extras come in two tiers: `backend/requirements-lite.txt` (numpy, scikit-learn, gensim, sklearn-crfsuite:
+  everything on the TF-IDF / CRF / n-gram / Word2Vec path, including the full chat) and
+  `backend/requirements-ml.txt` (`-r requirements-lite.txt` + torch, transformers, sentencepiece, faiss-cpu).
+  pandas was dropped in Module 13: nothing imports it. The core API still starts without the extras; real
+  endpoints return 503 `*_DEPENDENCY_MISSING` instead.
+- Deployment: `backend/Dockerfile` (`ML=none|lite|full` build arg), `frontend/Dockerfile` (Vite build served by
+  nginx, which proxies `/api` to the backend), `docker-compose.yml` (ports 8080/8000, `./data` and `./models` bind
+  mounts, `hf-cache` volume, real mode + warm-up by default).
 - Frontend: React 18 + Vite 5 + Tailwind 3 + React Router 6 + Recharts + lucide-react,
   Noto Sans Devanagari + Inter. Pages are JSX; the API layer is TypeScript.
 - Data: /data/{raw,cleaned,annotated,samples}; models: /models. `data/samples` is tracked;
@@ -48,8 +53,10 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
   Mock off and no real_fn gives HTTP 501 {"detail":{"code":"NOT_IMPLEMENTED",...}}.
 - To make a module real: write the NLP function in app/nlp/<module>.py and change the router call to
   `dispatch("ner", mock_ner.predict, req, real_fn=ner.predict)`. Schemas and the frontend do not change.
-- Errors: app.errors.ResourceNotFound gives 404; ValueError gives 422 (pydantic ValidationError is a ValueError, so a
-  mock that violates its own schema shows up as 422; the contract tests catch it).
+- Errors (revised in Module 13): `deps.run_mapped` maps `app.errors.ResourceNotFound(message, code)` to 404, a
+  pydantic `ValidationError` raised inside a handler to 500 `INTERNAL_SCHEMA_ERROR` (it is a server bug; it used to
+  surface as a misleading 422), and any other `ValueError` to 422 `INVALID_INPUT`. All bodies are
+  `{"detail": {"code", "message", ...}}`; only request validation keeps FastAPI's list. See "Module 13" below.
 - Mocks live in backend/mock/ (top-level package `mock`, imported as `import mock.<name>`; run uvicorn/pytest from backend/).
   Each mock builds the real response schema. Shared sample data is in mock/data.py.
 - Mock source names carry the suffix "(नमूना)" and mock content is illustrative, not agronomic advice.
@@ -286,6 +293,70 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
   The mocks were updated to match.
 - Chat calls the real sub-modules (intent, NER, retrieval, mandi, schemes) regardless of their own mock flags.
 
+#### Module 12: evaluation report
+- `app/nlp/evaluation_report.py` assembles one report from the artifacts each module already writes:
+  `data/cleaned/stats.json`, `models/embeddings_meta.json` (+ saved vectors), `models/lm/lm_meta.json`,
+  `models/ner/ner_metrics.json`, `models/intent/intent_metrics.json` and
+  `models/retrieval/retrieval_metrics.json`. It calls the same module metric functions as the module pages
+  (`corpus.stats`, `lm.perplexity`, `ner.metrics`, `intent.metrics`, `retrieval.metrics`), so numbers cannot
+  drift; nothing is retrained or rescored.
+- Missing artifacts are non-fatal: `build()` catches each module's `HTTPException`/error, records
+  `module_errors[key] = "CODE: message"`, and returns `200` with that block `null` and `status="missing"`.
+  `modules[].note` carries the rebuild command (for example `python -m scripts.embeddings`);
+  `available_modules` / `missing_modules` summarize coverage. A report with only corpus data is a normal
+  state, not a page failure.
+- Blocks: `corpus`, `embeddings`, `lm`, `ner`, `intent`, `retrieval`. Status is `ok`, `partial` (a sub-model or
+  method failed, e.g. a transformer error or retrieval `method_errors`), `missing` or the reserved `error`.
+  An unreadable artifact is currently reported as `missing` plus a `module_errors` entry. The top-level
+  `datasets`, `metrics`, `confusion`, `error_examples` and `summary_*` fields are flattened from whichever
+  blocks exist, so the old page contract still works; `schema_version` is 2.
+- Embedding sanity checks load the saved vectors and probe six crop/disease/pesticide/fertilizer words per
+  model: top-5 same-category neighbour share (`probe_hit_rate`, random ≈ 0.25), FastText OOV subword fallback
+  vs Word2Vec's empty OOV result, model/metadata presence and small-corpus warning. Failure to load the
+  vectors is a `skip` check and makes the embeddings status `partial`, not a 500.
+- Narrative: seven auto-written findings in Hindi and English (`coverage`, `corpus-scale`,
+  `embedding-sanity`, `lm-perplexity`, `ner-f1`, `intent-accuracy`, `retrieval-quality`), each with a tone and
+  concrete numbers; findings are omitted when their block is unavailable. Six limitations are always returned:
+  `wrong-advice`, `data-bias`, `small-data`, `measurement`, `coverage`, `privacy`, with severity and category.
+  Text adapts to the data (silver NER labels, small test sets, missing modules, script-style gaps, warnings).
+- Mock evaluation (`mock/evaluation.py`) builds each module report from its mock responder and calls the same
+  `assemble(...)`, findings, limitations and summary code, so the mock and real pages share one shape.
+
+#### Module 13: integration and polish
+- Review method: read every router/schema/mock against `docs/API.md`, then fuzzed all endpoints in mock and real
+  mode (scratch artifacts) with blank, zero-width-only, punctuation-only, emoji, control-character, bidi-override,
+  oversize, wrong-type and missing inputs plus empty bodies, bad JSON and bad query params. **No 500s were found**;
+  the problems were consistency and input hygiene, fixed as below.
+- Inconsistent shapes fixed:
+  - Error bodies: 404s and module `ValueError`s returned a bare string while module errors returned
+    `{code, message}`. Now one envelope everywhere (`app/errors.error_detail`): `ResourceNotFound` carries a code
+    (`MANDI_CROP_UNKNOWN`, `MANDI_NO_DATA`, `CORPUS_SOURCE_UNKNOWN`), route 404/405 become `NOT_FOUND` /
+    `METHOD_NOT_ALLOWED`, unhandled exceptions become JSON `500 INTERNAL_ERROR` (traceback logged, never returned).
+  - `mock` flag: `SentencesResponse`, `AnnotationsResponse`, `SaveAnnotationsResponse` and `MandiOptionsResponse`
+    lacked it although the contract says every response has one. Added (`false`), mirrored in `types.ts`.
+  - Empty bodies: endpoints whose request fields are all optional returned 422 "Field required" without `{}`
+    (a trap for `curl` and judges using Swagger). They now accept a missing body (`deps.body_or_default`).
+- Validation: `schemas/common.visible_text(max)` replaces the bare `StringConstraints` for every free-text field
+  (`QueryText`, `TextInput`, `LongText`, `ShortName`, chat turns, embedding words, mandi names). It strips C0
+  controls, zero-width, soft hyphen and bidi controls, then requires at least one letter or digit. Before, a
+  zero-width-only chat message passed validation and returned an internal `IntentRequest` validation dump as the
+  422 message; punctuation-only and emoji-only text reached the models. `session_id` gained a safe-character
+  pattern; `CorpusStatsRequest.source` a 100-character cap. `hindi_text.normalize` was deliberately not changed, so
+  built artifacts and NER offsets are unaffected.
+- `MAX_REQUEST_BYTES` (8 MiB) middleware rejects large `Content-Length` with 413 before reading the body. It is
+  registered inside CORS so the 413 keeps CORS headers (tested). Chunked uploads without Content-Length are not
+  covered; uvicorn/nginx limits apply (`client_max_body_size 10m` in nginx).
+- `WARM_MODELS=true` answers the demo query once in a daemon thread at startup (FastAPI lifespan); failures are
+  logged, never raised. Logging: root stays at WARNING, the app's `kisan.*` loggers follow `LOG_LEVEL`.
+- Frontend `ApiError` now has `code` (from the envelope, `VALIDATION_ERROR` for 422 lists, else `HTTP_<status>`),
+  and validation messages include the field (`message: Value error, ...`).
+- Docker: lite backend image 737 MB, frontend 75 MB. The container runs as uid 1000; `PYTHONPATH=/app/backend:/app`
+  so both `uvicorn app.main:app` (workdir `backend/`) and `python -m scripts.*` (workdir `/app`) work. pip retries
+  and a 120 s timeout were added after the first build hit a PyPI read timeout. `full` installs CPU-only torch from
+  the PyTorch index to avoid ~2 GB of CUDA wheels.
+- Tooling: `scripts/demo_check.py` (stdlib only) runs the judges' flow against a live API and prints PASS/FAIL;
+  `make train-lite | train-full | demo-check | docker-up | docker-train-lite`.
+
 ### Frontend
 - `frontend/src/api/client.ts` exposes typed fetch helpers for every endpoint; `types.ts` mirrors the backend
   schemas. `VITE_API_BASE` overrides `/api/v1`; Vite proxies `/api` to `http://127.0.0.1:8000`.
@@ -367,6 +438,16 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
   none is verified) and an "ask the chatbot" button. Summarizer: method switch, summary, original-vs-summary
   length bars (words and characters) and the per-sentence score table. A hand-off effect applies `{crop,state}`,
   `{query}` or `{text}` from router state once and then clears it.
+- Module 12's `/evaluation` page: a warning banner for mock/partial reports, summary and dataset tiles, six
+  headline metric tiles (corpus tokens, embedding neighbour hit rate, best test perplexity, NER F1, intent
+  accuracy, retrieval MRR), auto-written key findings with tones, a module coverage scorecard (status, source,
+  build time, rebuild command), and per-module sections with a consistent Recharts style: corpus top terms,
+  embedding probe hit rates and checks, LM train/val/test perplexity, NER per-model F1, intent accuracy/macro-F1
+  and per-class bars, retrieval Recall/MRR/latency, plus failure examples and the limitations/ethics cards.
+- Export as Markdown (`lib/evaluationMarkdown.js`) rebuilds the report client-side from the API response and
+  downloads `kisan-sahayak-evaluation-YYYY-MM-DD.md`; Export as PDF calls `window.print()`. Print CSS hides the
+  sidebar/top bar/page header chrome (`print-hidden`), switches a dark UI to the light palette, and restores
+  the theme after `afterprint` (1.5 s fallback). No PDF library was added.
 - Checked in headless Edge against the real backend: the demo query, the analysis panel, all three services tabs,
   and both chip hand-offs rendered with no page errors. Not tested: the microphone, speech synthesis, mobile layout
   and dark mode for these pages.
@@ -450,14 +531,119 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
   - [x] Summarizer: TextRank (word TF-IDF graph, or sentence-encoder graph); original vs summary length comparison
   - [x] `/services` page with three tabs, linked to the chatbot's follow-up chips in both directions
   - [ ] Live data.gov.in was never reached from this environment (see open TODOs)
-- [ ] Module 12: Evaluation Report with real metrics
+- [x] Module 12: Evaluation Report with real metrics
+  - [x] `/evaluation/summary` aggregates the six module artifacts at request time; missing artifacts return a
+        200 partial report with rebuild commands instead of failing the page
+  - [x] Auto-written bilingual findings, coverage scorecard, per-module charts/tables and failure examples
+  - [x] Limitations/ethics section: wrong-advice risk, data bias/leakage, small data, measurement, coverage and privacy
+  - [x] Export as Markdown (client-side) and PDF (browser print, print CSS, no new dependency)
+  - [x] Verified: see "Verification (Module 12)"
+- [x] Module 13: integration and polish
+  - [x] Consistent API shapes: one `{code, message}` error envelope, `mock` on every response, optional empty bodies
+  - [x] Input validation (visible-text rule, limits, session id pattern), global 500/404/405 handlers, 413 guard,
+        startup warm-up
+  - [x] pytest: segmentation, tokenization, intent, retrieval and API-convention tests (161 -> 318 passing)
+  - [x] Dockerfiles (backend `ML=none|lite|full`, nginx frontend) + docker-compose, built and run end-to-end
+  - [x] README rewritten (setup, data/model downloads, training, config, demo, tests, API conventions,
+        screenshots checklist, troubleshooting); `docs/DEMO_SCRIPT.md`; `scripts/demo_check.py`
+  - [ ] Screenshots themselves and a rehearsed timing of the demo script (needs a person and a browser)
 
 _Module numbering changed after Module 3: Module 4 is now the full Corpus Analysis dashboard.
 Module 5 is the trained Embeddings Explorer; the remaining page-specific real implementations
 follow as Modules 6–12._
 
+## Verification (Module 13)
+- Environment: Windows 11, system Python 3.13 (FastAPI 0.143, pydantic 2.14, scikit-learn 1.9; no gensim, torch,
+  crfsuite or faiss on the host), Node 24, Docker 29.9. No repo venv existed; the host tests used system
+  Python. All real-mode artifacts were built in scratch directories via `DATA_DIR`/`MODEL_DIR`, so the repo's
+  `models/` and `data/annotated/` were left empty.
+- Backend: `cd backend; python -m pytest -q` -> **318 passed, 17 skipped, 1 xfailed** (was 161 passed, 17 skipped).
+  New: `test_tokenization.py` (62 incl. parametrized cases and the xfail), `test_segmentation.py` (19),
+  `test_api_errors.py` (44); `test_intent.py` +18 and `test_retrieval.py` +15 (demo query, script styles, determinism, validation, ranking invariants, category filter,
+  highlight offsets, the Hinglish low-evidence fallback property). The 17 skips are unchanged (need gensim, torch,
+  crfsuite, faiss); the xfail is the URL-tokenization TODO (strict, so fixing it turns the test red until the marker
+  is removed). The 500-handler test caught a real bug while writing it: `log.exception` inside an exception
+  handler logged `NoneType: None` instead of the traceback; fixed with `exc_info=exc`.
+- Fuzz probe after the fixes: 0 unexpected statuses in mock and real mode; 63 invisible/punctuation/emoji inputs now
+  get 422 before any model runs; every non-validation error body has a `code`.
+- Frontend: `npm run typecheck` clean; `npm run build` succeeds (same Recharts chunk-size warning).
+- Real pipeline, lite artifacts (TF-IDF intent, gazetteer or CRF NER, TF-IDF retrieval), demo query
+  "टमाटर की पत्तियों पर काले धब्बे आ गए हैं, क्या करूँ?": route `retrieval`, intent disease 0.86, answer confidence
+  1.00, entities टमाटर/CROP, पत्तियों/PLANT_PART, काले धब्बे/SYMPTOM, source KVK, safety note, follow-ups incl.
+  `open_mandi`. Top hit `tamatar-jhulsa#1` (early blight, अगेती झुलसा); the late-blight Q&A `seed-013` is the first
+  follow-up chip. The 4-line reply includes the sample advisory's NPK foliar-spray line (see risks).
+  Cold first call ~2 s (intent pickle load ~2 s); warm ~50 ms.
+- Docker: `docker compose build` -> backend `kisan-sahayak-backend:lite` 737 MB, frontend 75 MB. In-container training
+  (corpus, embeddings, LM `--no-neural`, NER silver + CRF, intent `--no-transformer`, retrieval `--lexical-only`)
+  reproduced the recorded numbers (intent 0.750, TF-IDF R@1 0.615 / MRR 0.692, 4-gram test PPL 10.78). Stack up:
+  both services healthy, warm-up logged "done in 1.4 s"; through nginx on :8080 the demo chat returned 200 in 457 ms
+  with CRF entities, `/health` showed 11/11 real modules, `/evaluation/summary` with no body 6/6 modules, the price
+  chat routed to mandi, SPA deep links (`/chat`, `/services?tab=mandi`, `/evaluation`) served index.html.
+  `ML=full` was **not** built here (multi-GB download).
+- `scripts/demo_check.py` against a real-mode uvicorn: all checks PASS, "READY".
+- **Not verified:** the UI in a browser after this module's changes (API-level only; the client change is additive),
+  the `ML=full` image, Linux bind-mount permissions (documented `chown 1000`), and the demo timing with a person.
+
+## Module 13 review: remaining risks and quick wins
+Risks, most serious first:
+1. **Advice quality is bounded by hand-written data.** The KB seed, intent queries and eval questions were written
+   by the team; the scheme facts and mandi parsing are from memory. All metrics overstate real-farmer performance.
+   The evaluation page and demo script say so; real KCC data is the fix.
+2. **Extracted answers can mix topics.** The demo reply includes "NPK 19:19:19 ... पत्तियों पर छिड़कें" because chat
+   expands the top hit to neighbouring lines of the same advisory. Not wrong advice, but it invites a judge
+   question (prepared answer in `docs/DEMO_SCRIPT.md`). Fix: chunk advisories into topic passages or restrict
+   TextRank to the hit plus lines sharing its query terms.
+3. **Hinglish retrieval** on the lite path has Recall@1 = 0; the bot falls back safely (tested) but cannot answer.
+   The dense retriever reaches 0.25.
+4. **NER has no gold labels and no LOCATION examples** (CRF tags पंजाब as CROP); NER metrics are circular silver scores.
+5. **Confidence threshold** (0.5) was set on 13 probe queries; MuRIL probabilities are uncalibrated.
+6. **Demo-day infrastructure:** first transformer load is 20-30 s without warm-up; Chrome speech recognition needs
+   the network; `ML=full` needs ~2 GB of downloads (pre-fetch with the README command, then `HF_HUB_OFFLINE=1`).
+7. **Security posture is demo-grade:** no auth or rate limiting; `/ner/annotations/save` writes to disk for anyone
+   who can reach the API. Do not expose the backend publicly as is.
+8. `docker-compose.yml` uses `env_file.required: false`, which needs Compose v2.24+; older Compose fails to parse it.
+9. 500 responses from Starlette's outer error middleware carry no CORS headers; harmless behind the nginx/Vite
+   proxies (same origin), visible only with a cross-origin frontend.
+
+Quick wins (each under an hour):
+- Chunk/filter the chat reply to the matched passage (risk 2).
+- Add rate limiting (e.g. `slowapi`) and an `ANNOTATION_WRITE_ENABLED` flag that is off in compose (risk 7).
+- Hybrid retrieval with reciprocal-rank fusion of TF-IDF and dense results (code already returns both rankings).
+- Rule-based Hinglish → Devanagari transliteration for the ~200 crop/disease words in the gazetteer before retrieval.
+- URL token rule in `hindi_text` (the strict xfail test is ready).
+- Route-level code splitting (`React.lazy`) to cut the ~900 kB bundle; the evaluation and corpus pages are the heaviest.
+- Switch `NerMetrics.jsx` to the shared `ConfusionHeatmap` component.
+- A GitHub Actions workflow running pytest + `npm run build` (there is no CI and the folder is not a git repo yet).
+- `/health` could list which artifacts exist per module, so `demo_check.py` can say exactly what to train.
+
+## Verification (Module 12)
+- Backend: `cd backend; python -m pytest -q` -> **161 passed, 17 skipped** (the skips need optional ML packages:
+  gensim, torch, sklearn-crfsuite and faiss are not installed in this environment). New `tests/test_evaluation.py`
+  covers the mock response shape, findings/limitations and their
+  IDs, metrics/error examples, `include_examples=false`, a partial real report with only `stats.json`, and an
+  all-missing real report (still `200`, six modules reported missing).
+- Mock endpoint: `200`, `mock=true`, `available_modules=6`, all six blocks populated, 7 findings and 6
+  limitations. Real mode with only `data/cleaned/stats.json`: `200`, `mock=false`, `1/6` measured, corpus `ok`,
+  embeddings/LM/NER/intent/retrieval `missing`, no crash and rebuild commands in `modules[].note`.
+- `npm run typecheck` and `npm run build` pass; build is ~898 kB (Recharts-heavy; see TODOs).
+- Headless Edge smoke test:
+  - Mock mode: the page rendered all six module sections, the summary/dataset tiles, 7 findings, coverage and the
+    limitations cards; the English toggle rendered the English copy with no page error.
+  - Real mode with only `stats.json`: the amber partial-report banner, `1/6` coverage, corpus section/chart and
+    "missing" cards with rebuild commands rendered correctly; the summary now names the corpus counts instead of
+    saying no metrics exist.
+  - `--print-to-pdf` produced an 8-page PDF; text extraction showed the sidebar, top bar and page header were
+    gone, so the print CSS hides the app chrome. The actual browser print dialog was not clicked.
+- Markdown builder: a Node test against the mock response produced 12,292 English characters / 290 lines and
+  11,447 Hindi characters, with the executive summary, key findings, limitations, module detail and failure
+  sections present. The button calls the same function; the headless browser did not save the download, so the
+  normal-browser save dialog still needs a manual check.
+- **Not measurable here:** full real-mode metrics for embeddings, LM, NER, intent and retrieval, because no trained
+  artifacts exist in this environment. Rerun the module scripts, then refresh `/evaluation`; the report reads the
+  files at request time.
+
 ## Verification (Modules 10-11)
-- Backend: 172 tests pass (`cd backend; .\.venv\Scripts\python.exe -m pytest -q`). New: `test_mandi.py` (HTTP layer
+- Backend: 172 tests passed at the time (`cd backend; python -m pytest -q`). New: `test_mandi.py` (HTTP layer
   mocked, same-day cache overwrite, API key never written to the cache, tier fallback), `test_schemes.py`,
   `test_summarize.py` (TextRank properties, query bias), `test_chat.py` (intent, NER and retrieval stubbed: routing,
   fallback, disclaimer, history crop). These tests were added although tests are normally opt-in, to follow the
@@ -608,8 +794,9 @@ follow as Modules 6–12._
 - Preferences verified: language (`hi`/`en`), theme (`light`/`dark`) and collapsed sidebar survive reload.
 
 ## File list
-Root: .env.example, .gitignore, Makefile, README.md, PROJECT_STATE.md, docs/API.md,
-scripts/{run_backend.sh, run_frontend.sh, run_backend.ps1, run_frontend.ps1},
+Root: .env.example, .gitignore, .dockerignore, docker-compose.yml, Makefile, README.md, PROJECT_STATE.md,
+docs/{API.md, DEMO_SCRIPT.md},
+scripts/{run_backend.sh, run_frontend.sh, run_backend.ps1, run_frontend.ps1, demo_check.py},
 scripts/corpus/{__init__.py, __main__.py, cli.py, encoding.py, metadata.py, cleaning.py, ingest.py,
   stats.py, paths.py, README.md},
 scripts/embeddings/{__init__.py, __main__.py, train.py, README.md},
@@ -624,12 +811,12 @@ models/lm/{unigram,bigram,trigram,fourgram}.pkl + lstm.pt + lm_meta.json,
 models/ner/{crf.pkl, ner_metrics.json, transformer/},
 models/intent/{tfidf_lr.pkl, intent_metrics.json, transformer/} (all git-ignored)
 
-backend/: requirements.txt, requirements-ml.txt, pytest.ini
+backend/: Dockerfile, requirements.txt, requirements-lite.txt, requirements-ml.txt, pytest.ini
 backend/app/: __init__.py, config.py, errors.py, deps.py, main.py
 backend/app/nlp/: __init__.py, hindi_text.py, corpus.py, lexicons.py, embeddings.py, ngram.py, neural_lm.py,
   lm.py, gazetteer.py, ner_data.py, ner_features.py, ner_eval.py, ner_transformer.py, ner.py,
   transformer_utils.py, intent_data.py, intent_transformer.py, intent.py, retrieval_kb.py, retrieval_transformer.py,
-  retrieval_eval.py, retrieval.py, mandi.py, schemes.py, summarize.py, chat.py
+  retrieval_eval.py, retrieval.py, mandi.py, schemes.py, summarize.py, chat.py, evaluation_report.py
 backend/app/schemas/: __init__.py, common.py, corpus.py, embeddings.py, lm.py, ner.py, intent.py, retrieval.py,
   chat.py, mandi.py, schemes.py, summarize.py, evaluation.py
 backend/app/routers/: __init__.py, health.py, corpus.py, embeddings.py, lm.py, ner.py, intent.py, retrieval.py,
@@ -638,17 +825,17 @@ backend/mock/: __init__.py, data.py, corpus.py, embeddings.py, lm.py, ner.py, in
   mandi.py, schemes.py, summarize.py, evaluation.py
 backend/tests/: conftest.py, test_hindi_text.py, test_api_contracts.py, test_corpus_pipeline.py, test_embeddings.py,
   test_lm.py, test_ner.py, test_intent.py, test_retrieval.py, test_mandi.py, test_schemes.py, test_summarize.py,
-  test_chat.py
+  test_chat.py, test_evaluation.py, test_tokenization.py, test_segmentation.py, test_api_errors.py
 data/schemes/schemes.jsonl, data/mandi/sample_prices.csv (tracked); data/mandi/cache.csv (generated, git-ignored)
 
-frontend/: package.json, vite.config.js (proxy /api to :8000), tailwind.config.js, postcss.config.js,
+frontend/: Dockerfile, nginx.conf, .dockerignore, package.json, vite.config.js (proxy /api to :8000), tailwind.config.js, postcss.config.js,
   tsconfig.json, index.html, public/favicon.svg
 frontend/src/: main.jsx, App.jsx, index.css, i18n.js, vite-env.d.ts
 frontend/src/api/: client.ts (typed fetch helpers, ApiError, VITE_API_BASE), types.ts (request/response contracts)
 frontend/src/config/pages.js (9 pages: key, path, label, hi, phase, blurb)
 frontend/src/context/PreferencesContext.jsx (theme/language/sidebar persistence)
 frontend/src/hooks/useRequest.js, frontend/src/hooks/useSpeech.js (Web Speech recognition + synthesis)
-frontend/src/lib/: chartTheme.js, cn.js, format.js
+frontend/src/lib/: chartTheme.js, cn.js, format.js, evaluationMarkdown.js
 frontend/src/components/: Layout, Sidebar, TopBar, ApiStatus, PageHeader, Card, StatTile, DataTable, ChartCard,
   ChartTooltip, Loader, ErrorBanner, SourceBadge, Badge, Button, EmptyState, controls (.jsx)
 frontend/src/pages/: CorpusAnalysis, EmbeddingsExplorer, LanguageModels, NerStudio, IntentClassifier,
@@ -761,11 +948,19 @@ Produced by Modules 10-11:
   `data/mandi/cache.csv` has the same columns and is appended from live fetches; the same-day row is overwritten.
 - Chat has no stored data; `session_id` is a random id echoed back and nothing is persisted server-side.
 
+Read by Module 12 (writes no new artifacts):
+- `/evaluation/summary` reads `stats.json`, `embeddings_meta.json` (+ vectors), `lm_meta.json`, `ner_metrics.json`,
+  `intent_metrics.json` and `retrieval_metrics.json` and returns the combined report.
+
 Still planned:
 - Mock retrieval docs: D001-D010 in backend/mock/data.py (doc_id, category, title, source{name,url}, text); used
   by the mock retrieval and the mock chat.
 
 ## How to run
+- Docker (Module 13): `docker compose up -d --build` -> dashboard :8080, API :8000; then `make docker-train-lite`
+  (or the `docker compose run` command in the README) and `python scripts/demo_check.py --base http://localhost:8080/api/v1`.
+  `ML=full docker compose up -d --build` for the transformer stack.
+- Local all-lite artifacts in one go: `make setup-lite train-lite`; demo preflight: `make demo-check`.
 - `make dirs setup test dev` (or `scripts/run_backend.*` and `scripts/run_frontend.*`).
 - Corpus pipeline: `python -m scripts.corpus build` (or `make corpus`); see `scripts/corpus/README.md`.
 - Real corpus API: set `USE_MOCK_CORPUS=false` after generating `data/cleaned/stats.json`.
@@ -795,6 +990,8 @@ Still planned:
 - Chat / mandi / schemes / summarizer: build the Module 7-9 models first, then `USE_MOCK=false` (or
   `USE_MOCK_CHAT/MANDI/SCHEMES/SUMMARIZE=false`). For live prices add `DATA_GOV_API_KEY=<key from data.gov.in>` to
   `.env`. If port 8000 is taken, run uvicorn on another port and start Vite with `VITE_API_BASE=http://127.0.0.1:<port>/api/v1`.
+- Evaluation report: `USE_MOCK_EVALUATION=false` renders whatever artifacts exist; missing modules are listed
+  with rebuild commands instead of failing the page. Build them with the module scripts above and refresh.
 - Backend http://127.0.0.1:8000 (docs at /docs); frontend http://localhost:5173.
 - Frontend checks: `npm run typecheck`, `npm run build`.
 
@@ -866,12 +1063,17 @@ Still planned:
     KCC link (currently null).
   - Calibrate `CONFIDENCE_THRESHOLD` on a labelled set of real farmer queries (13 probe queries is not enough);
     consider temperature scaling for MuRIL.
-  - Warm the intent, NER and retrieval models at startup (first chat call takes 20-30 s).
+  - Warm-up: done in Module 13 (`WARM_MODELS=true`, default in compose). Still open: a readiness flag in `/health`
+    so a load balancer can wait for it.
   - Replies are extracted sentences, not rewritten simple Hindi. An abstractive path (mT5-XLSum, ~2.3 GB, or an LLM)
     would need a GPU or API budget and a faithfulness check; it was not built.
   - Scheme search is lexical (TF-IDF) and misses paraphrases; use the dense retriever or hybrid fusion.
   - Mic / TTS UI not tested in a real browser; add a Whisper / AI4Bharat `/speech/transcribe` route for browsers
     without the Web Speech API (Firefox) or when audio must not go to Google.
-- Evaluation metrics are sample values; replace them with measured results after training.
-- Bundle is ~792.4 kB (Recharts-heavy); consider route-level code splitting before production.
-- Python 3.10 / Node 18+ assumed; confirm your environment (Windows vs Linux/macOS).
+- Evaluation report: `models/` has no trained artifacts here, so real mode shows only the corpus section. Build the
+  module artifacts, refresh `/evaluation` and check the reported numbers. The page and print CSS were smoke-tested
+  in headless Edge, but the Markdown save dialog and the actual Print → Save as PDF flow still need a normal-browser
+  check.
+- Bundle is ~898 kB (Recharts-heavy); consider route-level code splitting before production.
+- Python 3.10+ / Node 18+. Module 13 verified Python 3.13 (host) and 3.11 (Docker), Node 24 (host) and 20 (Docker).
+- The project folder is not a git repository yet; initialise it before adding CI (see Module 13 quick wins).

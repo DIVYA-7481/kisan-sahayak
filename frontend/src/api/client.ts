@@ -47,8 +47,13 @@ import type {
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") || "/api/v1";
 
+/**
+ * Every non-validation error body is `{detail: {code, message, ...}}`; request validation errors (422) keep
+ * FastAPI's `{detail: [{loc, msg, type}]}` list and get `code = "VALIDATION_ERROR"` here.
+ */
 export class ApiError extends Error {
   status: number;
+  code: string;
   detail: unknown;
 
   constructor(message: string, status: number, detail: unknown) {
@@ -56,14 +61,28 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
     this.detail = detail;
+    this.code = codeFrom(detail, status);
   }
+}
+
+function codeFrom(detail: unknown, status: number): string {
+  if (detail && typeof detail === "object" && !Array.isArray(detail) && "code" in detail) {
+    return String((detail as { code: unknown }).code);
+  }
+  if (Array.isArray(detail)) return "VALIDATION_ERROR";
+  return `HTTP_${status}`;
 }
 
 function messageFrom(detail: unknown, status: number): string {
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail)) {
+    // "message: Value error, must contain at least one letter or digit" instead of a bare message
     return detail
-      .map((item) => (typeof item === "object" && item && "msg" in item ? String(item.msg) : String(item)))
+      .map((item) => {
+        if (!item || typeof item !== "object" || !("msg" in item)) return String(item);
+        const loc = "loc" in item && Array.isArray(item.loc) ? item.loc.filter((p: unknown) => p !== "body").join(".") : "";
+        return loc ? `${loc}: ${String(item.msg)}` : String(item.msg);
+      })
       .join("; ");
   }
   if (detail && typeof detail === "object" && "message" in detail) {

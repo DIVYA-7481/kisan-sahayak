@@ -125,3 +125,68 @@ def test_mock_metrics_shape():
     assert body["mock"] is True and len(body["models"]) == 2
     for model in body["models"]:
         assert len(model["confusion"]["matrix"]) == 5 and len(model["per_class"]) == 5
+
+
+# --- Module 13: demo query, script styles and input validation ------------------------------------
+
+DEMO_QUERY = "टमाटर की पत्तियों पर काले धब्बे आ गए हैं, क्या करूँ?"
+
+
+def test_mock_classifies_the_demo_query_as_disease():
+    body = client.post(f"{P}/intent/predict", json={"text": DEMO_QUERY}).json()
+    assert body["mock"] is True and body["intent"] == "disease"
+
+
+def test_real_baseline_classifies_the_demo_query_as_disease(trained):
+    body = client.post(f"{P}/intent/predict", json={"text": DEMO_QUERY}).json()
+    assert body["mock"] is False and body["intent"] == "disease"
+    # chat gates the price/scheme routes on this number, and the demo relies on it being clear-cut
+    assert body["confidence"] > 0.5
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("गेहूं की पत्तियों पर पीली धारियां हैं", "disease"),        # Devanagari
+    ("aaj tamatar ka rate kya hai", "price"),                 # Hinglish
+    ("PM Kisan की next installment कब आएगी", "scheme"),       # code-mixed
+    ("कल बारिश होगी क्या", "weather"),
+])
+def test_real_baseline_on_each_script_style(trained, text, expected):
+    body = client.post(f"{P}/intent/predict", json={"text": text}).json()
+    assert body["intent"] == expected, body["scores"]
+    assert set(body["scores"]) == set(INTENTS)
+    assert sum(body["scores"].values()) == pytest.approx(1.0, abs=0.01)
+    assert all(0.0 <= p <= 1.0 for p in body["scores"].values())
+
+
+def test_real_prediction_is_deterministic(trained):
+    first = client.post(f"{P}/intent/predict", json={"text": DEMO_QUERY}).json()
+    second = client.post(f"{P}/intent/predict", json={"text": DEMO_QUERY}).json()
+    assert first["scores"] == second["scores"]
+
+
+def test_control_and_zero_width_characters_are_stripped_from_input():
+    body = client.post(f"{P}/intent/predict", json={"text": "टमा​टर\x00 में रोग"}).json()
+    assert body["text"] == "टमाटर में रोग"
+
+
+@pytest.mark.parametrize("body", [
+    {"text": ""},
+    {"text": "   "},
+    {"text": "​‌‍"},     # invisible only
+    {"text": "।।। ???"},                 # punctuation only
+    {"text": "🌾🍅"},                      # no letter or digit
+    {"text": "क" * 5001},                # over the 5000-character limit
+    {"text": 42},
+    {"text": "गेहूं", "model": "bert"},   # unknown model
+    {},
+])
+def test_invalid_requests_are_422_with_field_locations(body):
+    r = client.post(f"{P}/intent/predict", json=body)
+    assert r.status_code == 422
+    detail = r.json()["detail"]
+    assert isinstance(detail, list) and detail[0]["loc"][0] == "body"
+
+
+def test_metrics_accepts_a_missing_body():
+    r = client.post(f"{P}/intent/metrics")
+    assert r.status_code == 200 and r.json()["mock"] is True

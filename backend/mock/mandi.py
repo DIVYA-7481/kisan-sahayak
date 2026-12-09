@@ -28,7 +28,8 @@ def price(req: MandiPriceRequest) -> MandiPriceResponse:
     crop = resolve_crop(req.crop)
     if crop is None:
         raise ResourceNotFound(
-            f"Crop '{req.crop}' is not in the mock price table. Available: {', '.join(MANDI_CROPS)}"
+            f"Crop '{req.crop}' is not in the mock price table. Available: {', '.join(MANDI_CROPS)}",
+            code="MANDI_CROP_UNKNOWN",
         )
     market = normalize(req.market) if req.market else _DEFAULT_MARKET
     state = normalize(req.state) if req.state else _DEFAULT_STATE

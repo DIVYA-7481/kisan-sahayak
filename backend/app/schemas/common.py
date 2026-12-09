@@ -1,15 +1,46 @@
-from typing import Annotated, Literal, Optional
+import re
+from typing import Annotated, Any, Literal, Optional
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 IntentLabel = Literal["disease", "price", "scheme", "weather", "general"]
 EntityLabel = Literal[
     "CROP", "DISEASE", "SYMPTOM", "PLANT_PART", "PESTICIDE", "FERTILIZER", "LOCATION", "DOSAGE"
 ]
 
-QueryText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
-TextInput = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
-LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)]
+# C0 controls except tab/newline/CR, DEL, zero-width and bidi-control characters. hindi_text.normalize
+# already drops the zero-width ones; doing it here too means "​" alone fails validation with a clear
+# 422 instead of reaching a model as an empty string.
+_INVISIBLE = re.compile(
+    "[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f­​-‏‪-‮⁠-⁤⁦-⁩﻿]"
+)
+
+
+def strip_invisible(value: str) -> str:
+    return _INVISIBLE.sub("", value).strip()
+
+
+def _visible(value: str) -> str:
+    value = strip_invisible(value)
+    # Devanagari consonants/vowels and digits are alphanumeric; matras alone never form a word.
+    if not any(ch.isalnum() for ch in value):
+        raise ValueError("must contain at least one letter or digit")
+    return value
+
+
+def visible_text(max_length: int, min_length: int = 1) -> Any:
+    """Free-text field: whitespace-stripped, invisible characters removed, at least one letter or digit."""
+    return Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length),
+        AfterValidator(_visible),
+    ]
+
+
+QueryText = visible_text(1000)
+TextInput = visible_text(5000)
+LongText = visible_text(20000)
+ShortName = visible_text(60)  # crop / state / district / market / single embedding word
 
 
 class SourceRef(BaseModel):
