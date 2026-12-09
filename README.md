@@ -83,6 +83,22 @@ What you get:
   ```
 - On Linux, if the container cannot write `./models`, run `sudo chown -R 1000:1000 data models` once.
 
+### Single-service deployment (Render or any Python host)
+
+With `SERVE_FRONTEND=true` the API also serves the built dashboard from `frontend/dist` on the same origin (client
+routes like `/chat` fall back to `index.html`; `/api/*`, `/docs` and `/openapi.json` are unaffected). One service,
+one URL, no CORS. Render settings (Python 3 web service, Root Directory empty):
+
+- **Build command**
+  ```
+  pip install -r backend/requirements.txt -r backend/requirements-lite.txt && python -m scripts.corpus build && python -m scripts.lm --no-neural && python -m scripts.ner silver && python -m scripts.ner train --no-transformer --annotations data/annotated/silver/ner_annotations.jsonl && python -m scripts.intent --no-transformer && python -m scripts.retrieval --lexical-only && cd frontend && npm ci && npm run build
+  ```
+- **Start command** `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Environment** `SERVE_FRONTEND=true`, `USE_MOCK=false`, `USE_MOCK_EMBEDDINGS=true`, `WARM_MODELS=true`,
+  `PYTHON_VERSION=3.11.11`, optionally `DATA_GOV_API_KEY`. Health check path `/api/v1/health`.
+- Embeddings stay on mock data there because the FastText n-gram matrix is 800 MB (too big for a 512 MB
+  instance). Render's disk is temporary: saved NER annotations and the mandi cache are lost on redeploy.
+
 ## 2. Local setup
 
 Prerequisites: Python 3.10+ (3.11-3.13 tested), Node 18+ (20 recommended), optionally `make` and Poppler's

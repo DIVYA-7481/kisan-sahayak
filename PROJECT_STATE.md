@@ -354,6 +354,12 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
   so both `uvicorn app.main:app` (workdir `backend/`) and `python -m scripts.*` (workdir `/app`) work. pip retries
   and a 120 s timeout were added after the first build hit a PyPI read timeout. `full` installs CPU-only torch from
   the PyTorch index to avoid ~2 GB of CUDA wheels.
+- Single-service deployment (added after the first Render deploy showed only the API root JSON): `SERVE_FRONTEND=true`
+  mounts `app/frontend.SpaStaticFiles` over `FRONTEND_DIST` (default `frontend/dist`) at `/` after all API routes.
+  Unknown GET paths fall back to `index.html`; anything under `/api` keeps the JSON 404 envelope (also for POST,
+  which a plain catch-all GET route would have turned into a 405); `/assets/*` gets a 30-day immutable cache and
+  `index.html` `no-cache`. Off by default, so dev, Docker/nginx and the tests are unchanged
+  (`tests/test_frontend_serving.py`, 4 tests). Render recipe in the README; not yet verified on Render itself.
 - Tooling: `scripts/demo_check.py` (stdlib only) runs the judges' flow against a live API and prints PASS/FAIL;
   `make train-lite | train-full | demo-check | docker-up | docker-train-lite`.
 

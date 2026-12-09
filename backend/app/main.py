@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import get_settings
 from app.errors import error_detail, status_code_name
+from app.frontend import mount_frontend
 from app.routers import (
     chat, corpus, embeddings, evaluation, health, intent, lm,
     mandi, ner, retrieval, schemes, summarize,
@@ -105,9 +106,10 @@ def create_app() -> FastAPI:
                    retrieval, chat, mandi, schemes, summarize, evaluation):
         app.include_router(module.router, prefix=s.api_prefix)
 
-    @app.get("/", include_in_schema=False)
-    def root() -> dict:
-        return {"name": s.app_name, "version": s.app_version, "docs": "/docs", "api": s.api_prefix}
+    if not (s.serve_frontend and mount_frontend(app, s.frontend_dist)):
+        @app.get("/", include_in_schema=False)
+        def root() -> dict:
+            return {"name": s.app_name, "version": s.app_version, "docs": "/docs", "api": s.api_prefix}
 
     return app
 

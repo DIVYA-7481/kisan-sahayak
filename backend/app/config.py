@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # before the first real user (the cold first call takes 20-30 s with the transformer models).
     warm_models: bool = False
     log_level: str = "INFO"
+    # Single-service deployment (e.g. one Render web service): serve the built dashboard from frontend/dist
+    # on the same origin as the API. Off by default; local dev uses the Vite server on :5173.
+    serve_frontend: bool = False
+    frontend_dist: Path = ROOT_DIR / "frontend" / "dist"
     data_dir: Path = ROOT_DIR / "data"
     model_dir: Path = ROOT_DIR / "models"
 
