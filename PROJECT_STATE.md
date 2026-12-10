@@ -590,6 +590,20 @@ follow as Modules 6–12._
 - **Not verified:** the UI in a browser after this module's changes (API-level only; the client change is additive),
   the `ML=full` image, Linux bind-mount permissions (documented `chown 1000`), and the demo timing with a person.
 
+## Verification (Module 13, local full stack on Windows, 2026-12-10)
+- Render's 512 MB instance cannot hold the transformer stack, so the team demos locally. Set up on the demo laptop:
+  `backend\.venv` (Python 3.13) with torch 2.15 (CPU), transformers 5.27, faiss 1.16, gensim 4.4, scikit-learn 1.10;
+  a git-ignored `.env` with `USE_MOCK=false`, `WARM_MODELS=true` (and a `DATA_GOV_API_KEY`). Without `.env` the
+  backend defaults to mock mode, which is why the LM page once showed the hard-coded mock banner.
+- Every artifact trained into `models/`, reproducing the recorded numbers: intent TF-IDF 0.750 / MuRIL 0.925; NER CRF
+  1.000 (silver) / MuRIL 0.824; retrieval R@1 TF-IDF 0.615, embedding 0.769, reranker 0.750; LSTM test PPL 12.77.
+- `pytest`: **339 passed, 0 skipped, 1 xfailed** with all ML packages (the 17 former skips now run).
+  scikit-learn 1.10 emits FutureWarnings (`C` -> `alpha` in LogisticRegression; `average` default in 1.12).
+- Real mode end-to-end: `demo_check.py` all PASS; warm-up 39.5 s; demo chat ~3 s warm (cross-encoder rerank on this
+  CPU: ~2.5 s per query vs 169 ms recorded earlier on another machine); all three retrieval methods, MuRIL intent/NER,
+  embedding summarizer and the LSTM loss curve served; evaluation report 6/6 modules `ok`.
+- Live data.gov.in: timed out at 8 s and at 30 s from this network; the mandi module fell back to `sample` and said so.
+
 ## Module 13 review: remaining risks and quick wins
 Risks, most serious first:
 1. **Advice quality is bounded by hand-written data.** The KB seed, intent queries and eval questions were written

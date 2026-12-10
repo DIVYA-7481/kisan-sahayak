@@ -126,6 +126,30 @@ backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-lite.txt
 Training scripts run from the **repository root** (`python -m scripts.<module>`); uvicorn and pytest run from
 `backend/`. Copy `.env.example` to `.env` to change settings (section 5).
 
+**Windows, real mode with every model (local demo setup).** Without a `.env`, the backend starts in **mock mode**
+(the default), and the dashboard shows hard-coded sample numbers with a "mock" badge. For the real models:
+
+```powershell
+python -m venv backend\.venv
+$py = "backend\.venv\Scripts\python.exe"
+& $py -m pip install -r backend\requirements.txt -r backend\requirements-lite.txt
+& $py -m pip install torch --index-url https://download.pytorch.org/whl/cpu     # CPU-only, much smaller
+& $py -m pip install -r backend\requirements-ml.txt
+# train everything (~3 GB of model downloads the first time, ~20-30 min on CPU)
+& $py -m scripts.corpus build
+& $py -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30
+& $py -m scripts.lm
+& $py -m scripts.ner silver
+& $py -m scripts.ner train --annotations data/annotated/silver/ner_annotations.jsonl
+& $py -m scripts.intent
+& $py -m scripts.retrieval
+Copy-Item .env.example .env     # then set USE_MOCK=false and WARM_MODELS=true in .env
+.\scripts\run_backend.ps1       # reuses backend\.venv; the sidebar should say "Real mode"
+.\scripts\run_frontend.ps1
+```
+
+Tested on Python 3.13 with torch 2.15 (CPU), transformers 5.27, faiss 1.16, gensim 4.4 and scikit-learn 1.10.
+
 ## 3. Data and model downloads
 
 Nothing has to be downloaded to run the demo on the lite path. What is in the repository and what is fetched:
