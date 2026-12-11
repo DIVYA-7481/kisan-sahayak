@@ -39,7 +39,7 @@ class FollowUp(BaseModel):
     params: dict[str, str] = Field(default_factory=dict)
 
 
-ChatRoute = Literal["retrieval", "mandi", "schemes", "greeting", "clarify", "fallback"]
+ChatRoute = Literal["retrieval", "mandi", "schemes", "weather", "greeting", "clarify", "fallback"]
 
 
 class ChatResponse(BaseModel):

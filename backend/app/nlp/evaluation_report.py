@@ -471,9 +471,21 @@ def _one_error_points(n: int) -> Optional[float]:
     return 100.0 / n if n else None
 
 
-def _finding_corpus(report: Optional[CorpusReport]) -> Optional[Finding]:
+def _model_corpus(report: Optional[CorpusReport], embeddings: Optional[EmbeddingReport]) -> Optional[tuple[int, int]]:
+    """(docs, tokens) of the larger LM/embedding corpus (`make train-lm-big`), when it is larger than the tracked one."""
+    if report and embeddings and embeddings.num_tokens > report.num_tokens:
+        return embeddings.num_docs, embeddings.num_tokens
+    return None
+
+
+def _finding_corpus(report: Optional[CorpusReport], embeddings: Optional[EmbeddingReport] = None) -> Optional[Finding]:
     if not report or not report.num_tokens:
         return None
+    bigger = _model_corpus(report, embeddings)
+    bigger_en = (f" The language models and embeddings train on a larger corpus: {bigger[0]:,} documents / "
+                 f"{bigger[1]:,} tokens (these samples plus Hindi Wikipedia farming articles)." if bigger else "")
+    bigger_hi = (f" भाषा मॉडल और एम्बेडिंग एक बड़े कॉर्पस पर प्रशिक्षित हैं: {bigger[0]:,} दस्तावेज़ / "
+                 f"{bigger[1]:,} टोकन (ये नमूने और हिंदी विकिपीडिया के कृषि लेख)।" if bigger else "")
     top_tokens = sum(item.count for item in report.top_terms)
     top_share = top_tokens / report.num_tokens if report.num_tokens else 0.0
     small = report.num_docs < 50 or report.num_tokens < 10_000
@@ -489,6 +501,7 @@ def _finding_corpus(report: Optional[CorpusReport]) -> Optional[Finding]:
             f"औसत वाक्य {report.avg_sentence_len_tokens:.1f} टोकन और code-mixed/English हिस्सा "
             f"{report.english_or_codemixed_pct:.1%} है। "
             + ("यह आकार सभी डाउनस्ट्रीम स्कोर की सबसे बड़ी सीमा है।" if small else "यह आगे के मॉडलों के लिए उपयोगी आधार है।")
+            + bigger_hi
         ),
         body_en=(
             f"{report.num_sentences:,} sentences contain {report.vocab_size:,} word types "
@@ -496,6 +509,7 @@ def _finding_corpus(report: Optional[CorpusReport]) -> Optional[Finding]:
             f"The average sentence is {report.avg_sentence_len_tokens:.1f} tokens and code-mixed/English text is "
             f"{report.english_or_codemixed_pct:.1%}. "
             + ("This size is the main ceiling on every downstream score." if small else "This is a usable base for the models.")
+            + bigger_en
         ),
     )
 
@@ -1050,18 +1064,16 @@ def _summary(
     missing = [module.label_en for module in modules if module.status == "missing"]
     suffix_en = f" Missing artifacts: {', '.join(missing)}." if missing else " All six modules have artifacts."
     suffix_hi = f" अनुपलब्ध artifacts: {', '.join(missing)}।" if missing else " सभी छह मॉड्यूल के artifacts हैं।"
+    small = corpus and (corpus.num_docs < 50 or corpus.num_tokens < 10_000)
+    bigger = _model_corpus(corpus, embeddings)
     corpus_note_en = (
-        f" The corpus has only {corpus.num_docs} documents and {corpus.num_tokens:,} tokens, so the scores are "
-        "pipeline checks rather than production accuracy."
-        if corpus and (corpus.num_docs < 50 or corpus.num_tokens < 10_000)
-        else ""
-    )
+        f" The tracked corpus has only {corpus.num_docs} documents and {corpus.num_tokens:,} tokens, so the scores are "
+        "pipeline checks rather than production accuracy." if small else ""
+    ) + (f" Language models and embeddings use a larger {bigger[1]:,}-token corpus." if small and bigger else "")
     corpus_note_hi = (
-        f" कॉर्पस में केवल {corpus.num_docs} दस्तावेज़ और {corpus.num_tokens:,} टोकन हैं, इसलिए ये स्कोर "
-        "उत्पादन सटीकता नहीं, pipeline जाँच हैं।"
-        if corpus and (corpus.num_docs < 50 or corpus.num_tokens < 10_000)
-        else ""
-    )
+        f" ट्रैक किए गए कॉर्पस में केवल {corpus.num_docs} दस्तावेज़ और {corpus.num_tokens:,} टोकन हैं, इसलिए ये स्कोर "
+        "उत्पादन सटीकता नहीं, pipeline जाँच हैं।" if small else ""
+    ) + (f" भाषा मॉडल और एम्बेडिंग {bigger[1]:,} टोकन के बड़े कॉर्पस का उपयोग करते हैं।" if small and bigger else "")
     return (
         f"मापी गई मूल्यांकन रिपोर्ट ({available}/6 मॉड्यूल): {headline_hi}।" + suffix_hi + corpus_note_hi,
         f"Measured evaluation report ({available}/6 modules): {headline_en}." + suffix_en + corpus_note_en,
@@ -1113,7 +1125,7 @@ def assemble(
     findings = [
         item for item in (
             _finding_overall(modules, mock, corpus),
-            _finding_corpus(corpus),
+            _finding_corpus(corpus, embeddings),
             _finding_embeddings(embeddings),
             _finding_lm(lm),
             _finding_ner(ner),

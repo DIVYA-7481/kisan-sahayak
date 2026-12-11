@@ -7,6 +7,7 @@ same word + character n-gram index the Q&A retriever uses.
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,25 @@ from app.schemas.schemes import Scheme, SchemesSearchRequest, SchemesSearchRespo
 # Below this cosine the match is only incidental character n-gram overlap. Chosen by eye from ~15 probe
 # queries: off-topic ones topped out near 0.12, genuine scheme queries started near 0.14.
 MIN_SCORE = 0.13
+# A scheme whose own name or keyword appears in the query gets this bonus, plus a little per character of the
+# longest matched keyword so specific names ("पीएम-किसान") beat generic shared words ("अनुदान"). Without it,
+# a long keyword list dilutes the TF-IDF cosine and generic words ("योजना", "आवेदन") can pick the wrong scheme.
+KEYWORD_BONUS = 0.15
+KEYWORD_BONUS_PER_CHAR = 0.005
+
+
+def _keyword_bonus(record: dict[str, Any], query: str) -> float:
+    longest = 0
+    for keyword in (record["name_en"], *record["keywords"]):
+        key = normalize(keyword).casefold()
+        if len(key) < 3:
+            continue
+        # ASCII keywords need word boundaries ("kcc" must not match inside another word); Devanagari phrases
+        # are matched as substrings so inflected forms ("बीमा" in "बीमे") still count.
+        found = re.search(rf"(?<![a-z0-9]){re.escape(key)}(?![a-z0-9])", query) if key.isascii() else key in query
+        if found:
+            longest = max(longest, len(key))
+    return KEYWORD_BONUS + KEYWORD_BONUS_PER_CHAR * longest if longest else 0.0
 
 
 def schemes_path() -> Path:
@@ -64,9 +84,17 @@ def _index() -> tuple[list[dict[str, Any]], TfidfRetriever]:
 
 def search(req: SchemesSearchRequest) -> SchemesSearchResponse:
     records, retriever = _index()
-    found = retriever.search(normalize(req.query), req.top_k, req.category)
+    query = normalize(req.query)
+    scores = dict(retriever.search(query, len(records), req.category))
+    folded = query.casefold()
+    for row, record in enumerate(records):
+        if req.category is None or record["category"] == req.category:
+            bonus = _keyword_bonus(record, folded)
+            if bonus:
+                scores[row] = min(1.0, scores.get(row, 0.0) + bonus)
+    ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))[: req.top_k]
     results = [
         Scheme(**{k: v for k, v in records[row].items() if k != "keywords"}, score=round(score, 4))
-        for row, score in found if score >= MIN_SCORE
+        for row, score in ranked if score >= MIN_SCORE
     ]
     return SchemesSearchResponse(query=req.query, results=results, mock=False)

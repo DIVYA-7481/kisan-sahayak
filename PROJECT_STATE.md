@@ -624,6 +624,26 @@ follow as Modules 6–12._
 - Latency (warm / first call): chat 0.33 s / 1.2 s; LM endpoints 3-115 ms / up to 0.3 s; embedding neighbours 26 ms /
   1.7 s. Warm-up now also loads the LMs (0.2 s) and embeddings (1.0 s). A cold start after a long idle period took
   115 s (models re-read from disk) vs ~18-48 s otherwise: start the backend a few minutes before presenting.
+- Mandi page "Could not load mandi prices · HTTP 404": the page offers 21 states and free-text district/market, but
+  the sample CSV covers 6 states x 1 market. `mandi.price` now widens the filters (market -> district -> state ->
+  all markets) and explains it in `note`; chat adds "<state> का भाव उपलब्ध नहीं था ..." when it widened. All 198
+  crop x state choices return 200. After a failed live call (data.gov.in times out from the demo network after 8 s),
+  live fetches pause for 30 minutes (`LIVE_COOLDOWN_S`), and warm-up makes that first attempt at startup, so
+  price requests take ~11-31 ms instead of 8-10 s.
+- Real mandi prices (2026-12-11): data.gov.in "timed out" only because it stalls requests with Python's default
+  User-Agent; with a browser-style one it answers in ~1 s. Switched to the "Variety-wise Daily Market Prices"
+  resource (35985678-..., full history; the old 9ef84268-... is only today's partial feed), whose field names are
+  case-sensitive (`filters[Commodity]`, `sort[Arrival_Date]`; a lowercase sort key returns nothing). Paddy is
+  `Paddy(Common)` since Nov 2025. `python -m scripts.mandi` prefetches 14 days x 9 crops x all states (~69k rows,
+  27 states) into `data/mandi/cache.csv`; a crop with cache data from the last 3 days is served without a live call
+  (~50-150 ms) and without warnings; live calls are remembered for 30 min per region. Zero/inconsistent rows are
+  dropped; with >= 10 markets the min/max are the 10th/90th percentiles (all-India wheat ₹2,409-3,276, modal ₹2,762).
+- Full feature check (108 calls through the Vite proxy, every page's initial inputs and presets): 108/108 OK, no
+  mock, no 5xx. Fixes from reading the answers: chat answered PM-KUSUM for "पीएम-किसान योजना के लिए कैसे आवेदन करें?"
+  (scheme search now boosts a scheme whose own name/keyword is in the query, plus English keywords for all nine);
+  forecast questions get a new `weather` route pointing to IMD Meghdoot/Mausam instead of the generic fallback;
+  the Chatbot, Retrieval and Services pages always showed a "mock" badge (`PageHeader` defaulted to `mock=true`);
+  the evaluation summary now also states the 70,247-token LM/embedding corpus.
 - Test fix: `test_mandi.py` and `test_chat.py` fixtures now ignore `.env` (`Settings.model_config["env_file"] = None`);
   a real `DATA_GOV_API_KEY` there made two tests call data.gov.in and time out. `pytest`: 339 passed, 1 xfailed.
 

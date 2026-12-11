@@ -488,6 +488,7 @@ export default function ServicesHub() {
         page={PAGE}
         title={c.title}
         subtitle={c.subtitle}
+        mock={[mandi.data, schemes.data, summary.data].some((d) => d?.mock)}
         actions={
           <Button variant="secondary" size="sm" icon={RefreshCw} onClick={refresh} disabled={mandi.loading || schemes.loading || summary.loading}>
             {c.refresh}

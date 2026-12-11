@@ -187,6 +187,7 @@ export default function RetrievalComparison() {
         page={PAGE}
         title={c.title}
         subtitle={c.subtitle}
+        mock={Object.values(data ?? {}).some((r) => r.status === "fulfilled" && r.value?.mock)}
         actions={
           <Button variant="secondary" size="sm" icon={RefreshCw} onClick={() => run()} disabled={loading}>
             {t("common.refresh")}

@@ -40,6 +40,20 @@ SHOWN_HITS = 3
 
 FALLBACK_HI = "मुझे पक्का नहीं पता, कृपया अपने नजदीकी KVK से संपर्क करें।"
 FALLBACK_HINT_HI = "आप फसल का नाम और समस्या थोड़ा विस्तार से बताकर फिर पूछ सकते हैं।"
+# Forecast questions ("कल बारिश होगी?") have no answer in the advisory knowledge base, and this assistant has no
+# live forecast feed, so instead of the generic fallback it says so and points to the official IMD services.
+WEATHER_LINES_HI = [
+    "मैं मौसम का ताज़ा पूर्वानुमान नहीं देता; गलत पूर्वानुमान से फसल को नुकसान हो सकता है।",
+    "अपने ज़िले का 5 दिन का पूर्वानुमान और कृषि मौसम सलाह भारत मौसम विज्ञान विभाग (IMD) के 'मेघदूत' और "
+    "'मौसम' ऐप या mausam.imd.gov.in पर मुफ्त देखें।",
+    "बारिश की संभावना हो तो कीटनाशक का छिड़काव और सिंचाई टाल दें, और कटी फसल को ढककर रखें।",
+]
+WEATHER_SOURCE = SourceRef(name="भारत मौसम विज्ञान विभाग (IMD)", title="मौसम पूर्वानुमान और कृषि मौसम सलाह",
+                           url="https://mausam.imd.gov.in/")
+WEATHER_FOLLOW_UPS = [
+    FollowUp(text="पाला पड़ने से फसल कैसे बचाएं?"),
+    FollowUp(text="बारिश के बाद गेहूं में कौन से रोग लगते हैं?"),
+]
 DISCLAIMER_HI = (
     "सुरक्षा सूचना: किसी भी कीटनाशक या दवा की मात्रा प्रयोग से पहले अपने नजदीकी KVK या कृषि अधिकारी से "
     "अवश्य पुष्टि करें, और पैकेट पर लिखा लेबल पढ़ें।"
@@ -250,6 +264,8 @@ def _price(msg: str, candidates: list[str], intent_confidence: float, trace: lis
     where = ", ".join(part for part in (p.market, p.state) if part != "कई राज्य")
     lines = [f"{p.crop_hi} का ताज़ा भाव ({where}, {d.date:%d-%m-%Y}): न्यूनतम ₹{d.min_price:,}, "
              f"अधिकतम ₹{d.max_price:,}, मॉडल ₹{d.modal_price:,} प्रति क्विंटल।"]
+    if state and p.state != state:  # the mandi service widened the search beyond the asked state
+        lines.append(f"{state} का भाव उपलब्ध नहीं था, इसलिए दूसरी मंडियों का भाव दिखाया गया है।")
     if len(p.series) > 1:
         lines.append(f"बीते {len(p.series)} दिनों में भाव {_TREND_HI[p.trend]} ({p.change_pct:+.1f}%)।")
     lines.append(p.advisory_hi)
@@ -293,6 +309,9 @@ def reply(req: ChatRequest) -> ChatResponse:
 
     def done(label: str, intent_confidence: float, entities: list[Entity], answer: _Answer) -> ChatResponse:
         fallback = answer.confidence < CONFIDENCE_THRESHOLD and answer.route != "greeting"
+        if fallback and label == "weather":
+            answer.lines, answer.route, answer.sources = list(WEATHER_LINES_HI), "weather", [WEATHER_SOURCE]
+            answer.follow_ups, fallback = list(WEATHER_FOLLOW_UPS), False
         if fallback:
             answer.lines, answer.route, answer.sources = [FALLBACK_HI, FALLBACK_HINT_HI], "fallback", []
             answer.follow_ups = list(_STARTER_FOLLOW_UPS)

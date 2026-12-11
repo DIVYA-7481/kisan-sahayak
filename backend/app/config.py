@@ -55,7 +55,9 @@ class Settings(BaseSettings):
 
     # Mandi prices. Without a key the mandi module serves cached or sample CSV data instead.
     data_gov_api_key: Optional[str] = None
-    mandi_resource_id: str = "9ef84268-d588-465a-a308-a864a43d0070"
+    # "Variety-wise Daily Market Prices Data of Commodity" (Agmarknet): full history, filterable by date.
+    # The older "current daily price" resource (9ef84268-d588-465a-a308-a864a43d0070) only holds today's partial feed.
+    mandi_resource_id: str = "35985678-0d79-46b4-9ed6-6f13308a1d24"
     mandi_timeout_s: float = 8.0
 
     @property

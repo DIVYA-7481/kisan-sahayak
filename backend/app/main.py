@@ -45,11 +45,19 @@ def _warm_embeddings() -> str:
     return "FastText + Word2Vec loaded"
 
 
-WARM_STEPS = (("chat", _warm_chat), ("lm", _warm_lm), ("embeddings", _warm_embeddings))
+def _warm_mandi() -> str:
+    from app.nlp import mandi as real_mandi
+    from app.schemas.mandi import MandiPriceRequest
+
+    # Makes the one slow live data.gov.in attempt now; if it fails, live calls pause and pages answer instantly.
+    return f"data_mode={real_mandi.price(MandiPriceRequest(crop='गेहूं')).data_mode}"
+
+
+WARM_STEPS = (("chat", _warm_chat), ("lm", _warm_lm), ("embeddings", _warm_embeddings), ("mandi", _warm_mandi))
 
 
 def warm_models() -> None:
-    """Load the chat pipeline (demo query) and the LM/embedding dashboards' models once. Never raises."""
+    """Load the chat pipeline (demo query), the LM/embedding models and try live mandi prices once. Never raises."""
     from app.deps import is_mock
 
     for module, step in WARM_STEPS:

@@ -170,7 +170,7 @@ Nothing has to be downloaded to run the demo on the lite path. What is in the re
 | `google/muril-base-cased` (~950 MB) | HF cache | no | downloaded by `scripts.ner` / `scripts.intent` (full path) |
 | `intfloat/multilingual-e5-small` (~470 MB) | HF cache | no | downloaded by `scripts.retrieval` |
 | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (~470 MB) | HF cache | no | downloaded by `scripts.retrieval` |
-| Live mandi prices | data.gov.in (Agmarknet) | no | free API key → `DATA_GOV_API_KEY` in `.env` |
+| Live mandi prices | data.gov.in (Agmarknet) | no | free API key → `DATA_GOV_API_KEY` in `.env`, then `python -m scripts.mandi` (~5 min) saves the last 14 days of real prices for all 9 crops and every state into `data/mandi/cache.csv`; re-run on the morning of a demo |
 | Hindi Wikipedia farming articles (~90, CC BY-SA 4.0) | `data/raw-input/wikipedia/` | no | `make lm-corpus` (`python -m scripts.corpus.fetch_wikipedia`, then build + merge into `data/cleaned/lm_docs.jsonl`) |
 
 **Your own corpus.** Put files under `data/raw-input/<SOURCE>/...` (PDF, HTML, TXT or KCC-style CSV; the first

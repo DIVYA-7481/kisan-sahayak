@@ -12,6 +12,7 @@ With the full transformer stack they differ slightly, so read them off the scree
 
 - [ ] Stack running in **real mode** with warm-up: `docker compose up -d` (compose sets `USE_MOCK=false`,
       `WARM_MODELS=true`) or locally `USE_MOCK=false WARM_MODELS=true` + `make dev`.
+- [ ] Morning of the demo: `python -m scripts.mandi` refreshes real Agmarknet prices (needs `DATA_GOV_API_KEY`; ~5 min).
 - [ ] `python scripts/demo_check.py --base http://localhost:8080/api/v1` prints **READY** (local dev: no `--base`).
       This also makes the models warm.
 - [ ] Browser at 110-125 % zoom, light theme, Hindi UI, sidebar expanded. Close other tabs and notifications.

@@ -104,6 +104,14 @@ def test_short_seed_answer_is_shown_whole_without_a_summarizer_chip(stub):
     assert "open_summarizer" not in [f.action for f in body.follow_ups]
 
 
+def test_forecast_question_without_evidence_points_to_imd_instead_of_the_generic_fallback(stub):
+    stub.label, stub.logit = "weather", -5.0
+    body = _ask("कल बारिश होगी क्या")
+    assert body.route == "weather" and not body.fallback and body.intent == "weather"
+    assert "मेघदूत" in body.reply_hi and "पक्का नहीं पता" not in body.reply_hi
+    assert body.sources[0].url == "https://mausam.imd.gov.in/" and body.reply_hi.endswith(chat.DISCLAIMER_HI)
+
+
 def test_weak_retrieval_evidence_gives_the_fixed_fallback_and_keeps_the_disclaimer(stub):
     stub.logit = -5.0
     body = _ask("क्रिकेट मैच का स्कोर क्या है")
@@ -173,6 +181,13 @@ def test_price_route_takes_the_crop_from_history(stub, mandi_data):
     stub.entities = [Entity(text="गेहूं", label="CROP", start=0, end=4)]
     body = _ask("और उसका भाव?", history)
     assert body.route == "mandi" and "गेहूं का ताज़ा भाव" in body.reply_hi
+
+
+def test_price_for_a_state_without_rows_shows_other_markets_and_says_so(stub, mandi_data):
+    stub.label = "price"
+    body = _ask("पंजाब में गेहूं का भाव क्या है")
+    assert body.route == "mandi" and "₹2,300" in body.reply_hi
+    assert "पंजाब का भाव उपलब्ध नहीं था" in body.reply_hi and "(Karnal, हरियाणा" in body.reply_hi
 
 
 def test_price_for_a_crop_with_no_rows_says_so(stub, mandi_data):

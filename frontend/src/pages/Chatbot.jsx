@@ -71,6 +71,7 @@ const COPY = {
       retrieval: "रिट्रीवल + सारांश",
       mandi: "मंडी सेवा",
       schemes: "योजना खोज",
+      weather: "मौसम जानकारी",
       greeting: "अभिवादन",
       clarify: "स्पष्टीकरण",
       fallback: "फ़ॉलबैक (भरोसा कम)",
@@ -121,6 +122,7 @@ const COPY = {
       retrieval: "Retrieval + summary",
       mandi: "Mandi service",
       schemes: "Scheme finder",
+      weather: "Weather guidance",
       greeting: "Greeting",
       clarify: "Clarification",
       fallback: "Fallback (low confidence)",
@@ -497,6 +499,7 @@ export default function Chatbot() {
         page={PAGE}
         title={c.title}
         subtitle={c.subtitle}
+        mock={messages.some((m) => m.meta?.mock)}
         actions={
           <Button variant="secondary" size="sm" icon={RefreshCw} onClick={newChat} disabled={loading}>
             {c.clear}

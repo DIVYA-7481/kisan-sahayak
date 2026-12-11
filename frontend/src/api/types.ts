@@ -664,7 +664,7 @@ export interface TraceStep {
 }
 
 export type FollowUpAction = "ask" | "open_mandi" | "open_schemes" | "open_summarizer";
-export type ChatRoute = "retrieval" | "mandi" | "schemes" | "greeting" | "clarify" | "fallback";
+export type ChatRoute = "retrieval" | "mandi" | "schemes" | "weather" | "greeting" | "clarify" | "fallback";
 
 export interface FollowUp {
   text: string;

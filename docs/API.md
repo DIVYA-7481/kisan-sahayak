@@ -724,7 +724,11 @@ earlier live fetches) -> `sample` (`data/mandi/sample_prices.csv`, illustrative 
 mean of modals. The live API returns only the current day, so a trend appears only after several days of fetches
 have accumulated in the cache. The window ends at the newest data available, not at today's date.
 `trend` is `up | down | stable` (change over the window greater than +1.5%, below -1.5%, otherwise stable).
-Unknown crop returns 404 `MANDI_CROP_UNKNOWN`; no rows for the crop/place filter returns 404 `MANDI_NO_DATA`.
+Unknown crop returns 404 `MANDI_CROP_UNKNOWN`. If no rows match the place filters, the search widens step by step
+(drop `market`, then `district`, then `state`) and `note` names the dropped filters, e.g. "No prices found for state
+'राजस्थान'; showing the average of all available markets instead." `MANDI_NO_DATA` (404) is left only for a known
+crop with no rows anywhere. After a failed live call, live fetches pause for 30 minutes (`note` says so), so requests
+do not each wait for the data.gov.in timeout.
 
 ## POST /schemes/search
 
