@@ -22,7 +22,7 @@ import {
 import { embeddingCompare, embeddingProject } from "../api/client";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
-import { chartTheme } from "../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../lib/chartTheme.js";
 import { cn } from "../lib/cn.js";
 import { formatDecimal, formatNumber, formatPercent } from "../lib/format.js";
 import { getPage } from "../config/pages.js";
@@ -197,6 +197,14 @@ const METHODS = [
 ];
 
 const EXAMPLES = ["गेहूं", "धान", "रतुआ", "यूरिया", "कीटनाशक", "टमाटर"];
+
+// "PC 1 (12.3% variance)" for PCA, "t-SNE 1" for t-SNE (whose axes have no units or meaning of their own).
+function projectionAxisTitle(projection, index, lang) {
+  if (projection?.method === "tsne") return pick(lang, `t-SNE आयाम ${index + 1}`, `t-SNE dimension ${index + 1}`);
+  const variance = projection?.explained_variance?.[index];
+  const share = variance == null ? "" : ` (${(variance * 100).toFixed(1)}% ${pick(lang, "विचरण", "variance")})`;
+  return `${pick(lang, "मुख्य घटक", "Principal component")} ${index + 1}${share}`;
+}
 
 const INITIAL = { word: "गेहूं", topK: 10, model: "fasttext", method: "pca", topN: 200 };
 
@@ -636,7 +644,8 @@ export default function EmbeddingsExplorer() {
                     tick={false}
                     axisLine={false}
                     tickLine={false}
-                    height={8}
+                    height={24}
+                    label={xTitle(projectionAxisTitle(projectionData, 0, lang), colors)}
                   />
                   <YAxis
                     type="number"
@@ -644,7 +653,8 @@ export default function EmbeddingsExplorer() {
                     tick={false}
                     axisLine={false}
                     tickLine={false}
-                    width={8}
+                    width={24}
+                    label={yTitle(projectionAxisTitle(projectionData, 1, lang), colors)}
                   />
                   <Tooltip
                     cursor={{ strokeDasharray: "3 3" }}

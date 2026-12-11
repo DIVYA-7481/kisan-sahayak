@@ -31,7 +31,7 @@ import {
 import { evaluationSummary } from "../api/client";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
-import { chartTheme } from "../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../lib/chartTheme.js";
 import { cn } from "../lib/cn.js";
 import { formatDate, formatDecimal, formatNumber, formatPercent } from "../lib/format.js";
 import { downloadEvaluationMarkdown } from "../lib/evaluationMarkdown.js";
@@ -144,7 +144,7 @@ const COPY = {
     support: "Support",
     confusion: "Confusion matrix",
     confusionDesc: "पंक्ति = सही इरादा, स्तंभ = अनुमानित; रंग पंक्ति के अनुपात से।",
-    trueLabel: "सही ↓ / अनुमानित →",
+    trueLabel: "सही लेबल ↓",
     retTitle: "रिट्रीवल",
     retDesc: "एक ही मूल्यांकन सेट पर TF-IDF, एम्बेडिंग और reranker की गुणवत्ता और लेटेंसी।",
     recall1: "Recall@1",
@@ -282,7 +282,7 @@ const COPY = {
     support: "Support",
     confusion: "Confusion matrix",
     confusionDesc: "Rows are the true intent, columns the prediction; shading is the share of the row.",
-    trueLabel: "true ↓ / predicted →",
+    trueLabel: "True label ↓",
     retTitle: "Retrieval",
     retDesc: "Quality and latency of TF-IDF, embedding search and the reranker on the same evaluation set.",
     recall1: "Recall@1",
@@ -789,11 +789,11 @@ export default function EvaluationReport() {
                       <BarChart
                         data={data.corpus.top_terms.map((item) => ({ name: item.item, count: item.count }))}
                         layout="vertical"
-                        margin={{ top: 4, right: 24, bottom: 0, left: 8 }}
+                        margin={{ top: 4, right: 24, bottom: 0, left: 12 }}
                       >
                         <CartesianGrid horizontal={false} stroke={colors.grid} />
-                        <XAxis type="number" tick={{ fontSize: 11 }} stroke={colors.axis} />
-                        <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11 }} stroke={colors.axis} />
+                        <XAxis type="number" tick={{ fontSize: 11 }} stroke={colors.axis} allowDecimals={false} height={X_TITLE_HEIGHT} label={xTitle(pick(lang, "आवृत्ति (बार)", "Frequency (count)"), colors)} />
+                        <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11 }} stroke={colors.axis} label={yTitle(pick(lang, "शब्द", "Term"), colors)} />
                         <Tooltip
                           content={<ChartTooltip valueFormatter={(value) => formatNumber(value, lang)} />}
                           cursor={{ fill: colors.cursor }}
@@ -849,10 +849,10 @@ export default function EvaluationReport() {
                   </Card>
                   <ChartCard title={c.probeChart} description={c.probeChartDesc} height={340}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={embeddingChart} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                      <BarChart data={embeddingChart} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
                         <CartesianGrid vertical={false} stroke={colors.grid} />
-                        <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke={colors.axis} interval={0} />
-                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke={colors.axis} tickFormatter={(value) => `${value}%`} />
+                        <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke={colors.axis} interval={0} height={X_TITLE_HEIGHT} label={xTitle(pick(lang, "जाँच शब्द", "Probe word"), colors)} />
+                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke={colors.axis} tickFormatter={(value) => `${value}%`} width={64} label={yTitle(pick(lang, "उसी श्रेणी के पड़ोसी (%)", "Same-category neighbours (%)"), colors)} />
                         <Tooltip content={<ChartTooltip valueFormatter={(value) => `${value}%`} />} cursor={{ fill: colors.cursor }} />
                         <Legend wrapperStyle={{ fontSize: 12 }} />
                         <Bar isAnimationActive={false} dataKey="fasttext" name="FastText" fill={colors.palette[0]} radius={[4, 4, 0, 0]} />
@@ -902,10 +902,10 @@ export default function EvaluationReport() {
                 <div className="grid gap-5 xl:grid-cols-[1.25fr_1fr]">
                   <ChartCard title={c.lmTitle} description={`${c.lowerBetter} · ${c.testPpl}`} height={320}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={lmChart} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                      <BarChart data={lmChart} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
                         <CartesianGrid vertical={false} stroke={colors.grid} />
-                        <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke={colors.axis} interval={0} />
-                        <YAxis tick={{ fontSize: 11 }} stroke={colors.axis} />
+                        <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke={colors.axis} interval={0} height={X_TITLE_HEIGHT} label={xTitle(pick(lang, "भाषा मॉडल", "Language model"), colors)} />
+                        <YAxis tick={{ fontSize: 11 }} stroke={colors.axis} width={64} label={yTitle(pick(lang, "Perplexity (कम बेहतर)", "Perplexity (lower is better)"), colors)} />
                         <Tooltip content={<ChartTooltip valueFormatter={(value) => formatDecimal(value, 1, lang)} />} cursor={{ fill: colors.cursor }} />
                         <Legend wrapperStyle={{ fontSize: 12 }} />
                         <Bar isAnimationActive={false} dataKey="train" name={c.trainPpl} fill={colors.palette[1]} radius={[4, 4, 0, 0]} />
@@ -988,10 +988,10 @@ export default function EvaluationReport() {
                 <div className="grid gap-5 xl:grid-cols-[1fr_1.2fr]">
                   <ChartCard title={c.nerTitle} description={`${data.ner.test_sentences} ${c.sentences.toLowerCase()} · ${formatNumber(data.ner.test_entity_count, lang)} ${c.testEntities}`} height={320}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={nerChart} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                      <BarChart data={nerChart} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
                         <CartesianGrid vertical={false} stroke={colors.grid} />
-                        <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} />
-                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke={colors.axis} tickFormatter={(value) => `${value}%`} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} height={X_TITLE_HEIGHT} label={xTitle(pick(lang, "NER मॉडल", "NER model"), colors)} />
+                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke={colors.axis} tickFormatter={(value) => `${value}%`} width={64} label={yTitle(pick(lang, "स्कोर (%)", "Score (%)"), colors)} />
                         <Tooltip content={<ChartTooltip valueFormatter={(value) => `${value}%`} />} cursor={{ fill: colors.cursor }} />
                         <Legend wrapperStyle={{ fontSize: 12 }} />
                         <Bar isAnimationActive={false} dataKey="precision" name={c.precision} fill={colors.palette[3]} radius={[4, 4, 0, 0]} />
@@ -1050,10 +1050,10 @@ export default function EvaluationReport() {
                 <div className="grid gap-5 xl:grid-cols-[1fr_1.2fr]">
                   <ChartCard title={c.intentTitle} description={`${formatNumber(data.intent.num_examples, lang)} ${c.testQueries} · ${formatNumber(data.intent.test_examples, lang)} test`} height={320}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={intentChart} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                      <BarChart data={intentChart} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
                         <CartesianGrid vertical={false} stroke={colors.grid} />
-                        <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} />
-                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke={colors.axis} tickFormatter={(value) => `${value}%`} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} height={X_TITLE_HEIGHT} label={xTitle(pick(lang, "इरादा मॉडल", "Intent model"), colors)} />
+                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke={colors.axis} tickFormatter={(value) => `${value}%`} width={64} label={yTitle(pick(lang, "स्कोर (%)", "Score (%)"), colors)} />
                         <Tooltip content={<ChartTooltip valueFormatter={(value) => `${value}%`} />} cursor={{ fill: colors.cursor }} />
                         <Legend wrapperStyle={{ fontSize: 12 }} />
                         <Bar isAnimationActive={false} dataKey="accuracy" name={c.accuracy} fill={colors.palette[0]} radius={[4, 4, 0, 0]} />
@@ -1148,10 +1148,10 @@ export default function EvaluationReport() {
                 <div className="grid gap-5 xl:grid-cols-[1.2fr_1fr]">
                   <ChartCard title={c.retTitle} description={`${formatNumber(data.retrieval.eval_questions, lang)} ${c.evalQuestions} · ${formatNumber(data.retrieval.num_entries, lang)} ${c.kbEntries}`} height={320}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={retrievalChart} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                      <BarChart data={retrievalChart} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
                         <CartesianGrid vertical={false} stroke={colors.grid} />
-                        <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} interval={0} />
-                        <YAxis domain={[0, 1]} tick={{ fontSize: 11 }} stroke={colors.axis} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} interval={0} height={X_TITLE_HEIGHT} label={xTitle(pick(lang, "मेट्रिक", "Metric"), colors)} />
+                        <YAxis domain={[0, 1]} tick={{ fontSize: 11 }} stroke={colors.axis} width={64} label={yTitle(pick(lang, "स्कोर (0-1, अधिक बेहतर)", "Score (0-1, higher is better)"), colors)} />
                         <Tooltip content={<ChartTooltip valueFormatter={(value) => formatDecimal(value, 3, lang)} />} cursor={{ fill: colors.cursor }} />
                         <Legend wrapperStyle={{ fontSize: 12 }} />
                         {data.retrieval.methods.map((method, index) => (

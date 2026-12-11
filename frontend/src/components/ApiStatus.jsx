@@ -59,7 +59,7 @@ export default function ApiStatus({ compact = false }) {
         <div className="mt-1 flex items-center justify-between gap-2">
           <span>{health.use_mock ? t("topbar.mock") : t("topbar.real")}</span>
           <span className="font-mono text-[10px]">
-            {t("topbar.mockCount", { n: mockCount, total })}
+            {mockCount ? t("topbar.mockCount", { n: mockCount, total }) : t("topbar.allReal", { total })}
           </span>
         </div>
       )}

@@ -61,7 +61,7 @@ export default function Layout() {
           <Outlet />
         </main>
         <footer className="print-hidden mx-auto w-full max-w-[1500px] px-4 pb-8 text-center text-[11px] text-muted md:px-8">
-          Kisan Sahayak · FastAPI + React · Sample data for UI demonstration
+          Kisan Sahayak · FastAPI + React · Hindi agricultural NLP
         </footer>
       </div>
     </div>

@@ -34,7 +34,7 @@ import {
 import { corpusAnalyze, corpusStats } from "../api/client";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
-import { chartTheme } from "../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../lib/chartTheme.js";
 import { cn } from "../lib/cn.js";
 import { formatDecimal, formatNumber, formatPercent } from "../lib/format.js";
 import { getPage } from "../config/pages.js";
@@ -1012,7 +1012,7 @@ export default function CorpusAnalysis() {
             >
               <div data-chart-export data-chart-title={c.zipf} className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={view.zipf ?? []} margin={{ top: 4, right: 16, bottom: 4, left: 0 }}>
+                  <LineChart data={view.zipf ?? []} margin={{ top: 4, right: 16, bottom: 4, left: 8 }}>
                     <CartesianGrid stroke={colors.grid} />
                     <XAxis
                       dataKey="rank"
@@ -1022,6 +1022,8 @@ export default function CorpusAnalysis() {
                       tick={{ fontSize: 11 }}
                       stroke={colors.axis}
                       tickFormatter={(value) => formatNumber(value, lang)}
+                      height={X_TITLE_HEIGHT}
+                      label={xTitle(pick(lang, "शब्द की रैंक (लॉग स्केल)", "Word rank (log scale)"), colors)}
                     />
                     <YAxis
                       type="number"
@@ -1030,6 +1032,8 @@ export default function CorpusAnalysis() {
                       tick={{ fontSize: 11 }}
                       stroke={colors.axis}
                       tickFormatter={(value) => formatNumber(value, lang)}
+                      width={64}
+                      label={yTitle(pick(lang, "आवृत्ति (लॉग स्केल)", "Frequency (log scale)"), colors)}
                     />
                     <Tooltip content={<ChartTooltip valueFormatter={(value) => formatNumber(value, lang)} />} />
                     <Line
@@ -1058,8 +1062,6 @@ export default function CorpusAnalysis() {
                       innerRadius={58}
                       outerRadius={88}
                       paddingAngle={3}
-                      labelLine={false}
-                      label={({ chartName, percent }) => `${chartName} ${formatPercent(percent, 1, lang)}`}
                     >
                       {tokenShare.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} />
@@ -1081,10 +1083,22 @@ export default function CorpusAnalysis() {
             <ChartCard title={c.coverage} description={c.coverageNote}>
               <div data-chart-export data-chart-title={c.coverage} className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={coverageData} margin={{ top: 4, right: 8, bottom: 4, left: 0 }}>
+                  <ComposedChart data={coverageData} margin={{ top: 4, right: 8, bottom: 4, left: 8 }}>
                     <CartesianGrid vertical={false} stroke={colors.grid} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke={colors.axis} />
-                    <YAxis yAxisId="types" tick={{ fontSize: 11 }} stroke={colors.axis} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      height={X_TITLE_HEIGHT}
+                      label={xTitle(pick(lang, "लक्ष्य टोकन कवरेज", "Target token coverage"), colors)}
+                    />
+                    <YAxis
+                      yAxisId="types"
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      width={64}
+                      label={yTitle(pick(lang, "आवश्यक शब्द-प्रकार", "Word types needed"), colors)}
+                    />
                     <YAxis
                       yAxisId="share"
                       orientation="right"
@@ -1092,6 +1106,8 @@ export default function CorpusAnalysis() {
                       tick={{ fontSize: 11 }}
                       stroke={colors.axis}
                       tickFormatter={(value) => `${value}%`}
+                      width={56}
+                      label={yTitle(pick(lang, "कवर हुए टोकन (%)", "Tokens covered (%)"), colors, "right")}
                     />
                     <Tooltip
                       content={(
@@ -1129,10 +1145,21 @@ export default function CorpusAnalysis() {
             <ChartCard title={c.sentenceHist} description={sentenceDescription}>
               <div data-chart-export data-chart-title={c.sentenceHist} className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={sentenceHistogram} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+                  <BarChart data={sentenceHistogram} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
                     <CartesianGrid vertical={false} stroke={colors.grid} />
-                    <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke={colors.axis} />
-                    <YAxis tick={{ fontSize: 11 }} stroke={colors.axis} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 10 }}
+                      stroke={colors.axis}
+                      height={X_TITLE_HEIGHT}
+                      label={xTitle(pick(lang, "वाक्य लंबाई (टोकन)", "Sentence length (tokens)"), colors)}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      allowDecimals={false}
+                      label={yTitle(pick(lang, "वाक्यों की संख्या", "Number of sentences"), colors)}
+                    />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: colors.cursor }} />
                     <Bar isAnimationActive={false} dataKey="count" name={c.sentences} fill={colors.palette[0]} radius={[6, 6, 0, 0]} />
                   </BarChart>
@@ -1143,10 +1170,21 @@ export default function CorpusAnalysis() {
             <ChartCard title={c.wordHist} description={wordDescription}>
               <div data-chart-export data-chart-title={c.wordHist} className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={wordHistogram} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+                  <BarChart data={wordHistogram} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
                     <CartesianGrid vertical={false} stroke={colors.grid} />
-                    <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke={colors.axis} />
-                    <YAxis tick={{ fontSize: 11 }} stroke={colors.axis} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 10 }}
+                      stroke={colors.axis}
+                      height={X_TITLE_HEIGHT}
+                      label={xTitle(pick(lang, "शब्द लंबाई (अक्षर)", "Word length (characters)"), colors)}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      allowDecimals={false}
+                      label={yTitle(pick(lang, "टोकन की संख्या", "Number of tokens"), colors)}
+                    />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: colors.cursor }} />
                     <Bar isAnimationActive={false} dataKey="count" name={c.tokens} fill={colors.palette[2]} radius={[6, 6, 0, 0]} />
                   </BarChart>
@@ -1159,10 +1197,24 @@ export default function CorpusAnalysis() {
             <ChartCard title={c.topTokens} description={c.topTokensNote}>
               <div data-chart-export data-chart-title={c.topTokens} className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={view.top_tokens ?? []} layout="vertical" margin={{ top: 4, right: 20, bottom: 0, left: 8 }}>
+                  <BarChart data={view.top_tokens ?? []} layout="vertical" margin={{ top: 4, right: 20, bottom: 0, left: 12 }}>
                     <CartesianGrid horizontal={false} stroke={colors.grid} />
-                    <XAxis type="number" tick={{ fontSize: 11 }} stroke={colors.axis} />
-                    <YAxis type="category" dataKey="item" width={105} tick={{ fontSize: 12 }} stroke={colors.axis} />
+                    <XAxis
+                      type="number"
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      allowDecimals={false}
+                      height={X_TITLE_HEIGHT}
+                      label={xTitle(pick(lang, "आवृत्ति (बार)", "Frequency (count)"), colors)}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="item"
+                      width={105}
+                      tick={{ fontSize: 12 }}
+                      stroke={colors.axis}
+                      label={yTitle(pick(lang, "टोकन", "Token"), colors)}
+                    />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: colors.cursor }} />
                     <Bar isAnimationActive={false} dataKey="count" name={c.count} fill={colors.palette[0]} radius={[0, 6, 6, 0]} />
                   </BarChart>
@@ -1173,10 +1225,24 @@ export default function CorpusAnalysis() {
             <ChartCard title={`${c.topNgrams} · ${view.ngram}-gram`}>
               <div data-chart-export data-chart-title={`${c.topNgrams} · ${view.ngram}-gram`} className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={view.top_ngrams ?? []} layout="vertical" margin={{ top: 4, right: 20, bottom: 0, left: 8 }}>
+                  <BarChart data={view.top_ngrams ?? []} layout="vertical" margin={{ top: 4, right: 20, bottom: 0, left: 12 }}>
                     <CartesianGrid horizontal={false} stroke={colors.grid} />
-                    <XAxis type="number" tick={{ fontSize: 11 }} stroke={colors.axis} />
-                    <YAxis type="category" dataKey="item" width={145} tick={{ fontSize: 11 }} stroke={colors.axis} />
+                    <XAxis
+                      type="number"
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      allowDecimals={false}
+                      height={X_TITLE_HEIGHT}
+                      label={xTitle(pick(lang, "आवृत्ति (बार)", "Frequency (count)"), colors)}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="item"
+                      width={145}
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      label={yTitle(`${view.ngram}-gram`, colors)}
+                    />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: colors.cursor }} />
                     <Bar isAnimationActive={false} dataKey="count" name={c.count} fill={colors.palette[2]} radius={[0, 6, 6, 0]} />
                   </BarChart>

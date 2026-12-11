@@ -9,6 +9,15 @@ export default function ConfusionHeatmap({ confusion, lang, corner, formatLabel 
       <table className="border-separate border-spacing-0.5 text-[11px]">
         <thead>
           <tr>
+            <th />
+            <th
+              colSpan={labels.length}
+              className="px-1 pb-1 text-center text-[11px] font-semibold uppercase tracking-wide text-muted"
+            >
+              {lang === "hi" ? "मॉडल का अनुमान →" : "Predicted label →"}
+            </th>
+          </tr>
+          <tr>
             <th className="px-2 py-1 text-left font-normal text-muted">{corner}</th>
             {labels.map((label) => (
               <th

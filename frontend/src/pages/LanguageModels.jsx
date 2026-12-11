@@ -16,7 +16,7 @@ import { AlertTriangle, BookOpen, BrainCircuit, Gauge, RefreshCw, ScanLine, Spar
 import { lmGenerate, lmPerplexity, lmScore } from "../api/client";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
-import { chartTheme } from "../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../lib/chartTheme.js";
 import { cn } from "../lib/cn.js";
 import { formatDecimal, formatNumber, formatPercent } from "../lib/format.js";
 import { getPage } from "../config/pages.js";
@@ -524,15 +524,28 @@ export default function LanguageModels() {
               }
             >
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
                   <CartesianGrid vertical={false} stroke={colors.grid} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 11 }}
+                    stroke={colors.axis}
+                    height={X_TITLE_HEIGHT}
+                    label={xTitle(pick(lang, "भाषा मॉडल", "Language model"), colors)}
+                  />
                   <YAxis
                     scale={scale}
                     domain={scale === "log" ? [1, "auto"] : [0, "auto"]}
                     allowDataOverflow
                     tick={{ fontSize: 11 }}
                     stroke={colors.axis}
+                    width={64}
+                    label={yTitle(
+                      scale === "log"
+                        ? pick(lang, "Perplexity (लॉग स्केल, कम बेहतर)", "Perplexity (log scale, lower is better)")
+                        : pick(lang, "Perplexity (कम बेहतर)", "Perplexity (lower is better)"),
+                      colors,
+                    )}
                   />
                   <Tooltip
                     content={<ChartTooltip valueFormatter={(value) => formatDecimal(value, 2, lang)} />}
@@ -554,10 +567,22 @@ export default function LanguageModels() {
             >
               {data.loss_curve.length ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data.loss_curve} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
+                  <LineChart data={data.loss_curve} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
                     <CartesianGrid stroke={colors.grid} strokeDasharray="3 3" />
-                    <XAxis dataKey="epoch" tick={{ fontSize: 11 }} stroke={colors.axis} />
-                    <YAxis tick={{ fontSize: 11 }} stroke={colors.axis} domain={["auto", "auto"]} />
+                    <XAxis
+                      dataKey="epoch"
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      height={X_TITLE_HEIGHT}
+                      label={xTitle(pick(lang, "प्रशिक्षण epoch", "Training epoch"), colors)}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11 }}
+                      stroke={colors.axis}
+                      domain={["auto", "auto"]}
+                      width={64}
+                      label={yTitle(pick(lang, "Cross-entropy loss (nats/टोकन)", "Cross-entropy loss (nats/token)"), colors)}
+                    />
                     <Tooltip
                       content={
                         <ChartTooltip

@@ -13,7 +13,7 @@ import { Crosshair, Gauge, RefreshCw, Target } from "lucide-react";
 import { intentPredict } from "../api/client";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
-import { chartTheme } from "../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../lib/chartTheme.js";
 import { formatPercent } from "../lib/format.js";
 import { cn } from "../lib/cn.js";
 import { getPage } from "../config/pages.js";
@@ -246,7 +246,7 @@ export default function IntentClassifier() {
           <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
             <ChartCard title={c.distribution} description={c.distributionDesc}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={scores} layout="vertical" margin={{ top: 4, right: 24, bottom: 0, left: 8 }}>
+                <BarChart data={scores} layout="vertical" margin={{ top: 4, right: 24, bottom: 0, left: 12 }}>
                   <CartesianGrid horizontal={false} stroke={colors.grid} />
                   <XAxis
                     type="number"
@@ -254,8 +254,17 @@ export default function IntentClassifier() {
                     tickFormatter={(value) => `${Math.round(value * 100)}%`}
                     tick={{ fontSize: 11 }}
                     stroke={colors.axis}
+                    height={X_TITLE_HEIGHT}
+                    label={xTitle(pick(lang, "मॉडल की संभावना", "Model probability"), colors)}
                   />
-                  <YAxis type="category" dataKey="label" width={96} tick={{ fontSize: 12 }} stroke={colors.axis} />
+                  <YAxis
+                    type="category"
+                    dataKey="label"
+                    width={96}
+                    tick={{ fontSize: 12 }}
+                    stroke={colors.axis}
+                    label={yTitle(pick(lang, "इरादा", "Intent"), colors)}
+                  />
                   <Tooltip
                     content={<ChartTooltip valueFormatter={(value) => formatPercent(value, 1, lang)} />}
                     cursor={{ fill: colors.cursor }}

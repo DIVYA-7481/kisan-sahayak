@@ -2,7 +2,7 @@ import { AlertTriangle, BookOpen, ClipboardCheck, Database, Timer, Trophy } from
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { retrievalMetrics } from "../../api/client";
 import { useRequest } from "../../hooks/useRequest.js";
-import { chartTheme } from "../../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../../lib/chartTheme.js";
 import { formatDecimal, formatNumber } from "../../lib/format.js";
 import Badge from "../../components/Badge.jsx";
 import Card from "../../components/Card.jsx";
@@ -219,10 +219,22 @@ export default function RetrievalMetrics({ lang, theme }) {
       <div className="grid gap-5 xl:grid-cols-2">
         <ChartCard title={c.chartTitle} description={c.chartDesc} height={300}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+            <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
               <CartesianGrid vertical={false} stroke={colors.grid} />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={colors.axis} interval={0} />
-              <YAxis domain={[0, 1]} tick={{ fontSize: 11 }} stroke={colors.axis} />
+              <XAxis
+                dataKey="name"
+                tick={{ fontSize: 11 }}
+                stroke={colors.axis}
+                interval={0}
+                height={X_TITLE_HEIGHT}
+                label={xTitle(pick(lang, "मेट्रिक", "Metric"), colors)}
+              />
+              <YAxis
+                domain={[0, 1]}
+                tick={{ fontSize: 11 }}
+                stroke={colors.axis}
+                label={yTitle(pick(lang, "स्कोर (0-1, अधिक बेहतर)", "Score (0-1, higher is better)"), colors)}
+              />
               <Tooltip content={<ChartTooltip valueFormatter={(value) => formatDecimal(value, 3, lang)} />} cursor={{ fill: colors.cursor }} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {methods.map((item) => (

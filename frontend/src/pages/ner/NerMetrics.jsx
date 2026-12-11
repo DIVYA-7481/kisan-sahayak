@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { AlertTriangle, Database, Gauge, Layers, Target } from "lucide-react";
 import { nerMetrics } from "../../api/client";
 import { useRequest } from "../../hooks/useRequest.js";
-import { chartTheme } from "../../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../../lib/chartTheme.js";
 import { formatDecimal, formatNumber } from "../../lib/format.js";
 import Card from "../../components/Card.jsx";
 import ChartCard from "../../components/ChartCard.jsx";
@@ -30,7 +30,7 @@ const COPY = {
     support: "Support",
     confusionTitle: "Confusion matrix",
     confusionDesc: "टोकन स्तर; पंक्तियाँ = सही लेबल, स्तंभ = अनुमानित। रंग पंक्ति के अनुपात से।",
-    gold: "सही ↓ / अनुमानित →",
+    gold: "सही (gold) लेबल ↓",
     macro: "Macro-F1",
     tokenAcc: "टोकन सटीकता",
     silver: "Silver लेबल",
@@ -53,7 +53,7 @@ const COPY = {
     support: "Support",
     confusionTitle: "Confusion matrix",
     confusionDesc: "Token level; rows are gold labels, columns are predictions. Shading is the row share.",
-    gold: "gold ↓ / predicted →",
+    gold: "Gold label ↓",
     macro: "Macro-F1",
     tokenAcc: "Token accuracy",
     silver: "Silver labels",
@@ -72,6 +72,15 @@ function ConfusionHeatmap({ confusion, lang, gold }) {
     <div className="overflow-x-auto">
       <table className="border-separate border-spacing-0.5 text-[11px]">
         <thead>
+          <tr>
+            <th />
+            <th
+              colSpan={labels.length}
+              className="px-1 pb-1 text-center text-[11px] font-semibold uppercase tracking-wide text-muted"
+            >
+              {lang === "hi" ? "मॉडल का अनुमान →" : "Predicted label →"}
+            </th>
+          </tr>
           <tr>
             <th className="px-2 py-1 text-left font-normal text-muted">{gold}</th>
             {labels.map((label) => (
@@ -177,10 +186,22 @@ export default function NerMetrics({ lang, theme }) {
 
       <ChartCard title={c.f1Title} description={c.f1Desc} height={300}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+          <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
             <CartesianGrid vertical={false} stroke={colors.grid} />
-            <XAxis dataKey="name" tick={{ fontSize: 10 }} stroke={colors.axis} interval={0} />
-            <YAxis domain={[0, 1]} tick={{ fontSize: 11 }} stroke={colors.axis} />
+            <XAxis
+              dataKey="name"
+              tick={{ fontSize: 10 }}
+              stroke={colors.axis}
+              interval={0}
+              height={X_TITLE_HEIGHT}
+              label={xTitle(pick(lang, "इकाई का प्रकार", "Entity type"), colors)}
+            />
+            <YAxis
+              domain={[0, 1]}
+              tick={{ fontSize: 11 }}
+              stroke={colors.axis}
+              label={yTitle(pick(lang, "F1 स्कोर (0-1)", "F1 score (0-1)"), colors)}
+            />
             <Tooltip content={<ChartTooltip valueFormatter={(value) => formatDecimal(value, 3, lang)} />} cursor={{ fill: colors.cursor }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             {models.map((model, i) => (

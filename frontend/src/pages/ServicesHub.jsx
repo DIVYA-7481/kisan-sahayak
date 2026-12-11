@@ -26,7 +26,7 @@ import {
 import { mandiOptions, mandiPrice, schemesSearch, summarizeText } from "../api/client";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
-import { chartTheme } from "../lib/chartTheme.js";
+import { chartTheme, pick, X_TITLE_HEIGHT, xTitle, yTitle } from "../lib/chartTheme.js";
 import {
   formatCurrency,
   formatDate,
@@ -657,14 +657,21 @@ export default function ServicesHub() {
               <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
                 <ChartCard title={c.mandi.chart} description={c.mandi.chartDesc}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={mandiSeries} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
+                    <LineChart data={mandiSeries} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
                       <CartesianGrid stroke={colors.grid} />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke={colors.axis} />
+                      <XAxis
+                        dataKey="label"
+                        tick={{ fontSize: 11 }}
+                        stroke={colors.axis}
+                        height={X_TITLE_HEIGHT}
+                        label={xTitle(pick(lang, "आवक की तारीख", "Arrival date"), colors)}
+                      />
                       <YAxis
                         tick={{ fontSize: 11 }}
                         stroke={colors.axis}
                         tickFormatter={(value) => formatNumber(value, lang)}
-                        width={64}
+                        width={72}
+                        label={yTitle(pick(lang, "भाव (₹ प्रति क्विंटल)", "Price (₹ per quintal)"), colors)}
                       />
                       <Tooltip
                         content={<ChartTooltip valueFormatter={(value) => formatCurrency(value, lang)} />}
