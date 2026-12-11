@@ -21,22 +21,48 @@ log = logging.getLogger("kisan.api")
 DEMO_QUERY = "टमाटर की पत्तियों पर काले धब्बे आ गए हैं, क्या करूँ?"
 
 
-def warm_models() -> None:
-    """Load the chat pipeline's models by answering the demo query once. Never raises."""
-    from app.deps import is_mock
+def _warm_chat() -> str:
     from app.nlp import chat as real_chat
     from app.schemas.chat import ChatRequest
 
-    if is_mock("chat"):
-        log.info("Warm-up skipped: chat is in mock mode.")
-        return
-    started = time.perf_counter()
-    try:
-        reply = real_chat.reply(ChatRequest(message=DEMO_QUERY))
-        log.info("Warm-up done in %.1f s (route=%s, confidence=%.2f).",
-                 time.perf_counter() - started, reply.route, reply.confidence)
-    except Exception:  # noqa: BLE001 - a failed warm-up must not stop the server
-        log.exception("Warm-up failed; the first chat request will load the models instead.")
+    reply = real_chat.reply(ChatRequest(message=DEMO_QUERY))
+    return f"route={reply.route}, confidence={reply.confidence:.2f}"
+
+
+def _warm_lm() -> str:
+    from app.nlp import lm as real_lm
+    from app.schemas.lm import PerplexityRequest
+
+    real_lm.perplexity(PerplexityRequest(text=DEMO_QUERY))  # loads all five models
+    return "n-gram + LSTM loaded"
+
+
+def _warm_embeddings() -> str:
+    from app.nlp import embeddings as real_embeddings
+    from app.schemas.embeddings import NeighborsRequest
+
+    real_embeddings.neighbors(NeighborsRequest(word="टमाटर"))
+    return "FastText + Word2Vec loaded"
+
+
+WARM_STEPS = (("chat", _warm_chat), ("lm", _warm_lm), ("embeddings", _warm_embeddings))
+
+
+def warm_models() -> None:
+    """Load the chat pipeline (demo query) and the LM/embedding dashboards' models once. Never raises."""
+    from app.deps import is_mock
+
+    for module, step in WARM_STEPS:
+        if is_mock(module):
+            log.info("Warm-up of %s skipped: mock mode.", module)
+            continue
+        started = time.perf_counter()
+        try:
+            detail = step()
+            log.info("Warm-up of %s done in %.1f s (%s).", module, time.perf_counter() - started, detail)
+        except Exception:  # noqa: BLE001 - a failed warm-up must not stop the server
+            log.exception("Warm-up of %s failed; its first request will load the models instead.", module)
+    log.info("Warm-up done.")
 
 
 @asynccontextmanager

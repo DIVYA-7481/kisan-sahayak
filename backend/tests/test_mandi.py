@@ -4,7 +4,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.errors import ResourceNotFound
 from app.main import app
 from app.nlp import mandi
@@ -31,6 +31,8 @@ def mandi_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.setenv("USE_MOCK_MANDI", "false")
     monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
+    # Ignore the developer's .env too, or a real key there makes these tests call data.gov.in.
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
     get_settings.cache_clear()
     try:
         yield directory

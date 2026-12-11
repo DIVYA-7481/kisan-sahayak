@@ -10,6 +10,7 @@ dist/
 models/*
 !models/.gitkeep
 data/raw/*
+data/raw-input/wikipedia/
 !data/raw/.gitkeep
 data/cleaned/*
 !data/cleaned/.gitkeep

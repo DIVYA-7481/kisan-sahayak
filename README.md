@@ -137,8 +137,12 @@ $py = "backend\.venv\Scripts\python.exe"
 & $py -m pip install -r backend\requirements-ml.txt
 # train everything (~3 GB of model downloads the first time, ~20-30 min on CPU)
 & $py -m scripts.corpus build
-& $py -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30
-& $py -m scripts.lm
+# larger LM/embedding corpus: ~90 Hindi Wikipedia farming articles (~70k tokens, needs internet, ~5 min)
+& $py -m scripts.corpus.fetch_wikipedia
+& $py -m scripts.corpus build --input data/raw-input --raw data/raw/wiki_ingested.jsonl --docs data/cleaned/wiki_docs.jsonl --stats data/cleaned/wiki_stats.json --fragments data/cleaned/wiki_fragments.jsonl
+& $py -c "from pathlib import Path as P; d = P('data/cleaned'); (d / 'lm_docs.jsonl').write_bytes((d / 'docs.jsonl').read_bytes() + (d / 'wiki_docs.jsonl').read_bytes())"
+& $py -m scripts.embeddings --docs data/cleaned/lm_docs.jsonl --dim 100 --window 5 --min-count 2 --epochs 20
+& $py -m scripts.lm --docs data/cleaned/lm_docs.jsonl
 & $py -m scripts.ner silver
 & $py -m scripts.ner train --annotations data/annotated/silver/ner_annotations.jsonl
 & $py -m scripts.intent
@@ -167,6 +171,7 @@ Nothing has to be downloaded to run the demo on the lite path. What is in the re
 | `intfloat/multilingual-e5-small` (~470 MB) | HF cache | no | downloaded by `scripts.retrieval` |
 | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (~470 MB) | HF cache | no | downloaded by `scripts.retrieval` |
 | Live mandi prices | data.gov.in (Agmarknet) | no | free API key → `DATA_GOV_API_KEY` in `.env` |
+| Hindi Wikipedia farming articles (~90, CC BY-SA 4.0) | `data/raw-input/wikipedia/` | no | `make lm-corpus` (`python -m scripts.corpus.fetch_wikipedia`, then build + merge into `data/cleaned/lm_docs.jsonl`) |
 
 **Your own corpus.** Put files under `data/raw-input/<SOURCE>/...` (PDF, HTML, TXT or KCC-style CSV; the first
 directory name becomes the source label) and run `python -m scripts.corpus build --input data/raw-input`. Source
@@ -190,6 +195,7 @@ reads its artifacts at request time and picks up a retrain without a restart (fi
 | Corpus | `python -m scripts.corpus build` | same | seconds | `data/cleaned/{docs.jsonl,stats.json}` |
 | Embeddings | `python -m scripts.embeddings --dim 100 --window 5 --min-count 1 --epochs 30` | same | seconds | `models/{word2vec,fasttext}.model` |
 | Language models | `python -m scripts.lm --no-neural` | `python -m scripts.lm` | s / ~1 min | `models/lm/` |
+| LM + embeddings on the larger corpus | `make lm-corpus`, then add `--docs data/cleaned/lm_docs.jsonl` to the two rows above | `make train-lm-big` | ~5 min fetch, ~3 min train | `data/cleaned/lm_docs.jsonl`, `models/` |
 | NER labels | `python -m scripts.ner silver` (or annotate on `/ner`) | same | seconds | `data/annotated/` |
 | NER models | `python -m scripts.ner train --no-transformer --annotations data/annotated/silver/ner_annotations.jsonl` | drop `--no-transformer` | s / ~5 min | `models/ner/` |
 | Intent | `python -m scripts.intent --no-transformer` | `python -m scripts.intent` | s / ~8 min | `models/intent/` |
@@ -203,6 +209,11 @@ Reference numbers on the tracked data (lite): intent TF-IDF accuracy 0.750 (5-fo
 TF-IDF Recall@1 0.615, MRR 0.692; 4-gram test perplexity 10.78; NER CRF F1 1.00 on silver labels (circular, see
 the warning). Full-path numbers are in `PROJECT_STATE.md`.
 
+Language models on the larger corpus (`make train-lm-big`: samples + 90 Wikipedia articles, 70,247 tokens, split
+3,406/426/426 sentences, vocabulary 3,457, test OOV 11.1%): test perplexity unigram 335.9, bigram 107.1, trigram
+100.9, 4-gram 102.9, LSTM 106.9 (4-gram train perplexity 3.8, so the higher orders overfit). These are higher than
+the sample-corpus numbers because the test set is real held-out text over a 44× larger vocabulary, not 6 sentences.
+
 ## 5. Configuration
 
 Settings come from environment variables or the repo-root `.env` (see `.env.example`).
@@ -211,7 +222,7 @@ Settings come from environment variables or the repo-root `.env` (see `.env.exam
 | --- | --- | --- |
 | `USE_MOCK` | `true` locally, `false` in compose | serve `backend/mock/` responses for every module |
 | `USE_MOCK_<MODULE>` | unset | per-module override: CORPUS, EMBEDDINGS, LM, NER, INTENT, RETRIEVAL, CHAT, MANDI, SCHEMES, SUMMARIZE, EVALUATION |
-| `WARM_MODELS` | `false` locally, `true` in compose | answer the demo query once at startup so the first user request is fast |
+| `WARM_MODELS` | `false` locally, `true` in compose | at startup, answer the demo query and load the LM and embedding models so first requests are fast |
 | `DATA_GOV_API_KEY` | unset | live Agmarknet prices; without it the mandi module serves cache/sample data and says so |
 | `MAX_REQUEST_BYTES` | `8388608` | larger bodies get `413 REQUEST_TOO_LARGE` |
 | `CORS_ORIGINS` | `http://localhost:5173,...` | comma-separated origins for a separately hosted frontend |
@@ -303,8 +314,9 @@ Module-level notes:
 
 - **Corpus**: the `/corpus` dashboard uploads `.txt`/`.md` (2 MB max) to `/corpus/analyze`, which always runs the real
   pipeline, and compares against another `stats.json` in the browser.
-- **Embeddings / LM**: the tracked corpus has 689 tokens, so neighbours and perplexities are illustrative; the API
-  returns `corpus.warning` and the UI shows it.
+- **Embeddings / LM**: the tracked corpus has 689 tokens, so models trained on it alone get a small-corpus warning
+  (`corpus.warning`, shown in the UI). Train them on the larger corpus (`make train-lm-big`) to clear it; retrieval,
+  NER and the `/corpus` dashboard still use the tracked `docs.jsonl`, so the chat demo does not change.
 - **NER**: silver labels come from the gazetteer, which the CRF also uses as a feature, so silver scores are inflated.
   No LOCATION examples exist yet (the CRF tags पंजाब as CROP).
 - **Intent / retrieval**: seed data is hand-written by the team; treat scores as pipeline checks. TF-IDF has

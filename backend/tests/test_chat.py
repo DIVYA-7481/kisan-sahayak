@@ -2,7 +2,7 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.main import app
 from app.nlp import chat, intent, ner, retrieval
 from app.schemas.chat import ChatRequest, ChatTurn
@@ -140,6 +140,7 @@ def mandi_data(tmp_path, monkeypatch):
         "Haryana,Karnal,Karnal,Wheat,Other,2026-11-02,2100,2500,2300\n", encoding="utf-8")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
+    monkeypatch.setitem(Settings.model_config, "env_file", None)  # ignore a real key in .env
     get_settings.cache_clear()
     try:
         yield

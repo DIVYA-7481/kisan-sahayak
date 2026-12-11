@@ -3,7 +3,7 @@ PY  ?= python3
 VENV = backend/.venv
 BIN  = $(VENV)/bin
 
-.PHONY: setup setup-backend setup-frontend setup-lite setup-ml backend frontend dev test corpus embeddings lm \
+.PHONY: setup setup-backend setup-frontend setup-lite setup-ml backend frontend dev test corpus embeddings lm lm-corpus train-lm-big \
         ner-silver ner intent retrieval dirs train-lite train-full demo-check \
         docker-build docker-up docker-down docker-train-lite
 
@@ -81,6 +81,17 @@ train-full:
 > $(PY) -m scripts.ner train --annotations data/annotated/silver/ner_annotations.jsonl
 > $(PY) -m scripts.intent
 > $(PY) -m scripts.retrieval
+
+# Larger LM/embedding corpus: samples + ~90 Hindi Wikipedia farming articles (~60k tokens, network).
+# Only the language models and embeddings use it; retrieval, NER and the corpus dashboard keep docs.jsonl.
+lm-corpus:
+> $(PY) -m scripts.corpus.fetch_wikipedia
+> $(PY) -m scripts.corpus build --input data/raw-input --raw data/raw/wiki_ingested.jsonl --docs data/cleaned/wiki_docs.jsonl --stats data/cleaned/wiki_stats.json --fragments data/cleaned/wiki_fragments.jsonl
+> cat data/cleaned/docs.jsonl data/cleaned/wiki_docs.jsonl > data/cleaned/lm_docs.jsonl
+
+train-lm-big: lm-corpus
+> $(PY) -m scripts.embeddings --docs data/cleaned/lm_docs.jsonl --dim 100 --window 5 --min-count 2 --epochs 20
+> $(PY) -m scripts.lm --docs data/cleaned/lm_docs.jsonl
 
 API_BASE ?= http://127.0.0.1:8000/api/v1
 demo-check:

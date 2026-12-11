@@ -139,14 +139,19 @@ def test_warm_up_is_skipped_in_mock_mode_and_never_raises(monkeypatch, caplog):
     assert "mock mode" in caplog.text
 
     from app.nlp import chat as real_chat
+    from app.nlp import lm as real_lm
 
     monkeypatch.setenv("USE_MOCK_CHAT", "false")
+    monkeypatch.setenv("USE_MOCK_LM", "false")
     get_settings.cache_clear()
     monkeypatch.setattr(real_chat, "reply", lambda req: (_ for _ in ()).throw(RuntimeError("no models")))
+    monkeypatch.setattr(real_lm, "perplexity", lambda req: None)
     try:
-        with caplog.at_level(logging.ERROR, logger="kisan.api"):
+        with caplog.at_level(logging.INFO, logger="kisan.api"):
             warm_models()  # must log, not raise
-        assert "Warm-up failed" in caplog.text
+        assert "Warm-up of chat failed" in caplog.text
+        assert "Warm-up of lm done" in caplog.text  # a failed step does not stop the next one
+        assert "Warm-up of embeddings skipped" in caplog.text
     finally:
         monkeypatch.undo()
         get_settings.cache_clear()

@@ -346,8 +346,9 @@ reranker) -> answer/summarizer -> Hindi reply + source (KVK/ICAR) + follow-ups +
 - `MAX_REQUEST_BYTES` (8 MiB) middleware rejects large `Content-Length` with 413 before reading the body. It is
   registered inside CORS so the 413 keeps CORS headers (tested). Chunked uploads without Content-Length are not
   covered; uvicorn/nginx limits apply (`client_max_body_size 10m` in nginx).
-- `WARM_MODELS=true` answers the demo query once in a daemon thread at startup (FastAPI lifespan); failures are
-  logged, never raised. Logging: root stays at WARNING, the app's `kisan.*` loggers follow `LOG_LEVEL`.
+- `WARM_MODELS=true` runs a daemon thread at startup (FastAPI lifespan) with three independent steps: answer the demo
+  query (chat pipeline), score it with all five LMs, and look up टमाटर's embedding neighbours. Mock modules are skipped;
+  a failed step is logged, never raised, and does not stop the next one. Logging: root stays at WARNING, the app's `kisan.*` loggers follow `LOG_LEVEL`.
 - Frontend `ApiError` now has `code` (from the envelope, `VALIDATION_ERROR` for 422 lists, else `HTTP_<status>`),
   and validation messages include the field (`message: Value error, ...`).
 - Docker: lite backend image 737 MB, frontend 75 MB. The container runs as uid 1000; `PYTHONPATH=/app/backend:/app`
@@ -603,6 +604,28 @@ follow as Modules 6–12._
   CPU: ~2.5 s per query vs 169 ms recorded earlier on another machine); all three retrieval methods, MuRIL intent/NER,
   embedding summarizer and the LSTM loss curve served; evaluation report 6/6 modules `ok`.
 - Live data.gov.in: timed out at 8 s and at 30 s from this network; the mandi module fell back to `sample` and said so.
+
+## Larger LM/embedding corpus (2026-12-11)
+- Problem: on the 689-token sample corpus the LM page showed "Small training corpus" (509 training tokens, 49/6/6
+  split, vocabulary 79, test OOV 40.5%), and the 12.77 test perplexity came from 6 sentences.
+- `scripts/corpus/fetch_wikipedia.py` (stdlib only) fetches plain-text extracts of Hindi Wikipedia farming articles
+  (crops, pests, soil, inputs, schemes, weather; 88 search terms, `EXCLUDE_TITLES` drops homonyms such as कपासी बादल
+  and ज्वार-भाटा) into `data/raw-input/wikipedia/` (git-ignored; CC BY-SA 4.0, URL + licence in each `.meta.json`).
+  It backs off on HTTP 429 (Wikipedia rate-limited bursts) and resumes from what is on disk.
+- Only the LMs and embeddings train on it, via `data/cleaned/lm_docs.jsonl` (= `docs.jsonl` + `wiki_docs.jsonl`).
+  Retrieval, NER silver labels and the `/corpus` dashboard keep `docs.jsonl`, so the chat demo is unchanged
+  (`demo_check` READY with the same reply). Make targets: `lm-corpus`, `train-lm-big`.
+- Result: 90 articles + 10 samples = 100 docs, 4,258 sentences, 70,247 tokens. LM split 3,406/426/426, vocabulary
+  3,457 (min-count 2), test OOV 11.1%, no warning. Test perplexity: unigram 335.9, bigram 107.1, trigram 100.9,
+  4-gram 102.9 (train 3.8: overfits), LSTM 106.9 (best epoch 13 of 18). Not comparable with 12.77: different test
+  set and a 44x larger vocabulary. Embeddings: 4,121 words (min-count 2, 20 epochs), no warning; FastText neighbours
+  of टमाटर: लायकोपिन, सब्जी, कच्चे, नारंगी, पपीता. 4-gram generation from "टमाटर की पत्तियों पर" ->
+  "पीली धारियां और पाउडर जैसा".
+- Latency (warm / first call): chat 0.33 s / 1.2 s; LM endpoints 3-115 ms / up to 0.3 s; embedding neighbours 26 ms /
+  1.7 s. Warm-up now also loads the LMs (0.2 s) and embeddings (1.0 s). A cold start after a long idle period took
+  115 s (models re-read from disk) vs ~18-48 s otherwise: start the backend a few minutes before presenting.
+- Test fix: `test_mandi.py` and `test_chat.py` fixtures now ignore `.env` (`Settings.model_config["env_file"] = None`);
+  a real `DATA_GOV_API_KEY` there made two tests call data.gov.in and time out. `pytest`: 339 passed, 1 xfailed.
 
 ## Module 13 review: remaining risks and quick wins
 Risks, most serious first:
